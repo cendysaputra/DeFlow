@@ -63,7 +63,7 @@ Plugin utama, dipasang di setiap project:
 | Advanced Custom Fields Pro (advancedcustomfields.com) | Field konten, custom post, Repeater, dan Options Page |
 | Astra Pro (wpastra.com/pro) | Fitur tambahan Astra, termasuk Custom Layout |
 | The SEO Framework (theseoframework.com) | SEO |
-| Classic Editor | Editor halaman yang ringkas karena konten diisi lewat ACF |
+| Classic Editor (wordpress.com/plugins/classic-editor) | Editor halaman yang ringkas karena konten diisi lewat ACF |
 | WPCode (wpcode.com) | Tempat code opsional untuk fitur baru |
 
 Plugin opsional, dipasang sesuai kebutuhan project:
