@@ -1,0 +1,322 @@
+# RULES.md
+
+Aturan yang berlaku untuk semua pekerjaan di project ini.
+
+## Laravel dan project
+
+1. Pakai Laravel dengan Sunrice CMS (`sunrice/admin` dan `sunrice/cms`). Syaratnya PHP 8.4 dan Laravel 13.
+2. Nama project dipakai di tiga tempat: `APP_NAME` di `.env` berisi `{Nama Project}`, lalu `name` di `composer.json` dan `package.json` berisi `{nama-project}`.
+3. Semua code ditulis di dalam project: `app/`, `resources/`, `routes/`, dan `config/`.
+4. Jangan ubah isi `vendor/`, `public/vendor/`, dan `node_modules/`. Perubahan dilakukan lewat cara resmi Laravel dan Sunrice, misalnya publish, config, dan override template.
+5. Nama custom yang bisa bentrok, seperti helper PHP, config key, event JS, dan key storage, pakai prefix project, misalnya `np_` atau `np-`.
+6. Database memakai MySQL agar bisa di-export ke `database.sql`.
+
+## Susunan file
+
+| File atau folder | Isi |
+|---|---|
+| `resources/views/cms/layout.blade.php` | Layout utama: head, header, main, footer |
+| `resources/views/cms/` | Template halaman dan collection, mengikuti aturan nama Sunrice |
+| `resources/views/sections/{halaman}/` | Section per halaman, satu file per section |
+| `resources/views/global/` | Header, footer, dan call to action |
+| `resources/views/components/` | Komponen kecil seperti button dan card |
+| `resources/css/app.css` | Variabel (`@theme`), dasar, dan komponen |
+| `resources/js/app.js` | Script umum dan init komponen |
+| `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
+| `public/img/` | Gambar dekorasi milik project seperti ikon dan ornamen, dipisah per halaman |
+| `app/Http/Middleware/` | Header keamanan dan CSP |
+| `docs/structure.json` | Struktur dan konten CMS |
+| `docs/project.md` | Catatan dan progress project |
+
+1. Template halaman hanya memanggil section dengan `@include`. Isi section ada di `resources/views/sections/{halaman}/`.
+2. Gambar konten disimpan di media library CMS dan dipilih lewat field. Folder `public/img/` hanya untuk gambar dekorasi.
+3. Route welcome bawaan Laravel di `routes/web.php` dihapus agar halaman depan CMS tampil.
+
+Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
+
+## Pengaturan Laravel
+
+| Kunci di `.env` | Isi |
+|---|---|
+| `APP_NAME` | `{Nama Project}` |
+| `APP_URL` | URL site lokal, misalnya `http://{nama-project}.test` |
+| `APP_LOCALE` | `id` |
+| `APP_TIMEZONE` | `Asia/Jakarta` |
+| `DB_CONNECTION` | `mysql` |
+
+1. File `.env` tidak masuk Git dan tidak ikut di file deployment.
+2. Di production, `APP_ENV=production` dan `APP_DEBUG=false`.
+3. Pendaftaran user dari publik tidak dibuka. User admin hanya dibuat dari sisi admin atau perintah.
+
+## Package
+
+Package utama, dipasang di setiap project:
+
+| Package | Fungsi |
+|---|---|
+| Sunrice CMS (`sunrice/admin`, `sunrice/cms`) | Admin, field konten, collection, taxonomy, global, dan menu |
+| Tailwind CSS v4 | Style, lewat Vite |
+| Vite | Build CSS dan JS |
+
+Package opsional, dipasang sesuai kebutuhan project:
+
+| Package | Fungsi |
+|---|---|
+| Swiper.js | Slider, hanya kalau ada di design |
+| `spatie/laravel-sitemap` | Sitemap, kalau CMS belum menyediakannya |
+| `spatie/laravel-csp` | Pengaturan Content Security Policy, kalau middleware sendiri tidak cukup |
+
+Semua package di-install setelah dapat izin user. Package di luar daftar ini juga harus izin dulu.
+
+## Script tambahan
+
+Selama development, semua code ditulis di file project. Script pihak ketiga seperti Google Analytics, pixel, dan kode verifikasi diperlakukan sebagai tambahan setelah development selesai.
+
+1. ID atau kuncinya disimpan di `.env`, lalu dibaca lewat file `config/`. Jangan ditulis langsung di template.
+2. Script dimuat lewat satu partial, misalnya `resources/views/global/scripts.blade.php`.
+3. Kalau ID kosong, script tidak dirender.
+4. Setiap script tambahan dicatat di `docs/project.md`: nama, fungsi, dan sumbernya, agar bisa didaftarkan di CSP.
+
+## Konten dan CMS
+
+1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
+2. Semua konten dibuat jadi field di Sunrice CMS, kecuali menu navigasi yang memakai menu CMS. Field dibuat sesuai isi masing-masing halaman.
+3. Struktur (blueprint, fieldset, collection, taxonomy, global, menu) dan konten ditulis di `docs/structure.json`, lalu di-import dengan perintah Sunrice. Selalu jalankan `--dry-run` dulu.
+4. Collection dan taxonomy dibuat lewat CMS, bukan dengan model dan migration sendiri.
+5. Rename field hanya lewat `php artisan sunrice:rename-field`, agar nilainya ikut pindah.
+6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
+7. Output di-escape dengan `{{ }}`. Rich text sudah dibersihkan saat disimpan, jadi dicetak dengan `{!! !!}`. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
+8. Halaman 404 dan konten global juga punya field sendiri.
+9. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
+
+### Tampil dan sembunyi
+
+Berlaku di semua halaman, collection, dan konten global.
+
+**Toggle per section**
+
+1. Setiap section punya satu field toggle bertipe boolean, dengan default aktif.
+2. Toggle aktif berarti section tampil. Toggle nonaktif berarti section tidak dirender sama sekali di frontend, termasuk pembungkusnya.
+3. Nama field toggle memakai pola `{kode halaman}_tampil_{section}`, misalnya `hm_tampil_komunitas`.
+4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
+5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
+
+**Field kosong**
+
+1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
+2. Kalau semua field dalam satu blok kosong, blok itu juga tidak dirender.
+3. Field berulang tanpa isi tidak merender list atau slider kosong.
+4. Layout tetap rapi saat ada elemen yang hilang.
+
+**Tanpa error di console**
+
+1. Section atau elemen yang disembunyikan tidak boleh menimbulkan error di console browser atau error di log Laravel.
+2. JavaScript mengecek dulu apakah elemennya ada sebelum dijalankan.
+3. CSS dan JS milik section yang disembunyikan tidak boleh merusak section lain.
+
+Contoh:
+
+```blade
+@if ($values['hm_tampil_hero'] ?? true)
+    <section class="hero">
+
+        @if (! empty($values['hm_hero_judul']))
+            <h1 class="hero-title">{{ $values['hm_hero_judul'] }}</h1>
+        @endif
+
+    </section>
+@endif
+```
+
+```js
+// Slider testimoni
+const slider = document.querySelector('[data-testimoni-slider]');
+
+if (slider) {
+  new Swiper(slider);
+}
+```
+
+### Penamaan field
+
+Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
+
+| Bagian | Contoh |
+|---|---|
+| Kode halaman, 1 sampai 2 huruf | `hm` untuk beranda, `kt` untuk kontak, `g` untuk global |
+| Field biasa | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo` |
+| Toggle section | `hm_tampil_komunitas` |
+| Isi berulang | `hm_testimoni` dengan sub field `nama` dan `teks` |
+| Alt gambar khusus | `hm_hero_visual_alt` |
+
+1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
+2. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang dari Sunrice.
+3. Konten global (logo, link toko, media sosial, footer, call to action) pakai global CMS, dibaca lewat `Cms::global()`.
+4. Menu navigasi pakai menu CMS, dibaca lewat `Cms::menu()`.
+
+## Halaman dan collection
+
+Lihat nama canvas di Figma untuk menentukan jenis halamannya:
+
+| Nama canvas | Dibuat sebagai |
+|---|---|
+| `archive - {nama}` | Halaman listing collection (`collections/{handle}/index.blade.php`) |
+| `single - {nama}` | Halaman detail collection (`collections/{handle}/show.blade.php`) |
+| Selain itu | Halaman statis (`{slug}.blade.php`) |
+
+1. Semua template di atas ada di `resources/views/cms/`.
+2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
+3. Kalau design memuat produk, buat collection produk. Kalau butuh keranjang dan pembayaran, tanyakan dulu ke user karena itu di luar cakupan CMS.
+
+## Komponen
+
+1. Bagian yang muncul berulang cukup dibuat satu komponen, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, dan button.
+2. Kontennya tetap dari CMS. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
+3. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai.
+4. Header, footer, dan call to action disimpan di `resources/views/global/`. Komponen kecil dibuat sebagai Blade component di `resources/views/components/`, misalnya `<x-button>`.
+
+## HTML5 semantik
+
+Pakai tag sesuai fungsinya agar struktur halaman jelas.
+
+| Tag | Dipakai untuk |
+|---|---|
+| `<header>` | Kepala situs, section, atau article |
+| `<nav>` | Menu navigasi. Beri `aria-label` kalau ada lebih dari satu |
+| `<main>` | Isi utama halaman, cukup satu per halaman |
+| `<section>` | Blok konten yang punya judul |
+| `<article>` | Item mandiri seperti card, post, produk, atau testimoni |
+| `<aside>` | Konten pendukung seperti sidebar |
+| `<footer>` | Kaki situs, section, atau article |
+| `<figure>` | Gambar yang punya keterangan (`<figcaption>`) |
+| `<ul>` `<ol>` | List dan grid item |
+| `<div>` | Pembungkus layout yang tidak punya makna |
+
+1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
+2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
+3. Semua gambar punya alt. Semua input form punya `<label>`.
+4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di `cms/layout.blade.php`.
+
+## Penulisan code
+
+1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
+3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
+4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
+5. Class dan id custom pakai format kebab-case (lihat bagian Penamaan class).
+6. JavaScript pakai vanilla JS, kecuali memang butuh library.
+7. Logic tidak ditulis di template. Template hanya menampilkan data, pengolahan data ada di controller, helper, atau view composer.
+
+Contoh:
+
+```css
+/* Hero */
+@utility hero {
+  padding-block: var(--spacing-section);
+}
+
+@utility hero-title {
+  font-size: var(--text-h1);
+}
+
+/*
+Catatan:
+Background hero diambil dari field hm_hero_video.
+Kalau video kosong, pakai hm_hero_gambar.
+*/
+```
+
+## Penamaan class
+
+Class dan id custom ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar kata dipisah satu tanda hubung.
+
+| Benar | Salah |
+|---|---|
+| `.hero-title` | `.hero__title` |
+| `.btn-primary` | `.btn--primary` |
+| `.card-large` | `.card_large` |
+| `#main-menu` | `#mainMenu` |
+
+1. Variasi komponen pakai class tambahan, misalnya `.btn` dengan `.btn-outline`.
+2. Kondisi elemen pakai awalan `is`, misalnya `.is-open` dan `.is-active`.
+3. Elemen yang dipakai JavaScript ditandai dengan atribut `data-*`, bukan dengan class.
+4. Class utility bawaan Tailwind dibiarkan apa adanya.
+
+## Sistem variabel
+
+1. Nilai yang dipakai berulang disimpan sebagai variabel. Contohnya warna, ukuran font, spacing, radius, dan shadow.
+2. Variabel ditulis sekali di `@theme` pada `resources/css/app.css`, lalu dipakai di semua tempat.
+3. Warna, font, ukuran teks, radius, dan shadow bawaan Tailwind dimatikan. Yang tersedia hanya variabel project.
+4. Jangan pakai nilai langsung seperti `w-[123px]` atau `text-[#333]`. Kalau nilainya belum ada, tambahkan variabelnya dulu. Inline style juga tidak dipakai.
+5. Pola yang berulang, seperti section, container, button, dan card, dibuat jadi Blade component atau `@utility`, bukan deretan class panjang yang disalin.
+
+## Ukuran
+
+1. Desktop mengikuti ukuran di Figma atau HTML.
+2. Di tablet dan mobile, spacing dan ukuran elemen (padding, margin, gap, lebar, tinggi) pakai kelipatan 8, misalnya 8, 16, 24, 32, 40, 48.
+3. Border jadi pengecualian, boleh 1px atau 2px.
+4. Ukuran font tidak wajib kelipatan 8. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+
+## Layout
+
+| | Desktop, 1200px ke atas | Di bawah 1200px | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
+|---|---|---|---|---|
+| Lebar canvas | 1200px | Mengikuti layar | Mengikuti layar | Mengikuti layar |
+| Padding kanan dan kiri | Tidak ada | 24px | 24px | 16px |
+
+1. Di layar 1200px ke atas, konten memakai lebar penuh 1200px tanpa padding kanan dan kiri, dan posisinya di tengah.
+2. Di layar yang lebih kecil dari 1200px, konten diberi padding kanan dan kiri agar tidak menempel ke tepi layar.
+3. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
+4. Nilai di atas disimpan sebagai variabel.
+
+## Style CSS
+
+1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
+2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah.
+3. Breakpoint ditulis sebagai varian Tailwind: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
+4. Breakpoint bawaan Tailwind (`sm:`, `md:`, `lg:`) dimatikan dan tidak dipakai.
+5. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
+
+| Elemen | Tablet | Mobile |
+|---|---|---|
+| H1 | 40px | 32px |
+| H2 | 32px | 24px |
+| H3 | 24px | 20px |
+| H4 | 20px | 18px |
+| H5 | 16px | 16px |
+| H6 | 14px | 14px |
+| Body | 14px | 14px |
+| Label button | 14px | 14px |
+
+## Gambar dan video
+
+1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
+2. Setiap gambar punya atribut `width` dan `height` agar layout tidak bergeser saat dimuat.
+3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
+4. Video yang tidak langsung terlihat saat halaman dibuka pakai `preload="none"`.
+
+## Fitur dan library
+
+1. Slider pakai Swiper.js.
+2. Library lain boleh dipakai asal masih rutin di-update, aman, dan banyak penggunanya.
+3. Minta izin dulu sebelum menambah library.
+4. Library cukup dimuat di halaman yang membutuhkannya.
+
+### Cek keamanan sebelum install
+
+Berlaku untuk setiap library atau package baru, termasuk yang diminta langsung oleh user.
+
+1. Sebelum install, cek dulu versi terbaru, tanggal update terakhir, dan catatan kerentanannya.
+2. Sumber pengecekan: halaman resmi dan repository package itu, GitHub Security Advisories, `composer audit` untuk package Composer, dan `npm audit` untuk package npm.
+3. Kalau ada indikasi kerentanan, jangan langsung install. Beri tahu user dulu: apa kerentanannya, versi mana yang terdampak, dan apakah sudah ada perbaikannya.
+4. Sertakan saran, misalnya pakai versi yang sudah diperbaiki atau pakai package lain yang setara.
+5. Keputusan install tetap di user. Kalau user tetap ingin lanjut, catat di `docs/project.md`.
+6. Kalau pengecekan tidak bisa dilakukan, misalnya tidak ada akses internet, sampaikan ke user bahwa package itu belum dicek.
+
+## Keamanan
+
+1. Form pakai `@csrf`, dan semua input divalidasi dengan Form Request.
+2. Query database pakai Eloquent atau query builder. Jangan menyambung input user langsung ke query mentah.
+3. Form publik diberi batas pengiriman dengan middleware `throttle`.
+4. Header Content Security Policy dipasang lewat middleware dan dites dulu dalam mode Report-Only.
+5. CSP tidak boleh membuat fitur atau halaman admin berhenti jalan.

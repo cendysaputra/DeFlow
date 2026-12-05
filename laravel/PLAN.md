@@ -1,0 +1,324 @@
+# PLAN.md
+
+Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman.
+
+## Progress
+
+| Step | Tahap | Status |
+|---|---|---|
+| 1 Design | 1.1 Siapkan project dan akses | Belum |
+| 1 Design | 1.2 Siapkan sumber design | Belum |
+| 1 Design | 1.3 Baca design | Belum |
+| 1 Design | 1.4 Petakan halaman dan konten | Belum |
+| 2 Development | 2.1 Setup CMS dan asset | Belum |
+| 2 Development | 2.2 Global style | Belum |
+| 2 Development | 2.3 Struktur dan field CMS | Belum |
+| 2 Development | 2.4 Komponen global | Belum |
+| 2 Development | 2.5 Build halaman | Belum |
+| 2 Development | 2.6 Isi konten | Belum |
+| 2 Development | 2.7 Cek dengan design | Belum |
+| 3 Pengecekan | 3.1 Cek bug dan fitur | Belum |
+| 3 Pengecekan | 3.2 Optimasi gambar | Belum |
+| 3 Pengecekan | 3.3 SEO | Belum |
+| 4 Testing | 4.1 Keamanan form | Belum |
+| 4 Testing | 4.2 Content Security Policy | Belum |
+| 4 Testing | 4.3 Test akhir | Belum |
+| 5 Deploy | 5.1 Siapkan file deployment | Belum |
+
+Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana jadi `Proses` atau `Selesai`, bukan di file ini.
+
+## Step 1, Design
+
+### 1.1 Siapkan project dan akses
+
+1. Cek environment:
+   ```bash
+   php -v
+   php artisan --version
+   composer show sunrice/cms
+   php artisan route:list
+   ```
+2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
+3. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
+4. Cek apakah user admin sudah ada. Kalau belum, buat user admin dengan cara resmi Sunrice (lihat `vendor/sunrice/cms/docs/commands.md`).
+5. Pastikan user bisa login ke halaman admin.
+
+| Data | Isi |
+|---|---|
+| Email | webmaster.imajiner@gmail.com |
+| Username | imajiner |
+| Password | !majiner123456 |
+
+Password ini hanya default untuk development. Wajib diganti saat masuk production (lihat tahap 5.1).
+
+### 1.2 Siapkan sumber design
+
+1. Tanyakan ke user: pakai Figma MCP atau HTML.
+2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
+3. Kalau HTML, minta lokasi file HTML beserta asetnya.
+4. Lihat nama project dari `APP_NAME` di `.env` atau nama folder project. Nama ini dipakai untuk nama project dan prefix. Kalau namanya kurang jelas, tanyakan ke user.
+5. Catat nama project dan prefix di `docs/project.md`.
+
+### 1.3 Baca design
+
+1. Ambil screenshot setiap halaman sebagai acuan.
+2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
+3. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
+
+### 1.4 Petakan halaman dan konten
+
+1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi collection, sisanya jadi halaman statis.
+2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
+3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
+4. Tandai slider (Swiper.js), form, dan produk (collection produk).
+5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, dan konten global.
+6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
+
+## Step 2, Development
+
+### 2.1 Setup CMS dan asset
+
+1. Baca dokumentasi Sunrice di `vendor/sunrice/cms/docs/` (`site.md`, `fields.md`, `helpers.md`, `structure.md`, `commands.md`).
+2. Hapus route welcome (`Route::get('/', ...)`) di `routes/web.php`.
+3. Siapkan asset dan template CMS:
+   ```bash
+   php artisan sunrice:assets
+   php artisan vendor:publish --tag=sunrice-cms-templates
+   ```
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, `APP_TIMEZONE=Asia/Jakarta`, dan database MySQL.
+5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`.
+6. Install package npm (izin dulu), lalu build:
+   ```bash
+   npm install
+   npm run build
+   ```
+7. Install package opsional kalau ada di design (izin dulu), misalnya Swiper.js untuk slider.
+8. Pastikan halaman depan tampil tanpa error.
+
+Struktur project:
+
+```
+{nama-project}/
+│
+├── app/
+│   └── Http/
+│       └── Middleware/
+│           └── SecurityHeaders.php   CSP dan keamanan
+│
+├── config/                           Pengaturan, termasuk script tambahan
+│
+├── docs/
+│   ├── project.md                    Catatan dan progress
+│   └── structure.json                Struktur dan konten CMS
+│
+├── public/
+│   └── img/
+│       ├── global/                   Ikon dan ornamen umum
+│       └── {halaman}/                Ikon dan ornamen per halaman
+│
+├── resources/
+│   ├── css/
+│   │   └── app.css                   Variabel, dasar, komponen
+│   ├── js/
+│   │   ├── app.js                    Script umum
+│   │   └── {halaman}.js              Script per halaman
+│   └── views/
+│       ├── cms/
+│       │   ├── layout.blade.php      Layout utama
+│       │   ├── {slug}.blade.php      Halaman statis
+│       │   └── collections/
+│       │       └── {handle}/
+│       │           ├── index.blade.php   Listing collection
+│       │           └── show.blade.php    Detail collection
+│       ├── global/
+│       │   ├── header.blade.php      Header
+│       │   ├── footer.blade.php      Footer
+│       │   ├── cta.blade.php         Call to action
+│       │   └── scripts.blade.php     Script tambahan
+│       ├── components/
+│       │   ├── button.blade.php      Tombol
+│       │   └── card.blade.php        Card
+│       ├── sections/
+│       │   └── {halaman}/            Section per halaman
+│       │       ├── hero.blade.php
+│       │       └── {section}.blade.php
+│       └── errors/
+│           └── 404.blade.php         Halaman 404
+│
+└── routes/
+    └── web.php                       Route tambahan di luar CMS
+```
+
+### 2.2 Global style
+
+1. Isi `@theme` di `resources/css/app.css` dengan warna, font, ukuran font, spacing, radius, dan shadow dari design.
+2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind.
+3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` sesuai `RULES.md`.
+4. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
+5. Atur ukuran font tablet dan mobile sesuai tabel di `RULES.md`.
+6. Buat `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
+
+### 2.3 Struktur dan field CMS
+
+1. Lihat dulu contoh format dari CMS: `php artisan sunrice:export-structure docs/contoh.json --entries`.
+2. Tulis halaman statis, collection, taxonomy, global, dan menu di `docs/structure.json`.
+3. Tulis blueprint dan fieldset per halaman, per collection, dan untuk halaman 404, sesuai daftar di tahap 1.4. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
+4. Buat global CMS untuk konten global (logo, link toko, media sosial, footer, call to action).
+5. Buat menu navigasi di menu CMS.
+6. Cek dulu, baru import:
+   ```bash
+   php artisan sunrice:import-structure docs/structure.json --dry-run
+   php artisan sunrice:import-structure docs/structure.json
+   ```
+7. Flag `--force` menghapus field, jadi hanya dipakai dengan izin user.
+
+### 2.4 Komponen global
+
+1. Buat header, footer, dan call to action di `resources/views/global/`. Buat button dan card sebagai Blade component di `resources/views/components/`.
+2. Panggil header dan footer dari `cms/layout.blade.php`, cukup satu kali.
+3. Semua konten komponen diambil dari CMS. Menu navigasi diambil dari menu CMS.
+4. Pakai tag HTML5 semantik sesuai `RULES.md`.
+5. Pastikan komponen tampil benar sebelum dipakai di halaman.
+
+### 2.5 Build halaman
+
+Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek dengan design.
+
+1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
+2. Halaman statis pakai `cms/{slug}.blade.php`. Collection pakai `cms/collections/{handle}/index.blade.php` dan `show.blade.php`.
+3. Tiap section dibuat di `resources/views/sections/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
+4. Buat juga halaman `errors/404.blade.php`.
+5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
+6. Tidak ada konten hardcode. Semuanya dari field CMS, kecuali menu navigasi dari menu CMS.
+7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
+8. Jalankan `npm run build` setelah mengubah CSS atau JS.
+
+### 2.6 Isi konten
+
+1. Export gambar dan video dari design, lalu upload ke media library CMS dengan alt yang terisi. Gambar harus sudah ada sebelum import konten.
+2. Tulis isi field halaman itu di `docs/structure.json` sesuai design. Teksnya harus sama persis.
+3. Jalankan `--dry-run`, lalu import. Import hanya menambah konten, isi yang sudah ada tidak ditimpa.
+
+### 2.7 Cek dengan design
+
+Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
+
+1. Bandingkan hasil di desktop dengan screenshot design.
+2. Cek tampilan di lebar 1440, 1200, 1024, 921, 768, 544, dan 375.
+3. Pastikan tidak ada scroll horizontal.
+4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
+5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
+6. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+7. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+
+## Step 3, Pengecekan
+
+Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
+
+### 3.1 Cek bug dan fitur
+
+1. Buka semua halaman, termasuk listing dan detail collection.
+2. Coba semua fitur: menu, menu mobile, slider, tab, accordion, form, button, dan link.
+3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
+4. Cek error di `storage/logs/laravel.log` dan error di console browser.
+5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
+6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`.
+7. Pastikan `npm run build` selesai tanpa error.
+8. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+
+### 3.2 Optimasi gambar
+
+1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
+2. Video yang tidak langsung terlihat pakai `preload="none"`.
+3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px. Formatnya tidak harus WebP.
+4. Saat mengganti gambar dengan versi compress, alt dan field yang memakainya jangan sampai berubah.
+
+### 3.3 SEO
+
+1. Cek dulu fitur SEO yang sudah disediakan Sunrice di dokumentasinya.
+2. Kalau belum ada, buat field SEO per halaman: meta title, meta description, dan gambar Open Graph.
+3. Atur judul situs dan format judul halaman di layout.
+4. Isi meta title dan meta description tiap halaman.
+5. Pastikan sitemap bisa dibuka di `/sitemap.xml`. Kalau belum ada, pakai `spatie/laravel-sitemap` (izin dulu).
+6. Pastikan `robots.txt` tidak memblokir halaman publik.
+7. Pastikan tiap halaman hanya punya satu `<h1>`.
+
+## Step 4, Testing
+
+### 4.1 Keamanan form
+
+1. Setiap form pakai `@csrf`.
+2. Semua input divalidasi dengan Form Request, lengkap dengan tipe dan panjang maksimalnya.
+3. Query database pakai Eloquent atau query builder. Jangan pernah menyambung input user langsung ke query mentah.
+4. Semua output di-escape dengan `{{ }}`.
+5. Form publik diberi batas pengiriman dengan middleware `throttle`.
+6. Coba isi form dengan input berbahaya, misalnya `' OR 1=1 --` dan `<script>alert(1)</script>`. Form harus menolaknya atau menyimpannya sebagai teks biasa.
+7. Coba juga input kosong dan format yang salah. Pesan error harus jelas.
+
+### 4.2 Content Security Policy
+
+1. Pasang header CSP lewat middleware `SecurityHeaders`, lalu daftarkan di `bootstrap/app.php`.
+2. Mulai dari mode `Content-Security-Policy-Report-Only` dulu agar website tidak rusak selama dicek.
+3. Buka semua halaman dan lihat console browser. Catat sumber apa saja yang diblokir.
+4. Tambahkan sumber yang memang dipakai, misalnya Google Fonts, YouTube, Google Maps, atau script tambahan yang tercatat di `docs/project.md`.
+5. Kalau console sudah bersih dari error CSP, ganti ke header `Content-Security-Policy`.
+6. Cek lagi semua halaman, halaman admin, form, dan slider. Tidak boleh ada fitur yang berhenti jalan.
+7. Tambahkan juga header `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy`.
+
+### 4.3 Test akhir
+
+1. Ulangi pengecekan 2.7 untuk semua halaman.
+2. Ulangi pengecekan 3.1 setelah CSP aktif.
+3. Pastikan tidak ada error Laravel, JavaScript, maupun CSP.
+
+## Step 5, Deploy
+
+### 5.1 Siapkan file deployment
+
+1. Tanyakan ke user: **"Siapkan file untuk tahap deployment?"**
+2. Kalau jawabannya tidak, berhenti di sini.
+3. Kalau jawabannya ya, pastikan dulu empat hal ini:
+   1. `docs/structure.json` sudah sama dengan struktur CMS terakhir.
+   2. Package yang tidak dipakai sudah dihapus (izin dulu).
+   3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
+   4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
+4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
+   ```bash
+   mysqldump -u root {nama_database} > database.sql
+   git archive --format=zip --output={nama-project}.zip HEAD
+   ```
+5. `git archive` hanya membawa file yang sudah di-commit. Folder `vendor/`, `node_modules/`, dan file `.env` tidak ikut. File upload di `storage/app/public/` dan hasil build di `public/build/` ditambahkan ke zip secara terpisah kalau tidak masuk Git.
+6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
+7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
+
+Yang dikerjakan di server production setelah file di-upload:
+
+1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan data database server.
+2. Install package dan siapkan aplikasi:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate
+   php artisan storage:link
+   php artisan sunrice:assets
+   php artisan optimize
+   ```
+3. Import `database.sql` ke database server.
+4. Ganti password default user `imajiner` lewat halaman admin.
+5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
+
+Catatan keamanan: jangan upload `database.sql` dan `{nama-project}.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai, dan jangan masukkan ke Git.
+
+## Halaman dianggap selesai
+
+1. Desktop sama dengan design.
+2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
+3. Semua konten dari CMS, tidak ada yang hardcode.
+4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+5. Sudah pakai HTML5 semantik.
+6. Class dan id custom pakai format kebab-case.
+7. Semua nilai pakai variabel, tidak ada nilai langsung.
+8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
+9. Gambar pakai lazyload dan sudah di-compress.
+10. Meta SEO sudah terisi.
+11. Form aman dan CSP tidak menyebabkan error.
+12. Tidak ada error Laravel, JavaScript, dan console.
