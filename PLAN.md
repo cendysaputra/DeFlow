@@ -1,0 +1,317 @@
+# PLAN.md
+
+Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman.
+
+## Progress
+
+| Step | Tahap | Status |
+|---|---|---|
+| 1 Design | 1.1 Siapkan akses website | Belum |
+| 1 Design | 1.2 Siapkan sumber design | Belum |
+| 1 Design | 1.3 Baca design | Belum |
+| 1 Design | 1.4 Petakan halaman dan konten | Belum |
+| 2 Development | 2.1 Setup theme dan plugin | Belum |
+| 2 Development | 2.2 Global style | Belum |
+| 2 Development | 2.3 Struktur dan field ACF | Belum |
+| 2 Development | 2.4 Komponen global | Belum |
+| 2 Development | 2.5 Build halaman | Belum |
+| 2 Development | 2.6 Isi konten | Belum |
+| 2 Development | 2.7 Cek dengan design | Belum |
+| 3 Pengecekan | 3.1 Cek bug dan fitur | Belum |
+| 3 Pengecekan | 3.2 Optimasi gambar | Belum |
+| 3 Pengecekan | 3.3 SEO | Belum |
+| 4 Testing | 4.1 Keamanan form | Belum |
+| 4 Testing | 4.2 Content Security Policy | Belum |
+| 4 Testing | 4.3 Test akhir | Belum |
+| 5 Deploy | 5.1 Siapkan file deployment | Belum |
+
+Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana jadi `Proses` atau `Selesai`, bukan di file ini.
+
+## Step 1, Design
+
+### 1.1 Siapkan akses website
+
+1. Cek apakah user admin sudah ada: `wp user get imajiner`.
+2. Kalau belum ada, buat user admin:
+   ```bash
+   wp user create imajiner webmaster.imajiner@gmail.com --role=administrator --user_pass='!majiner123456'
+   ```
+3. Pastikan user bisa login ke `/wp-admin`.
+
+| Data | Isi |
+|---|---|
+| Email | webmaster.imajiner@gmail.com |
+| Username | imajiner |
+| Password | !majiner123456 |
+
+Password ini hanya default untuk development. Wajib diganti saat masuk production (lihat tahap 5.1).
+
+### 1.2 Siapkan sumber design
+
+1. Tanyakan ke user: pakai Figma MCP atau HTML.
+2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
+3. Kalau HTML, minta lokasi file HTML beserta asetnya.
+4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk nama child theme dan prefix. Kalau namanya kurang jelas, tanyakan ke user.
+5. Catat nama project, nama child theme, dan prefix di `docs/project.md`.
+
+### 1.3 Baca design
+
+1. Ambil screenshot setiap halaman sebagai acuan.
+2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
+3. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
+
+### 1.4 Petakan halaman dan konten
+
+1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi custom post, sisanya jadi Pages.
+2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
+3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
+4. Tandai slider (Swiper.js), form, produk (WooCommerce), dan tombol WhatsApp (Joinchat).
+5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, dan konten global.
+6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
+
+## Step 2, Development
+
+### 2.1 Setup theme dan plugin
+
+1. Cek isi WordPress lokal:
+   ```bash
+   wp core version
+   wp theme list
+   wp plugin list
+   ```
+2. Install Astra (izin dulu): `wp theme install astra`.
+3. Buat child theme di `wp-content/themes/{nama-project}` sesuai nama project, lalu aktifkan. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
+4. Pastikan ACF Pro dan Astra Pro sudah aktif. Kalau belum, minta user memasangnya dulu karena keduanya berbayar.
+   ```bash
+   wp plugin is-active advanced-custom-fields-pro
+   wp plugin is-active astra-addon
+   ```
+5. Install Classic Editor (izin dulu): `wp plugin install classic-editor --activate`.
+6. Install WPCode (izin dulu): `wp plugin install insert-headers-and-footers --activate`. Plugin ini hanya disiapkan, belum dipakai selama development.
+7. Install plugin opsional kalau ada di design (izin dulu): WooCommerce untuk produk, Joinchat untuk tombol WhatsApp.
+8. Hapus konten bawaan yang tidak dipakai seperti "Hello world!", "Sample Page", dan theme bawaan selain Astra (izin dulu).
+9. Atur zona waktu, bahasa, dan pendaftaran user:
+   ```bash
+   wp option update timezone_string Asia/Jakarta
+   wp language core install id_ID --activate
+   wp option update users_can_register 0
+   ```
+   Kalau memakai WooCommerce, atur juga mata uang ke Rupiah (`wp option update woocommerce_currency IDR`) dan negara toko ke Indonesia.
+10. Pastikan halaman depan tampil tanpa error.
+
+Struktur child theme:
+
+```
+{nama-project}/
+│
+├── style.css                 Info theme
+├── functions.php             Pemanggil file di inc/
+├── screenshot.png            Gambar theme
+│
+├── front-page.php            Halaman depan
+├── page-{slug}.php           Halaman statis
+├── archive-{cpt}.php         Listing custom post
+├── single-{cpt}.php          Detail custom post
+├── 404.php                   Halaman 404
+│
+├── inc/
+│   ├── enqueue.php           Daftar CSS dan JS
+│   ├── helpers.php           Function bantu
+│   ├── acf.php               Pengaturan ACF
+│   ├── layout.php            Header dan footer pengganti Astra
+│   └── security.php          CSP dan keamanan
+│
+├── assets/
+│   ├── css/
+│   │   ├── variables.css     Variabel
+│   │   ├── base.css          Dasar: font, container, section
+│   │   ├── components.css    Button, card, form
+│   │   ├── global.css        Header, footer, call to action
+│   │   └── {halaman}.css     Style per halaman
+│   ├── js/
+│   │   ├── main.js           Script umum
+│   │   └── {halaman}.js      Script per halaman
+│   └── img/
+│       ├── global/           Ikon dan ornamen umum
+│       └── {halaman}/        Ikon dan ornamen per halaman
+│
+├── template-parts/
+│   ├── global/
+│   │   ├── header.php        Header
+│   │   ├── footer.php        Footer
+│   │   └── cta.php           Call to action
+│   ├── components/
+│   │   ├── button.php        Tombol
+│   │   └── card.php          Card
+│   └── {halaman}/            Section per halaman
+│       ├── hero.php
+│       └── {section}.php
+│
+├── woocommerce/              Template produk, kalau ada
+│   └── single-product.php    Detail produk
+│
+└── acf-json/                 Field group ACF
+```
+
+### 2.2 Global style
+
+1. Backup dulu setting Astra:
+   ```bash
+   wp option get astra-settings --format=json > docs/backup/astra-settings.json
+   ```
+2. Isi `variables.css` dengan warna, font, ukuran font, spacing, radius, dan shadow dari design.
+3. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
+4. Atur ukuran font tablet dan mobile sesuai tabel di `RULES.md`.
+5. Samakan Global Colors, Typography, dan lebar Container di Customizer Astra.
+
+### 2.3 Struktur dan field ACF
+
+1. Buat Pages untuk halaman statis, lalu atur halaman depan sebagai halaman statis:
+   ```bash
+   wp option update show_on_front page
+   wp option update page_on_front {id halaman depan}
+   ```
+2. Buat custom post type dan taxonomy lewat ACF untuk halaman archive dan single.
+3. Buat field group per halaman, per custom post, dan untuk halaman 404, sesuai daftar di tahap 1.4. Setiap section punya toggle True / False berlabel "Show" dengan default aktif.
+4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action).
+5. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
+
+### 2.4 Komponen global
+
+1. Buat header, footer, dan call to action di `template-parts/global/`. Buat button dan card di `template-parts/components/`.
+2. Ganti header dan footer bawaan Astra dengan milik theme lewat `inc/layout.php`, agar tidak dobel.
+3. Semua konten komponen diambil dari ACF. Menu navigasi diambil dari menu WordPress.
+4. Pakai tag HTML5 semantik sesuai `RULES.md`.
+5. Pastikan komponen tampil benar sebelum dipakai di halaman.
+
+### 2.5 Build halaman
+
+Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek dengan design.
+
+1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
+2. Halaman depan pakai `front-page.php`. Pages pakai `page-{slug}.php`. Custom post pakai `archive-{cpt}.php` dan `single-{cpt}.php`. Produk pakai `woocommerce/single-product.php`.
+3. Tiap section dibuat di `template-parts/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
+4. Buat juga halaman `404.php`.
+5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ditulis di file halaman, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
+6. Tidak ada konten hardcode. Semuanya dari field ACF, kecuali menu navigasi dari menu WordPress.
+7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
+
+### 2.6 Isi konten
+
+1. Isi semua field halaman itu sesuai design. Teksnya harus sama persis.
+2. Export gambar dan video dari design, lalu upload ke Media Library dengan alt yang terisi.
+
+### 2.7 Cek dengan design
+
+Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
+
+1. Bandingkan hasil di desktop dengan screenshot design.
+2. Cek tampilan di lebar 1440, 1200, 1024, 921, 768, 544, dan 375.
+3. Pastikan tidak ada scroll horizontal.
+4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
+5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
+6. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+7. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+
+## Step 3, Pengecekan
+
+Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
+
+### 3.1 Cek bug dan fitur
+
+1. Buka semua halaman, termasuk archive, single, dan halaman produk kalau ada.
+2. Coba semua fitur: menu, menu mobile, slider, tab, accordion, form, button, dan link.
+3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
+4. Cek error PHP di `wp-content/debug.log` dan error di console browser.
+5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
+6. Hapus code yang tidak terpakai dan file sisa percobaan. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
+7. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+
+### 3.2 Optimasi gambar
+
+1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
+2. Video yang tidak langsung terlihat pakai `preload="none"`.
+3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px. Formatnya tidak harus WebP.
+4. Saat mengganti gambar dengan versi compress, alt dan field yang memakainya jangan sampai berubah.
+
+### 3.3 SEO
+
+1. Install The SEO Framework (izin dulu):
+   ```bash
+   wp plugin install autodescription --activate
+   ```
+2. Atur judul situs, tagline, dan format judul halaman.
+3. Isi meta title dan meta description tiap halaman.
+4. Atur gambar Open Graph untuk tampilan saat link dibagikan ke media sosial.
+5. Pastikan sitemap aktif dan bisa dibuka di `/sitemap.xml`.
+6. Pastikan tiap halaman hanya punya satu `<h1>`.
+
+## Step 4, Testing
+
+### 4.1 Keamanan form
+
+1. Setiap form pakai nonce WordPress: `wp_nonce_field()` di form, lalu dicek dengan `wp_verify_nonce()`.
+2. Semua input dibersihkan pakai fungsi sanitize, misalnya `sanitize_text_field()`, `sanitize_email()`, dan `absint()`.
+3. Query database custom wajib pakai `$wpdb->prepare()`. Jangan pernah menyambung input user langsung ke query.
+4. Semua output di-escape.
+5. Coba isi form dengan input berbahaya, misalnya `' OR 1=1 --` dan `<script>alert(1)</script>`. Form harus menolaknya atau menyimpannya sebagai teks biasa.
+6. Coba juga input kosong dan format yang salah. Pesan error harus jelas.
+
+### 4.2 Content Security Policy
+
+1. Pasang header CSP lewat child theme di `inc/security.php` pakai hook `send_headers`.
+2. Mulai dari mode `Content-Security-Policy-Report-Only` dulu agar website tidak rusak selama dicek.
+3. Buka semua halaman dan lihat console browser. Catat sumber apa saja yang diblokir.
+4. Tambahkan sumber yang memang dipakai, misalnya Google Fonts, CDN Swiper.js, YouTube, atau Google Maps.
+5. Kalau console sudah bersih dari error CSP, ganti ke header `Content-Security-Policy`.
+6. Cek lagi semua halaman, admin WordPress, form, dan slider. Tidak boleh ada fitur yang berhenti jalan.
+7. Tambahkan juga header `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy`.
+
+### 4.3 Test akhir
+
+1. Ulangi pengecekan 2.7 untuk semua halaman.
+2. Ulangi pengecekan 3.1 setelah CSP aktif.
+3. Pastikan tidak ada error PHP, JavaScript, maupun CSP.
+
+## Step 5, Deploy
+
+### 5.1 Siapkan file deployment
+
+1. Tanyakan ke user: **"Siapkan file untuk tahap deployment?"**
+2. Kalau jawabannya tidak, berhenti di sini.
+3. Kalau jawabannya ya, pastikan dulu empat hal ini:
+   1. Semua field group sudah tersimpan di `acf-json/`.
+   2. Plugin dan theme yang tidak dipakai sudah dihapus (izin dulu).
+   3. `WP_DEBUG` untuk server live diset `false`.
+   4. URL site lokal dicatat di `docs/project.md` (`wp option get siteurl`).
+4. Buat dua file di root project, yaitu folder yang berisi `wp-config.php`:
+   ```bash
+   wp db export database.sql
+   tar -a -c -f wp-content.zip wp-content
+   ```
+5. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
+6. Laporkan ke user lokasi filenya dan daftar plugin yang harus aktif di server.
+
+Yang dikerjakan di server production setelah file di-upload:
+
+1. Ganti URL lokal ke domain asli: `wp search-replace '{url lokal}' '{url domain}'`.
+2. Ganti password default user `imajiner`: `wp user update imajiner --user_pass='{password baru}'`.
+3. Aktifkan plugin cache seperti LiteSpeed Cache kalau servernya mendukung.
+4. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
+
+Catatan keamanan: jangan upload `database.sql` dan `wp-content.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai.
+
+## Halaman dianggap selesai
+
+1. Desktop sama dengan design.
+2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
+3. Semua konten dari ACF, tidak ada yang hardcode.
+4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+5. Sudah pakai HTML5 semantik.
+6. Class dan id pakai format kebab-case.
+7. Semua nilai pakai variabel CSS.
+8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
+9. Gambar pakai lazyload dan sudah di-compress.
+10. Meta SEO sudah terisi.
+11. Form aman dan CSP tidak menyebabkan error.
+12. Tidak ada error PHP, JavaScript, dan console.

@@ -1,0 +1,333 @@
+# RULES.md
+
+Aturan yang berlaku untuk semua pekerjaan di project ini.
+
+## WordPress dan theme
+
+1. Pakai child theme dari Astra (wordpress.org/themes/astra). Astra tetap terpasang sebagai theme induk.
+2. Nama child theme diambil dari nama project: Theme Name `{Nama Project}`, folder `wp-content/themes/{nama-project}`, dan Text Domain `{nama-project}`.
+3. Selama development, semua code CSS, PHP, dan JS ditulis di dalam child theme ini. Tempat lain hanya opsional (lihat bagian Tempat code opsional).
+4. Jangan ubah file core WordPress, file plugin, atau file theme Astra. Perubahan code lewat child theme, hook, dan filter. Customizer hanya untuk pengaturan Astra seperti warna, font, dan lebar container.
+5. Function, hook, handle CSS/JS, dan variabel CSS pakai prefix project, misalnya `np_` atau `--np-`. Hindari prefix yang sudah dipakai pihak lain seperti `wp`, `ast`, `wc`, atau `acf`.
+
+Header `style.css` child theme:
+
+```css
+/*
+Theme Name: {Nama Project}
+Template: astra
+Version: 1.0.0
+Description: Child theme Astra untuk website {Nama Project}.
+Text Domain: {nama-project}
+*/
+```
+
+## Susunan file child theme
+
+| File atau folder | Isi |
+|---|---|
+| `front-page.php` | Halaman depan |
+| `page-{slug}.php` | Halaman statis, satu file per halaman |
+| `archive-{cpt}.php` dan `single-{cpt}.php` | Listing dan detail custom post |
+| `404.php` | Halaman tidak ditemukan |
+| `woocommerce/` | Override template WooCommerce, misalnya `single-product.php` |
+| `template-parts/global/` | Header, footer, dan call to action |
+| `template-parts/components/` | Komponen kecil seperti button dan card |
+| `template-parts/{halaman}/` | Section per halaman, satu file per section |
+| `inc/` | Code PHP: enqueue, helper, ACF, layout, keamanan |
+| `assets/css/` dan `assets/js/` | Style dan script |
+| `assets/img/` | Gambar dekorasi milik theme seperti ikon dan ornamen, dipisah per halaman |
+| `acf-json/` | Field group ACF |
+
+1. File halaman hanya memanggil section dengan `get_template_part()`. Isi section ada di `template-parts/{halaman}/`.
+2. `functions.php` hanya memuat file dari `inc/`.
+3. Gambar konten disimpan di Media Library dan dipilih lewat field ACF. Folder `assets/img/` hanya untuk gambar dekorasi.
+
+Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
+
+## Pengaturan WordPress
+
+1. Halaman depan memakai halaman statis (Settings, Reading).
+2. Permalink memakai `/%postname%/`.
+3. Hapus konten bawaan yang tidak dipakai: post "Hello world!", "Sample Page", dan theme bawaan selain Astra (izin dulu).
+4. Zona waktu `Asia/Jakarta` dan bahasa situs Bahasa Indonesia (`id_ID`).
+5. Pendaftaran user baru dimatikan.
+6. Kalau memakai WooCommerce, mata uang Rupiah (`IDR`) dan negara toko Indonesia.
+
+## Plugin
+
+Plugin utama, dipasang di setiap project:
+
+| Plugin | Fungsi |
+|---|---|
+| Advanced Custom Fields Pro (advancedcustomfields.com) | Field konten, custom post, Repeater, dan Options Page |
+| Astra Pro (wpastra.com/pro) | Fitur tambahan Astra, termasuk Custom Layout |
+| The SEO Framework (theseoframework.com) | SEO |
+| Classic Editor | Editor halaman yang ringkas karena konten diisi lewat ACF |
+| WPCode (wpcode.com) | Tempat code opsional untuk fitur baru |
+
+Plugin opsional, dipasang sesuai kebutuhan project:
+
+| Plugin | Fungsi |
+|---|---|
+| WooCommerce (wordpress.org/plugins/woocommerce) | Produk, hanya kalau ada di design |
+| Joinchat | Tombol WhatsApp, hanya kalau ada di design |
+| LiteSpeed Cache | Cache dan optimasi, dipasang di server yang mendukung |
+
+1. Semua plugin di-install setelah dapat izin user. Plugin di luar daftar ini juga harus izin dulu.
+2. ACF Pro dan Astra Pro adalah plugin berbayar. Keduanya di-install manual oleh user, agent hanya mengecek apakah sudah aktif.
+
+## Tempat code opsional
+
+Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya opsional, dipakai untuk fitur baru atau tambahan kecil setelah development selesai.
+
+| Tempat | Dipakai untuk |
+|---|---|
+| WPCode | Snippet PHP atau script tambahan, misalnya Google Analytics, pixel, dan kode verifikasi |
+| Additional CSS di Customizer | Tambahan atau perbaikan CSS yang kecil |
+| Astra Custom Layout | Tambahan HTML atau script lewat hook Astra, misalnya di `wp_footer` |
+
+1. Jangan pakai tiga tempat ini untuk code utama seperti template, section, komponen, dan style global.
+2. Tanyakan dulu ke user sebelum menaruh code di sana.
+3. Setiap code yang ditaruh di sana dicatat di `docs/project.md`: tempatnya, nama snippet, dan fungsinya.
+4. Code di tiga tempat ini tersimpan di database, bukan di file. Aturan penulisan code tetap berlaku.
+5. Kalau tambahannya sudah banyak atau saling berkaitan, pindahkan ke child theme.
+
+## Konten dan ACF
+
+1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
+2. Semua konten dibuat jadi field ACF, kecuali menu navigasi yang memakai menu bawaan WordPress. Field dibuat sesuai isi masing-masing halaman.
+3. Pakai ACF Pro. Plugin ini di-install manual oleh user karena berbayar.
+4. Custom post type dan taxonomy dibuat lewat ACF, bukan lewat code `register_post_type()`.
+5. Field group disimpan sebagai JSON di folder `acf-json/` dalam child theme.
+6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
+7. Semua output di-escape pakai `esc_html()`, `esc_attr()`, `esc_url()`, atau `wp_kses_post()`.
+8. Halaman 404 dan konten global juga punya field sendiri.
+9. Field gambar memakai return format ID. Field tombol dan link memakai tipe Link.
+
+### Tampil dan sembunyi
+
+Berlaku di semua halaman, custom post, dan konten global.
+
+**Toggle per section**
+
+1. Setiap section punya satu field toggle bertipe True / False, dengan default aktif.
+2. Toggle aktif berarti section tampil. Toggle nonaktif berarti section tidak dirender sama sekali di frontend, termasuk pembungkusnya.
+3. Nama field toggle memakai pola `{kode halaman}_tampil_{section}`, misalnya `hm_tampil_komunitas`.
+4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
+5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
+
+**Field kosong**
+
+1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
+2. Kalau semua field dalam satu blok kosong, blok itu juga tidak dirender.
+3. Repeater tanpa isi tidak merender list atau slider kosong.
+4. Layout tetap rapi saat ada elemen yang hilang.
+
+**Tanpa error di console**
+
+1. Section atau elemen yang disembunyikan tidak boleh menimbulkan error di console browser atau error PHP.
+2. JavaScript mengecek dulu apakah elemennya ada sebelum dijalankan.
+3. CSS dan JS milik section yang disembunyikan tidak boleh merusak section lain.
+
+Contoh:
+
+```php
+<?php if ( np_show( 'hm_tampil_hero' ) ) : ?>
+	<section class="hero">
+
+		<?php if ( $title ) : ?>
+			<h1 class="hero-title"><?php echo esc_html( $title ); ?></h1>
+		<?php endif; ?>
+
+	</section>
+<?php endif; ?>
+```
+
+```js
+// Slider testimoni
+const slider = document.querySelector('[data-testimoni-slider]');
+
+if (slider) {
+  new Swiper(slider);
+}
+```
+
+### Penamaan field
+
+Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
+
+| Bagian | Contoh |
+|---|---|
+| Kode halaman, 1 sampai 2 huruf | `hm` untuk beranda, `kt` untuk kontak, `g` untuk global |
+| Field biasa | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo` |
+| Toggle section | `hm_tampil_komunitas` |
+| Isi berulang | `hm_testimoni` dengan sub field `nama` dan `teks` |
+| Alt gambar khusus | `hm_hero_visual_alt` |
+
+1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
+2. Isi berulang seperti slider, FAQ, dan testimoni pakai Repeater.
+3. Konten global (logo, link toko, media sosial, footer, call to action) pakai Options Page.
+4. Menu navigasi pakai menu bawaan WordPress (Appearance, Menus), bukan field ACF.
+
+## Pages dan custom post
+
+Lihat nama canvas di Figma untuk menentukan jenis halamannya:
+
+| Nama canvas | Dibuat sebagai |
+|---|---|
+| `archive - {nama}` | Halaman listing custom post (`archive-{cpt}.php`) |
+| `single - {nama}` | Halaman detail custom post (`single-{cpt}.php`) |
+| Selain itu | Halaman statis di Pages (`page-{slug}.php`, halaman depan pakai `front-page.php`) |
+
+Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
+
+## Komponen
+
+1. Bagian yang muncul berulang cukup dibuat satu komponen, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, dan button.
+2. Kontennya tetap dari ACF. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
+3. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai.
+4. Header, footer, dan call to action disimpan di `template-parts/global/`. Komponen kecil di `template-parts/components/`.
+
+## HTML5 semantik
+
+Pakai tag sesuai fungsinya agar struktur halaman jelas.
+
+| Tag | Dipakai untuk |
+|---|---|
+| `<header>` | Kepala situs, section, atau article |
+| `<nav>` | Menu navigasi. Beri `aria-label` kalau ada lebih dari satu |
+| `<main>` | Isi utama halaman, cukup satu per halaman |
+| `<section>` | Blok konten yang punya judul |
+| `<article>` | Item mandiri seperti card, post, produk, atau testimoni |
+| `<aside>` | Konten pendukung seperti sidebar |
+| `<footer>` | Kaki situs, section, atau article |
+| `<figure>` | Gambar yang punya keterangan (`<figcaption>`) |
+| `<ul>` `<ol>` | List dan grid item |
+| `<div>` | Pembungkus layout yang tidak punya makna |
+
+1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
+2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
+3. Semua gambar punya alt. Semua input form punya `<label>`.
+4. `<header>` dan `<footer>` situs hanya boleh ada satu. Bawaan Astra diganti dengan `template-parts/global/header.php` dan `footer.php` lewat `inc/layout.php`, jadi tidak dobel.
+5. `<main>` ditulis di file halaman, misalnya `front-page.php` dan `page-{slug}.php`.
+
+## Penulisan code
+
+1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
+3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
+4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
+5. Class dan id pakai format kebab-case (lihat bagian Penamaan class).
+6. JavaScript pakai vanilla JS, kecuali memang butuh library.
+
+Contoh:
+
+```css
+/* Hero */
+.hero {
+  padding: var(--np-space-80) 0;
+}
+
+.hero-title {
+  font-size: var(--np-h1);
+}
+
+/*
+Catatan:
+Background hero diambil dari field hm_hero_video.
+Kalau video kosong, pakai hm_hero_gambar.
+*/
+```
+
+## Penamaan class
+
+Class dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar kata dipisah satu tanda hubung.
+
+| Benar | Salah |
+|---|---|
+| `.hero-title` | `.hero__title` |
+| `.btn-primary` | `.btn--primary` |
+| `.card-large` | `.card_large` |
+| `#main-menu` | `#mainMenu` |
+
+1. Variasi komponen pakai class tambahan, misalnya `.btn` dengan `.btn-outline`.
+2. Kondisi elemen pakai awalan `is`, misalnya `.is-open` dan `.is-active`.
+3. Kalau nama class berisiko sama dengan class Astra atau plugin, tambahkan prefix project, misalnya `.np-header`.
+4. Elemen yang dipakai JavaScript ditandai dengan atribut `data-*`, bukan dengan class.
+5. Class bawaan WordPress, Astra, dan plugin dibiarkan apa adanya.
+
+## Sistem variabel
+
+1. Nilai yang dipakai berulang disimpan sebagai variabel CSS. Contohnya warna, ukuran font, spacing, radius, dan shadow.
+2. Variabel ditulis sekali di `assets/css/variables.css`, lalu dipakai di semua file lain.
+3. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
+
+## Ukuran
+
+1. Desktop mengikuti ukuran di Figma atau HTML.
+2. Di tablet dan mobile, spacing dan ukuran elemen (padding, margin, gap, lebar, tinggi) pakai kelipatan 8, misalnya 8, 16, 24, 32, 40, 48.
+3. Border jadi pengecualian, boleh 1px atau 2px.
+4. Ukuran font tidak wajib kelipatan 8. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+
+## Layout
+
+| | Desktop, 1200px ke atas | Di bawah 1200px | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
+|---|---|---|---|---|
+| Lebar canvas | 1200px | Mengikuti layar | Mengikuti layar | Mengikuti layar |
+| Padding kanan dan kiri | Tidak ada | 24px | 24px | 16px |
+
+1. Di layar 1200px ke atas, konten memakai lebar penuh 1200px tanpa padding kanan dan kiri, dan posisinya di tengah.
+2. Di layar yang lebih kecil dari 1200px, konten diberi padding kanan dan kiri agar tidak menempel ke tepi layar.
+3. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
+4. Nilai di atas disimpan sebagai variabel CSS.
+
+## Style CSS
+
+1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
+2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah.
+3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
+4. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
+
+| Elemen | Tablet | Mobile |
+|---|---|---|
+| H1 | 40px | 32px |
+| H2 | 32px | 24px |
+| H3 | 24px | 20px |
+| H4 | 20px | 18px |
+| H5 | 16px | 16px |
+| H6 | 14px | 14px |
+| Body | 14px | 14px |
+| Label button | 14px | 14px |
+
+## Gambar dan video
+
+1. Semua gambar pakai lazyload, kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
+2. Gambar dirender pakai `wp_get_attachment_image()` agar lazyload dan ukuran responsifnya otomatis.
+3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
+4. Video yang tidak langsung terlihat saat halaman dibuka pakai `preload="none"`.
+
+## Fitur dan library
+
+1. Slider pakai Swiper.js.
+2. Library lain boleh dipakai asal masih rutin di-update, aman, dan banyak penggunanya.
+3. Minta izin dulu sebelum menambah library.
+4. Library cukup dimuat di halaman yang membutuhkannya.
+
+### Cek keamanan sebelum install
+
+Berlaku untuk setiap library atau plugin baru, termasuk yang diminta langsung oleh user.
+
+1. Sebelum install, cek dulu versi terbaru, tanggal update terakhir, dan catatan kerentanannya.
+2. Sumber pengecekan: halaman resmi dan repository library itu, GitHub Security Advisories, `npm audit` untuk paket npm, dan WPScan atau Patchstack untuk plugin WordPress.
+3. Kalau ada indikasi kerentanan, jangan langsung install. Beri tahu user dulu: apa kerentanannya, versi mana yang terdampak, dan apakah sudah ada perbaikannya.
+4. Sertakan saran, misalnya pakai versi yang sudah diperbaiki atau pakai library lain yang setara.
+5. Keputusan install tetap di user. Kalau user tetap ingin lanjut, catat di `docs/project.md`.
+6. Kalau pengecekan tidak bisa dilakukan, misalnya tidak ada akses internet, sampaikan ke user bahwa library itu belum dicek.
+
+## Keamanan
+
+1. Form pakai nonce, dan semua input di-sanitize.
+2. Query database custom wajib pakai `$wpdb->prepare()`.
+3. Header Content Security Policy dipasang lewat child theme dan dites dulu dalam mode Report-Only.
+4. CSP tidak boleh membuat fitur, admin, atau plugin berhenti jalan.

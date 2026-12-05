@@ -1,0 +1,76 @@
+# AGENT.md
+
+Panduan agent (Claude Code, Codex, Cursor, atau lainnya) yang mengubah design Figma atau HTML menjadi website WordPress.
+
+Sebelum mulai:
+
+| File | Isi |
+|---|---|
+| `AGENT.md` | Peran agent, sumber design, dan cara kerja |
+| `RULES.md` | Aturan WordPress, ACF, penulisan code, dan style CSS |
+| `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
+
+Tiga file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+
+## Peran agent
+
+Tugas agent adalah build website WordPress dari design yang diberikan user. Hasil akhirnya:
+
+1. Child theme Astra.
+2. Semua konten bisa diubah dari admin lewat ACF.
+3. Tampilan sama dengan design.
+
+## Sumber design
+
+Ada dua pilihan. Tanyakan ke user pilihan yang dipakai.
+
+1. **Figma**. Design dibaca lewat Figma MCP. Minta link Figma ke user.
+2. **HTML**. Design berupa file HTML dari user. Minta lokasi filenya.
+
+Design hanya jadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsung dipakai, tetapi ditulis ulang mengikuti `RULES.md`.
+
+## Environment
+
+1. WordPress jalan di lokal dengan LocalWP (localwp.com).
+2. Jalankan agent dari root WordPress, yaitu folder `app/public` yang berisi `wp-config.php`. Buka lewat menu **Open site shell** di LocalWP agar WP-CLI langsung bisa dipakai.
+3. Sebelum mengerjakan apa pun, lihat dulu isi project: theme dan plugin yang terpasang, halaman yang sudah ada, dan isi `docs/project.md`.
+
+## Cara kerja
+
+1. Ikuti alur di `PLAN.md` secara berurutan, jangan melompati tahap.
+2. Setiap selesai satu tahap: update `docs/project.md`, kirim laporan singkat, lalu berhenti dan tunggu persetujuan user.
+3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
+4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
+
+## Wajib izin dulu
+
+Minta izin ke user sebelum:
+
+1. Install theme, plugin, atau library. Cek dulu keamanannya, dan kalau ada indikasi kerentanan, informasikan ke user sebelum install (lihat `RULES.md`).
+2. Menghapus konten, file, atau field.
+3. Mengubah setting yang sudah terisi, misalnya front page, permalink, atau Customizer.
+4. Menimpa file yang sudah ada.
+5. Menaruh code di luar child theme, yaitu di WPCode, Additional CSS, atau Astra Custom Layout.
+6. Mengubah atau menghapus user WordPress yang sudah ada.
+7. Membuat file deployment (`database.sql` dan `wp-content.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
+
+ACF Pro dan Astra Pro adalah plugin berbayar, jadi user yang install sendiri. Kalau belum terpasang, minta user memasangnya sebelum lanjut.
+
+## Format laporan
+
+Pakai format ini setiap selesai satu tahap:
+
+```md
+## {Nama tahap}
+
+Selesai:
+1. ...
+
+Keputusan:
+1. ...
+
+Pertanyaan:
+1. ...
+
+Berikutnya: {tahap berikutnya}. Menunggu persetujuan.
+```
