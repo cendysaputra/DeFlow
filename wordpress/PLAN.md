@@ -42,7 +42,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 |---|---|
 | Email | webmaster.imajiner@gmail.com |
 | Username | imajiner |
-| Password | !majiner123456 |
+| Password | ******** |
 
 Password ini hanya default untuk development. Wajib diganti saat masuk production (lihat tahap 5.1).
 
