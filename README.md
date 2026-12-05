@@ -1,6 +1,6 @@
 # DeFlow
 
-Standar kerja untuk agent AI (Claude Code, Codex, Cursor, atau lainnya) yang build website dari design Figma atau HTML.
+Standar kerja agent AI (Claude Code, Codex, Cursor, atau lainnya), build website dari design Figma atau HTML.
 
 ## Isi
 
