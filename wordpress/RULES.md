@@ -272,22 +272,56 @@ Class dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar
 
 ## Layout
 
+Ada dua lapis pembungkus:
+
+| Lapis | Contoh elemen | Lebar |
+|---|---|---|
+| Container | `<main>`, `<section>`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px |
+| Inner | Class `.inner` di dalam setiap section | Selebar canvas design (misalnya 1200px), di tengah layar. Margin di dalam canvas jadi padding inner |
+
 | | Desktop, 1200px ke atas | Di bawah 1200px | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
 |---|---|---|---|---|
-| Lebar canvas | 1200px | Mengikuti layar | Mengikuti layar | Mengikuti layar |
-| Padding kanan dan kiri | Tidak ada | 24px | 24px | 16px |
+| Container | Penuh selebar layar | Penuh selebar layar | Penuh selebar layar | Penuh selebar layar |
+| Inner | Selebar canvas design (1200px), di tengah | Mengikuti layar | Mengikuti layar | Mengikuti layar |
+| Padding kanan dan kiri inner | Margin dari design (misalnya 40px) | 24px | 24px | 16px |
 
-1. Di layar 1200px ke atas, konten memakai lebar penuh 1200px tanpa padding kanan dan kiri, dan posisinya di tengah.
-2. Di layar yang lebih kecil dari 1200px, konten diberi padding kanan dan kiri agar tidak menempel ke tepi layar.
-3. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
-4. Nilai di atas disimpan sebagai variabel CSS.
+1. Container (latar section: warna, gradient, foto, hero, footer) selalu penuh selebar layar. Jangan beri `max-width` 1200px atau lebar frame design.
+2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `<div class="inner">`, posisinya di tengah layar.
+3. Lebar inner = lebar canvas design (biasanya 1200px). Margin konten di dalam canvas menjadi padding kanan dan kiri inner. Contoh: canvas 1200px dengan margin 40px, jadi inner 1200px dengan padding 40px, dan lebar isinya 1120px.
+4. Di layar yang lebih kecil dari canvas, padding inner mengecil jadi 24px (16px di mobile) agar isi tetap lega tapi tidak menempel ke tepi layar.
+5. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai ukuran font desktop. Yang berubah padding kanan kiri dan menu header, yang menjadi tombol toggle.
+6. Lebar inner dan padding disimpan sebagai variabel CSS di `variables.css`, lalu dipakai lewat class `.inner`. Jangan menulis nilai lebar langsung di file halaman atau section.
+
+| Variabel | Isi | Contoh |
+|---|---|---|
+| `--{prefix}-inner` | Lebar inner, sama dengan lebar canvas design | 1200px |
+| `--{prefix}-gutter` | Padding kanan dan kiri inner, dari margin di design | 40px di 1200px ke atas, 24px di bawah 1200px, 16px di mobile |
+
+7. Canvas 1200px di design bukan batas lebar elemen. Cek posisi tiap elemen di design:
+
+| Posisi di design | Contoh | Di website |
+|---|---|---|
+| Di dalam margin canvas (misalnya x 40 sampai 1160) | Teks, heading, card, tombol, form | Di dalam `.inner` |
+| Menyentuh kedua tepi canvas (x 0, lebar 1200 atau lebih) | Latar section, foto latar, peta, pola dekorasi, gambar ilustrasi lebar, gradient pemisah | Penuh selebar layar (`width: 100%`), bukan 1200px |
+| Menyentuh satu tepi canvas | Slider yang terpotong di kanan | Melebar sampai tepi layar di sisi itu |
+
+8. Elemen penuh selebar layar menyesuaikan ukurannya dengan layar. Gambar memakai `width: 100%` dengan `object-fit: cover` dan titik fokus (`object-position`) sesuai design. Tinggi boleh ikut membesar mengikuti rasio design, dengan batas atas kalau hasilnya terlalu tinggi di layar lebar.
+9. Elemen di dalam area penuh yang harus sejajar dengan konten (misalnya popup di atas peta) diposisikan sejajar `.inner`, bukan dari tepi layar.
+
+10. Kalau lebar canvas atau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
+11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `<main>` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `<main>` seukuran isinya.
 
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
 2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah.
-3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
+3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` dipakai untuk padding kanan kiri dan menu header (menu jadi tombol toggle).
 4. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
+5. Selalu cek di monitor besar (1920 dan 2560) dan layar kecil (1366 ke bawah sampai 375) bahwa tidak ada gambar yang terpotong. Hindari tinggi tetap + `object-fit: cover` untuk gambar yang isinya penting (gedung, orang, peta). Pakai tinggi yang ikut rasio gambar. `cover` hanya untuk foto latar yang boleh terpotong di tepinya.
+6. Elemen yang posisinya dalam persen terhadap gambar (titik peta, rute, hotspot) dibungkus satu kotak setinggi gambar itu saja. Elemen lain (popup, info) jangan ikut di dalam kotak tersebut, agar posisinya tidak bergeser saat layout berubah di tablet dan mobile.
+7. Line height "Auto" di Figma ditulis `line-height: normal`, bukan angka seperti 1.2 atau 1.25. Nilai `normal` mengikuti metrik font, sama seperti Figma (Manrope sekitar 1.37, Poppins 1.5).
+8. Hover dan animasi mengikuti state di Design System (misalnya Text link Default dan Active, Filter chip Default dan Selected). Kalau state hover tidak ada di design, pakai pola yang sama untuk komponen sejenis: warna berganti, panah bergeser, gambar sedikit membesar di dalam card. Durasi dan easing disimpan sebagai variabel.
+9. Animasi muncul saat di-scroll (reveal) cukup halus: fade dan geser sedikit ke atas, sekali saja. Semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
 
 | Elemen | Tablet | Mobile |
 |---|---|---|

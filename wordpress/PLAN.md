@@ -58,7 +58,8 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
 
 1. Ambil screenshot setiap halaman sebagai acuan.
 2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
-3. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
+3. Catat lebar canvas dan margin konten di dalam canvas. Lebar canvas jadi variabel `--{prefix}-inner` dan margin jadi `--{prefix}-gutter`. Ukuran ini hanya untuk inner, container tetap penuh selebar layar. Catat juga elemen yang menyentuh tepi canvas (latar, foto, peta, pola), karena elemen ini dibuat penuh selebar layar.
+4. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
 
 ### 1.4 Petakan halaman dan konten
 
@@ -118,13 +119,13 @@ Struktur child theme:
 │   ├── enqueue.php           Daftar CSS dan JS
 │   ├── helpers.php           Function bantu
 │   ├── acf.php               Pengaturan ACF
-│   ├── layout.php            Header dan footer pengganti Astra
+│   ├── layout.php            Header dan footer pengganti Astra, layout konten Full Width
 │   └── security.php          CSP dan keamanan
 │
 ├── assets/
 │   ├── css/
 │   │   ├── variables.css     Variabel
-│   │   ├── base.css          Dasar: font, container, section
+│   │   ├── base.css          Dasar: font, inner, section
 │   │   ├── components.css    Button, card, form
 │   │   ├── global.css        Header, footer, call to action
 │   │   └── {halaman}.css     Style per halaman
@@ -160,7 +161,7 @@ Struktur child theme:
    wp option get astra-settings --format=json > docs/backup/astra-settings.json
    ```
 2. Isi `variables.css` dengan warna, font, ukuran font, spacing, radius, dan shadow dari design.
-3. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
+3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
 4. Atur ukuran font tablet dan mobile sesuai tabel di `RULES.md`.
 5. Samakan Global Colors, Typography, dan lebar Container di Customizer Astra.
 
@@ -179,7 +180,7 @@ Struktur child theme:
 ### 2.4 Komponen global
 
 1. Buat header, footer, dan call to action di `template-parts/global/`. Buat button dan card di `template-parts/components/`.
-2. Ganti header dan footer bawaan Astra dengan milik theme lewat `inc/layout.php`, agar tidak dobel.
+2. Ganti header dan footer bawaan Astra dengan milik theme lewat `inc/layout.php`, agar tidak dobel. Di file yang sama, set layout konten Astra ke Full Width / Stretched (`astra_get_content_layout` = `page-builder`) dan tanpa sidebar (`astra_page_layout` = `no-sidebar`), agar `.ast-container` tidak membatasi lebar halaman.
 3. Semua konten komponen diambil dari ACF. Menu navigasi diambil dari menu WordPress.
 4. Pakai tag HTML5 semantik sesuai `RULES.md`.
 5. Pastikan komponen tampil benar sebelum dipakai di halaman.
@@ -206,8 +207,9 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 
 1. Bandingkan hasil di desktop dengan screenshot design.
-2. Cek tampilan di lebar 1440, 1200, 1024, 921, 768, 544, dan 375.
+2. Cek tampilan di monitor besar dan kecil: 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
+4. Di setiap lebar, cek tidak ada gambar yang terpotong: foto hero, foto latar, ilustrasi lebar, peta, dan pola. Bagian penting gambar (gedung, orang, titik peta, rute) harus tetap terlihat utuh. Kalau terpotong, perbaiki sebelum lanjut.
 4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
@@ -305,6 +307,7 @@ Catatan keamanan: jangan upload `database.sql` dan `wp-content.zip` ke folder pu
 
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
+3. Monitor besar (1920 dan 2560) dan layar kecil tidak memotong gambar penting.
 3. Semua konten dari ACF, tidak ada yang hardcode.
 4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
 5. Sudah pakai HTML5 semantik.

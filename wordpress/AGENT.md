@@ -29,6 +29,8 @@ Ada dua pilihan. Tanyakan ke user pilihan yang dipakai.
 
 Design hanya jadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsung dipakai, tetapi ditulis ulang mengikuti `RULES.md`.
 
+Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar layar. Ukuran canvas design 1200px hanya untuk inner, yaitu class `.inner` di dalam section. Lebar inner sama dengan canvas design (misalnya 1200px), dan margin di dalam canvas (misalnya 40px) menjadi padding kanan kiri inner. Keduanya disimpan sebagai variabel CSS (`--{prefix}-inner`, `--{prefix}-gutter`). Jangan menulis lebar ini langsung di tiap halaman. Layout konten Astra diset Full Width / Stretched dan tanpa sidebar di `inc/layout.php`, agar `.ast-container` Astra tidak membatasi lebar halaman. Detailnya di `RULES.md` bagian Layout. Elemen yang di design menyentuh tepi canvas (latar, foto, peta, pola) juga penuh selebar layar dan menyesuaikan ukurannya, jangan dikunci 1200px. Detailnya di `RULES.md` bagian Layout. Sebelum melapor, selalu cek tampilan di monitor besar (1920, 2560) dan layar kecil (sampai 375) untuk memastikan tidak ada gambar yang terpotong.
+
 ## Environment
 
 1. WordPress jalan di lokal dengan LocalWP (localwp.com).
