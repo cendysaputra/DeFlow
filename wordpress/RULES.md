@@ -1,4 +1,4 @@
-# RULES.md
+# [RULES.md](http://RULES.md)
 
 Aturan yang berlaku untuk semua pekerjaan di project ini.
 
@@ -27,20 +27,22 @@ Update URI: false
 
 ## Susunan file child theme
 
-| File atau folder | Isi |
-|---|---|
-| `front-page.php` | Halaman depan |
-| `page-{slug}.php` | Halaman statis, satu file per halaman |
-| `archive-{cpt}.php` dan `single-{cpt}.php` | Listing dan detail custom post |
-| `404.php` | Halaman tidak ditemukan |
-| `woocommerce/` | Override template WooCommerce, misalnya `single-product.php` |
-| `template-parts/global/` | Header, footer, dan call to action |
-| `template-parts/components/` | Komponen kecil seperti button dan card |
-| `template-parts/{halaman}/` | Section per halaman, satu file per section |
-| `inc/` | Code PHP: enqueue, helper, ACF, layout, keamanan |
-| `assets/css/` dan `assets/js/` | Style dan script |
-| `assets/img/` | Gambar dekorasi milik theme seperti ikon dan ornamen, dipisah per halaman |
-| `acf-json/` | Field group ACF |
+
+| File atau folder                           | Isi                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| `front-page.php`                           | Halaman depan                                                             |
+| `page-{slug}.php`                          | Halaman statis, satu file per halaman                                     |
+| `archive-{cpt}.php` dan `single-{cpt}.php` | Listing dan detail custom post                                            |
+| `404.php`                                  | Halaman tidak ditemukan                                                   |
+| `woocommerce/`                             | Override template WooCommerce, misalnya `single-product.php`              |
+| `template-parts/global/`                   | Header, footer, dan call to action                                        |
+| `template-parts/components/`               | Komponen kecil seperti button dan card                                    |
+| `template-parts/{halaman}/`                | Section per halaman, satu file per section                                |
+| `inc/`                                     | Code PHP: enqueue, helper, ACF, layout, keamanan                          |
+| `assets/css/` dan `assets/js/`             | Style dan script                                                          |
+| `assets/img/`                              | Gambar dekorasi milik theme seperti ikon dan ornamen, dipisah per halaman |
+| `acf-json/`                                | Field group ACF                                                           |
+
 
 1. File halaman hanya memanggil section dengan `get_template_part()`. Isi section ada di `template-parts/{halaman}/`.
 2. `functions.php` hanya memuat file dari `inc/`.
@@ -52,7 +54,7 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
 1. Halaman depan memakai halaman statis (Settings, Reading).
 2. Permalink memakai `/%postname%/`.
-3. Hapus konten bawaan yang tidak dipakai: post "Hello world!", "Sample Page", dan theme bawaan selain Astra (izin dulu).
+3. Hapus konten bawaan yang tidak dipakai: post "Hello world!" dan "Sample Page" (izin dulu). Theme bawaan WordPress (Twenty Twenty-Five dan lainnya) dibiarkan, jangan dihapus.
 4. Zona waktu `Asia/Jakarta` dan bahasa situs Bahasa Indonesia (`id_ID`).
 5. Pendaftaran user baru dimatikan.
 6. Kalau memakai WooCommerce, mata uang Rupiah (`IDR`) dan negara toko Indonesia.
@@ -61,49 +63,71 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
 Plugin utama, dipasang di setiap project:
 
-| Plugin | Slug | Dipasang oleh | Fungsi |
-|---|---|---|---|
-| Advanced Custom Fields Pro | `advanced-custom-fields-pro` | User | Field konten, custom post, Repeater, dan Options Page |
-| Astra Pro | `astra-addon` | User | Fitur tambahan Astra, termasuk Custom Layout |
-| Perfmatters | `perfmatters` | User | Optimasi performa: matikan script yang tidak dipakai, lazyload, preload |
-| Classic Editor | `classic-editor` | Agent | Editor halaman yang ringkas karena konten diisi lewat ACF |
-| Disable Admin Notices Individually | `disable-admin-notices` | Agent | Menyembunyikan notifikasi plugin di dashboard |
-| SeedProd (Coming Soon Page, Maintenance Mode, Landing Pages) | `coming-soon` | Agent | Halaman coming soon atau maintenance |
-| Joinchat | `creame-whatsapp-me` | Agent | Tombol WhatsApp |
-| ShortPixel Image Optimizer | `shortpixel-image-optimiser` | Agent | Compress gambar di Media Library |
-| The SEO Framework | `autodescription` | Agent | SEO |
-| User Role Editor | `user-role-editor` | Agent | Atur hak akses role user |
-| White Label CMS | `white-label-cms` | Agent | Branding halaman login dan dashboard admin |
-| WP Armour - Honeypot Anti Spam | `honeypot` | Agent | Anti spam di form |
-| WP Mail SMTP | `wp-mail-smtp` | Agent | Pengiriman email lewat SMTP |
+
+| Plugin                                                       | Slug                         | Download                                                                                             | Fungsi                                                                  |
+| ------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Advanced Custom Fields Pro                                   | `advanced-custom-fields-pro` | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Field konten, custom post, Repeater, dan Options Page                   |
+| Astra Pro                                                    | `astra-addon`                | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Fitur tambahan Astra, termasuk Custom Layout                            |
+| Perfmatters                                                  | `perfmatters`                | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Optimasi performa: matikan script yang tidak dipakai, lazyload, preload |
+| Classic Editor                                               | `classic-editor`             | [Download](https://downloads.wordpress.org/plugin/classic-editor.latest-stable.zip)                  | Editor halaman yang ringkas karena konten diisi lewat ACF               |
+| Disable Admin Notices Individually                           | `disable-admin-notices`      | [Download](https://downloads.wordpress.org/plugin/disable-admin-notices.latest-stable.zip)           | Menyembunyikan notifikasi plugin di dashboard                           |
+| SeedProd (Coming Soon Page, Maintenance Mode, Landing Pages) | `coming-soon`                | [Download](https://downloads.wordpress.org/plugin/coming-soon.latest-stable.zip)                     | Halaman coming soon atau maintenance                                    |
+| Joinchat                                                     | `creame-whatsapp-me`         | [Download](https://downloads.wordpress.org/plugin/creame-whatsapp-me.latest-stable.zip)              | Tombol WhatsApp                                                         |
+| ShortPixel Image Optimizer                                   | `shortpixel-image-optimiser` | [Download](https://downloads.wordpress.org/plugin/shortpixel-image-optimiser.latest-stable.zip)      | Compress gambar di Media Library                                        |
+| The SEO Framework                                            | `autodescription`            | [Download](https://downloads.wordpress.org/plugin/autodescription.latest-stable.zip)                 | SEO                                                                     |
+| User Role Editor                                             | `user-role-editor`           | [Download](https://downloads.wordpress.org/plugin/user-role-editor.latest-stable.zip)                | Atur hak akses role user                                                |
+| White Label CMS                                              | `white-label-cms`            | [Download](https://downloads.wordpress.org/plugin/white-label-cms.latest-stable.zip)                 | Branding halaman login dan dashboard admin                              |
+| WP Armour - Honeypot Anti Spam                               | `honeypot`                   | [Download](https://downloads.wordpress.org/plugin/honeypot.latest-stable.zip)                        | Anti spam di form                                                       |
+| WP Mail SMTP                                                 | `wp-mail-smtp`               | [Download](https://downloads.wordpress.org/plugin/wp-mail-smtp.latest-stable.zip)                    | Pengiriman email lewat SMTP                                             |
+
 
 Plugin opsional, dipasang sesuai kebutuhan project:
 
-| Plugin | Slug | Fungsi |
-|---|---|---|
-| WooCommerce | `woocommerce` | Produk, hanya kalau ada di design |
-| WPCode | `insert-headers-and-footers` | Tempat code opsional untuk fitur baru (lihat bagian Tempat code opsional) |
-| LiteSpeed Cache | `litespeed-cache` | Cache, dipasang di server yang mendukung |
 
-1. Plugin berlabel "Agent" di-install oleh agent lewat WP-CLI. Minta izin sekali untuk seluruh daftar, lalu install semuanya:
+| Plugin          | Slug                         | Download                                                                                        | Fungsi                                                                    |
+| --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| WooCommerce     | `woocommerce`                | [Download](https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip)                | Produk, hanya kalau ada di design                                         |
+| WPCode          | `insert-headers-and-footers` | [Download](https://downloads.wordpress.org/plugin/insert-headers-and-footers.latest-stable.zip) | Tempat code opsional untuk fitur baru (lihat bagian Tempat code opsional) |
+| LiteSpeed Cache | `litespeed-cache`            | [Download](https://downloads.wordpress.org/plugin/litespeed-cache.latest-stable.zip)            | Cache, dipasang di server yang mendukung                                  |
+
+
+1. Semua plugin di-install oleh agent. Minta izin sekali untuk seluruh daftar plugin utama, lalu install semuanya.
+2. Plugin gratis diambil dari WordPress.org. Link download di tabel adalah versi stabil terbaru, dan WP-CLI mengunduh dari sumber yang sama:
    ```bash
-   wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
+    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
    ```
-2. Plugin berlabel "User" adalah plugin berbayar. User yang install manual, agent hanya mengecek apakah sudah aktif (`wp plugin is-active {slug}`). Kalau belum, minta user memasangnya sebelum lanjut.
-3. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
-4. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install).
-5. Mode coming soon dan maintenance di SeedProd tidak diaktifkan tanpa izin user.
-6. Setting plugin yang butuh data dari user (akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
+3. Plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diambil dari folder Google Drive, lihat bagian Plugin berbayar dari Google Drive.
+4. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
+5. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install).
+6. Mode coming soon dan maintenance di SeedProd tidak diaktifkan tanpa izin user.
+7. Setting plugin yang butuh data dari user (license key plugin berbayar, akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
+
+### Plugin berbayar dari Google Drive
+
+Folder: [https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing)
+
+1. Agent mengakses folder ini lewat connector Google Drive. Agent harus sudah terhubung ke Google Drive sebelum tahap setup plugin.
+2. Kalau connector Google Drive belum terhubung, berhenti dan minta user menghubungkannya dulu. Jangan mencari file plugin dari sumber lain.
+3. Pilih file zip sesuai nama plugin, misalnya `advanced-custom-fields-pro-*.zip`, `astra-addon-plugin-*.zip`, dan `perfmatters*.zip`. Kalau ada beberapa versi, ambil versi terbaru.
+4. Simpan zip di folder sementara di luar project, bukan di `wp-content` atau root WordPress.
+5. Install dari file zip, lalu hapus zip-nya:
+   ```bash
+    wp plugin install {lokasi}/advanced-custom-fields-pro-*.zip {lokasi}/astra-addon-plugin-*.zip {lokasi}/perfmatters*.zip --activate
+   ```
+6. Cek versi yang terpasang (`wp plugin list`). Versi di Drive bisa tertinggal dari versi resmi. Kalau ada versi lebih baru atau ada catatan kerentanan, laporkan ke user.
+7. License key tiap plugin berbayar ditanyakan ke user dan dimasukkan oleh user di admin.
 
 ## Tempat code opsional
 
 Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya opsional, dipakai untuk fitur baru atau tambahan kecil setelah development selesai.
 
-| Tempat | Dipakai untuk |
-|---|---|
-| WPCode | Snippet PHP atau script tambahan, misalnya Google Analytics, pixel, dan kode verifikasi |
-| Additional CSS di Customizer | Tambahan atau perbaikan CSS yang kecil |
-| Astra Custom Layout | Tambahan HTML atau script lewat hook Astra, misalnya di `wp_footer` |
+
+| Tempat                       | Dipakai untuk                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| WPCode                       | Snippet PHP atau script tambahan, misalnya Google Analytics, pixel, dan kode verifikasi |
+| Additional CSS di Customizer | Tambahan atau perbaikan CSS yang kecil                                                  |
+| Astra Custom Layout          | Tambahan HTML atau script lewat hook Astra, misalnya di `wp_footer`                     |
+
 
 1. Jangan pakai tiga tempat ini untuk code utama seperti template, section, komponen, dan style global.
 2. Tanyakan dulu ke user sebelum menaruh code di sana.
@@ -115,7 +139,7 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 
 1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
 2. Semua konten dibuat jadi field ACF, kecuali menu navigasi yang memakai menu bawaan WordPress. Field dibuat sesuai isi masing-masing halaman.
-3. Pakai ACF Pro. Plugin ini di-install manual oleh user karena berbayar.
+3. Pakai ACF Pro. File plugin diambil dari folder Google Drive (lihat bagian Plugin berbayar dari Google Drive).
 4. Custom post type dan taxonomy dibuat lewat ACF, bukan lewat code `register_post_type()`.
 5. Field group disimpan sebagai JSON di folder `acf-json/` dalam child theme.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
@@ -135,6 +159,17 @@ Berlaku di semua halaman, custom post, dan konten global.
 4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
 5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
 
+**ID section**
+
+1. Setiap section punya satu field ID bertipe Text, dengan default kosong.
+2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Kosongkan untuk memakai ID bawaan".
+3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
+4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
+5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
+6. Isi field dibersihkan dengan `sanitize_title()`, jadi spasi dan huruf besar otomatis berubah ke format kebab-case. Kalau hasilnya kosong, pakai ID bawaan.
+7. ID section dipakai untuk link anchor, misalnya `#komunitas` di menu. ID dalam satu halaman tidak boleh kembar.
+8. Fungsinya dibuat sekali di `inc/helpers.php` sebagai `np_section_id()`, lalu dipakai di semua section.
+
 **Field kosong**
 
 1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
@@ -152,7 +187,7 @@ Contoh:
 
 ```php
 <?php if ( np_show( 'hm_tampil_hero' ) ) : ?>
-	<section class="hero">
+	<section id="<?php echo esc_attr( np_section_id( 'hm_id_hero', 'hero' ) ); ?>" class="hero">
 
 		<?php if ( $title ) : ?>
 			<h1 class="hero-title"><?php echo esc_html( $title ); ?></h1>
@@ -160,6 +195,15 @@ Contoh:
 
 	</section>
 <?php endif; ?>
+```
+
+```php
+// ID section
+function np_section_id( $field, $fallback ) {
+	$id = sanitize_title( (string) get_field( $field ) );
+
+	return $id ? $id : $fallback;
+}
 ```
 
 ```js
@@ -175,13 +219,16 @@ if (slider) {
 
 Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 
-| Bagian | Contoh |
-|---|---|
+
+| Bagian                         | Contoh                                                  |
+| ------------------------------ | ------------------------------------------------------- |
 | Kode halaman, 1 sampai 2 huruf | `hm` untuk beranda, `kt` untuk kontak, `g` untuk global |
-| Field biasa | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo` |
-| Toggle section | `hm_tampil_komunitas` |
-| Isi berulang | `hm_testimoni` dengan sub field `nama` dan `teks` |
-| Alt gambar khusus | `hm_hero_visual_alt` |
+| Field biasa                    | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo`          |
+| Toggle section                 | `hm_tampil_komunitas`                                   |
+| ID section                     | `hm_id_komunitas`                                       |
+| Isi berulang                   | `hm_testimoni` dengan sub field `nama` dan `teks`       |
+| Alt gambar khusus              | `hm_hero_visual_alt`                                    |
+
 
 1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
 2. Isi berulang seperti slider, FAQ, dan testimoni pakai Repeater.
@@ -192,11 +239,13 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 
 Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 
-| Nama canvas | Dibuat sebagai |
-|---|---|
-| `archive - {nama}` | Halaman listing custom post (`archive-{cpt}.php`) |
-| `single - {nama}` | Halaman detail custom post (`single-{cpt}.php`) |
-| Selain itu | Halaman statis di Pages (`page-{slug}.php`, halaman depan pakai `front-page.php`) |
+
+| Nama canvas        | Dibuat sebagai                                                                    |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `archive - {nama}` | Halaman listing custom post (`archive-{cpt}.php`)                                 |
+| `single - {nama}`  | Halaman detail custom post (`single-{cpt}.php`)                                   |
+| Selain itu         | Halaman statis di Pages (`page-{slug}.php`, halaman depan pakai `front-page.php`) |
+
 
 Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
 
@@ -211,18 +260,20 @@ Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang singl
 
 Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
-| Tag | Dipakai untuk |
-|---|---|
-| `<header>` | Kepala situs, section, atau article |
-| `<nav>` | Menu navigasi. Beri `aria-label` kalau ada lebih dari satu |
-| `<main>` | Isi utama halaman, cukup satu per halaman |
-| `<section>` | Blok konten yang punya judul |
-| `<article>` | Item mandiri seperti card, post, produk, atau testimoni |
-| `<aside>` | Konten pendukung seperti sidebar |
-| `<footer>` | Kaki situs, section, atau article |
-| `<figure>` | Gambar yang punya keterangan (`<figcaption>`) |
-| `<ul>` `<ol>` | List dan grid item |
-| `<div>` | Pembungkus layout yang tidak punya makna |
+
+| Tag           | Dipakai untuk                                              |
+| ------------- | ---------------------------------------------------------- |
+| `<header>`    | Kepala situs, section, atau article                        |
+| `<nav>`       | Menu navigasi. Beri `aria-label` kalau ada lebih dari satu |
+| `<main>`      | Isi utama halaman, cukup satu per halaman                  |
+| `<section>`   | Blok konten yang punya judul                               |
+| `<article>`   | Item mandiri seperti card, post, produk, atau testimoni    |
+| `<aside>`     | Konten pendukung seperti sidebar                           |
+| `<footer>`    | Kaki situs, section, atau article                          |
+| `<figure>`    | Gambar yang punya keterangan (`<figcaption>`)              |
+| `<ul>` `<ol>` | List dan grid item                                         |
+| `<div>`       | Pembungkus layout yang tidak punya makna                   |
+
 
 1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
@@ -271,12 +322,14 @@ CSS, JS, PHP, HTML, gambar dekorasi, dan variabel yang tidak dipakai lagi tidak 
 
 Class dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar kata dipisah satu tanda hubung.
 
-| Benar | Salah |
-|---|---|
-| `.hero-title` | `.hero__title` |
+
+| Benar          | Salah           |
+| -------------- | --------------- |
+| `.hero-title`  | `.hero__title`  |
 | `.btn-primary` | `.btn--primary` |
-| `.card-large` | `.card_large` |
-| `#main-menu` | `#mainMenu` |
+| `.card-large`  | `.card_large`   |
+| `#main-menu`   | `#mainMenu`     |
+
 
 1. Variasi komponen pakai class tambahan, misalnya `.btn` dengan `.btn-outline`.
 2. Kondisi elemen pakai awalan `is`, misalnya `.is-open` dan `.is-active`.
@@ -288,12 +341,14 @@ Class dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar
 
 Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, bukan ditulis di file. CSS child theme mengambil nilainya dari variabel dan style bawaan Astra.
 
-| Style | Diatur di | Dipakai di CSS |
-|---|---|---|
-| Warna | Customizer, Global, Colors (Global Palette) | `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)` |
+
+| Style                | Diatur di                                                                       | Dipakai di CSS                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Warna                | Customizer, Global, Colors (Global Palette)                                     | `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)`                                           |
 | Font dan ukuran font | Customizer, Global, Typography (body dan H1 sampai H6, desktop, tablet, mobile) | Tidak ditulis ulang. Elemen mewarisi font dari Astra, pakai tag heading yang sesuai atau `font: inherit` |
-| Button | Customizer, Global, Buttons (warna, font, padding, radius, hover) | Pakai style button Astra. Kalau perlu varian, warnanya tetap dari `var(--ast-global-color-*)` |
-| Lebar container | Customizer, Global, Container | Lihat bagian Layout |
+| Button               | Customizer, Global, Buttons (warna, font, padding, radius, hover)               | Pakai style button Astra. Kalau perlu varian, warnanya tetap dari `var(--ast-global-color-*)`            |
+| Lebar container      | Customizer, Global, Container                                                   | Lihat bagian Layout                                                                                      |
+
 
 1. Jangan menulis kode warna, nama font, ukuran font heading dan body, atau style button di `variables.css` maupun file CSS lain. Semua diambil dari Customizer.
 2. Warna dipakai langsung dengan `var(--ast-global-color-N)`. Jangan dibuat alias seperti `--np-primary`.
@@ -316,42 +371,49 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 
 Ada dua lapis pembungkus:
 
-| Lapis | Contoh elemen | Lebar |
-|---|---|---|
-| Container | `<main>`, `<section>`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px |
-| Inner | Class `.inner` di dalam setiap section | Selebar canvas design (misalnya 1200px), di tengah layar. Margin di dalam canvas jadi padding inner |
 
-| | Desktop, 1200px ke atas | Di bawah 1200px | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
-|---|---|---|---|---|
-| Container | Penuh selebar layar | Penuh selebar layar | Penuh selebar layar | Penuh selebar layar |
-| Inner | Selebar canvas design (1200px), di tengah | Mengikuti layar | Mengikuti layar | Mengikuti layar |
-| Padding kanan dan kiri inner | Margin dari design (misalnya 40px) | 24px | 24px | 16px |
+| Lapis     | Contoh elemen                                                                                                                                                                                                                         | Lebar                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Container | `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]`, `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Csection%3E]]`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px                                     |
+| Inner     | Class `.inner` di dalam setiap section                                                                                                                                                                                                | Selebar canvas design (misalnya 1200px), di tengah layar. Margin di dalam canvas jadi padding inner |
+
+
+
+|                              | Desktop, 1200px ke atas                   | Di bawah 1200px     | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
+| ---------------------------- | ----------------------------------------- | ------------------- | ---------------------- | ---------------------- |
+| Container                    | Penuh selebar layar                       | Penuh selebar layar | Penuh selebar layar    | Penuh selebar layar    |
+| Inner                        | Selebar canvas design (1200px), di tengah | Mengikuti layar     | Mengikuti layar        | Mengikuti layar        |
+| Padding kanan dan kiri inner | Margin dari design (misalnya 40px)        | 24px                | 24px                   | 16px                   |
+
 
 1. Container (latar section: warna, gradient, foto, hero, footer) selalu penuh selebar layar. Jangan beri `max-width` 1200px atau lebar frame design.
-2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `<div class="inner">`, posisinya di tengah layar.
+2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cdiv%20class%3D%22inner%22%3E]]`, posisinya di tengah layar.
 3. Lebar inner = lebar canvas design (biasanya 1200px). Margin konten di dalam canvas menjadi padding kanan dan kiri inner. Contoh: canvas 1200px dengan margin 40px, jadi inner 1200px dengan padding 40px, dan lebar isinya 1120px.
 4. Di layar yang lebih kecil dari canvas, padding inner mengecil jadi 24px (16px di mobile) agar isi tetap lega tapi tidak menempel ke tepi layar.
 5. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai ukuran font desktop. Yang berubah padding kanan kiri dan menu header, yang menjadi tombol toggle.
 6. Lebar inner dan padding disimpan sebagai variabel CSS di `variables.css`, lalu dipakai lewat class `.inner`. Jangan menulis nilai lebar langsung di file halaman atau section.
 
-| Variabel | Isi | Contoh |
-|---|---|---|
-| `--{prefix}-inner` | Lebar inner, sama dengan lebar canvas design | 1200px |
+
+| Variabel            | Isi                                                 | Contoh                                                       |
+| ------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| `--{prefix}-inner`  | Lebar inner, sama dengan lebar canvas design        | 1200px                                                       |
 | `--{prefix}-gutter` | Padding kanan dan kiri inner, dari margin di design | 40px di 1200px ke atas, 24px di bawah 1200px, 16px di mobile |
+
 
 7. Canvas 1200px di design bukan batas lebar elemen. Cek posisi tiap elemen di design:
 
-| Posisi di design | Contoh | Di website |
-|---|---|---|
-| Di dalam margin canvas (misalnya x 40 sampai 1160) | Teks, heading, card, tombol, form | Di dalam `.inner` |
+
+| Posisi di design                                         | Contoh                                                                                   | Di website                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Di dalam margin canvas (misalnya x 40 sampai 1160)       | Teks, heading, card, tombol, form                                                        | Di dalam `.inner`                                 |
 | Menyentuh kedua tepi canvas (x 0, lebar 1200 atau lebih) | Latar section, foto latar, peta, pola dekorasi, gambar ilustrasi lebar, gradient pemisah | Penuh selebar layar (`width: 100%`), bukan 1200px |
-| Menyentuh satu tepi canvas | Slider yang terpotong di kanan | Melebar sampai tepi layar di sisi itu |
+| Menyentuh satu tepi canvas                               | Slider yang terpotong di kanan                                                           | Melebar sampai tepi layar di sisi itu             |
+
 
 8. Elemen penuh selebar layar menyesuaikan ukurannya dengan layar. Gambar memakai `width: 100%` dengan `object-fit: cover` dan titik fokus (`object-position`) sesuai design. Tinggi boleh ikut membesar mengikuti rasio design, dengan batas atas kalau hasilnya terlalu tinggi di layar lebar.
 9. Elemen di dalam area penuh yang harus sejajar dengan konten (misalnya popup di atas peta) diposisikan sejajar `.inner`, bukan dari tepi layar.
-
 10. Kalau lebar canvas atau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
-11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `<main>` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `<main>` seukuran isinya.
+11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]` seukuran isinya.
 
 ## Style CSS
 
@@ -365,16 +427,18 @@ Ada dua lapis pembungkus:
 8. Hover dan animasi mengikuti state di Design System (misalnya Text link Default dan Active, Filter chip Default dan Selected). Kalau state hover tidak ada di design, pakai pola yang sama untuk komponen sejenis: warna berganti, panah bergeser, gambar sedikit membesar di dalam card. Durasi dan easing disimpan sebagai variabel.
 9. Animasi muncul saat di-scroll (reveal) cukup halus: fade dan geser sedikit ke atas, sekali saja. Semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
 
-| Elemen | Tablet | Mobile |
-|---|---|---|
-| H1 | 40px | 32px |
-| H2 | 32px | 24px |
-| H3 | 24px | 20px |
-| H4 | 20px | 18px |
-| H5 | 16px | 16px |
-| H6 | 14px | 14px |
-| Body | 14px | 14px |
-| Label button | 14px | 14px |
+
+| Elemen       | Tablet | Mobile |
+| ------------ | ------ | ------ |
+| H1           | 40px   | 32px   |
+| H2           | 32px   | 24px   |
+| H3           | 24px   | 20px   |
+| H4           | 20px   | 18px   |
+| H5           | 16px   | 16px   |
+| H6           | 14px   | 14px   |
+| Body         | 14px   | 14px   |
+| Label button | 14px   | 14px   |
+
 
 ## Gambar dan video
 
