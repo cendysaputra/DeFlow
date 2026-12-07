@@ -61,24 +61,39 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
 Plugin utama, dipasang di setiap project:
 
-| Plugin | Fungsi |
-|---|---|
-| Advanced Custom Fields Pro (advancedcustomfields.com) | Field konten, custom post, Repeater, dan Options Page |
-| Astra Pro (wpastra.com/pro) | Fitur tambahan Astra, termasuk Custom Layout |
-| The SEO Framework (theseoframework.com) | SEO |
-| Classic Editor (wordpress.com/plugins/classic-editor) | Editor halaman yang ringkas karena konten diisi lewat ACF |
-| WPCode (wpcode.com) | Tempat code opsional untuk fitur baru |
+| Plugin | Slug | Dipasang oleh | Fungsi |
+|---|---|---|---|
+| Advanced Custom Fields Pro | `advanced-custom-fields-pro` | User | Field konten, custom post, Repeater, dan Options Page |
+| Astra Pro | `astra-addon` | User | Fitur tambahan Astra, termasuk Custom Layout |
+| Perfmatters | `perfmatters` | User | Optimasi performa: matikan script yang tidak dipakai, lazyload, preload |
+| Classic Editor | `classic-editor` | Agent | Editor halaman yang ringkas karena konten diisi lewat ACF |
+| Disable Admin Notices Individually | `disable-admin-notices` | Agent | Menyembunyikan notifikasi plugin di dashboard |
+| SeedProd (Coming Soon Page, Maintenance Mode, Landing Pages) | `coming-soon` | Agent | Halaman coming soon atau maintenance |
+| Joinchat | `creame-whatsapp-me` | Agent | Tombol WhatsApp |
+| ShortPixel Image Optimizer | `shortpixel-image-optimiser` | Agent | Compress gambar di Media Library |
+| The SEO Framework | `autodescription` | Agent | SEO |
+| User Role Editor | `user-role-editor` | Agent | Atur hak akses role user |
+| White Label CMS | `white-label-cms` | Agent | Branding halaman login dan dashboard admin |
+| WP Armour - Honeypot Anti Spam | `honeypot` | Agent | Anti spam di form |
+| WP Mail SMTP | `wp-mail-smtp` | Agent | Pengiriman email lewat SMTP |
 
 Plugin opsional, dipasang sesuai kebutuhan project:
 
-| Plugin | Fungsi |
-|---|---|
-| WooCommerce (wordpress.org/plugins/woocommerce) | Produk, hanya kalau ada di design |
-| Joinchat | Tombol WhatsApp, hanya kalau ada di design |
-| LiteSpeed Cache | Cache dan optimasi, dipasang di server yang mendukung |
+| Plugin | Slug | Fungsi |
+|---|---|---|
+| WooCommerce | `woocommerce` | Produk, hanya kalau ada di design |
+| WPCode | `insert-headers-and-footers` | Tempat code opsional untuk fitur baru (lihat bagian Tempat code opsional) |
+| LiteSpeed Cache | `litespeed-cache` | Cache, dipasang di server yang mendukung |
 
-1. Semua plugin di-install setelah dapat izin user. Plugin di luar daftar ini juga harus izin dulu.
-2. ACF Pro dan Astra Pro adalah plugin berbayar. Keduanya di-install manual oleh user, agent hanya mengecek apakah sudah aktif.
+1. Plugin berlabel "Agent" di-install oleh agent lewat WP-CLI. Minta izin sekali untuk seluruh daftar, lalu install semuanya:
+   ```bash
+   wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
+   ```
+2. Plugin berlabel "User" adalah plugin berbayar. User yang install manual, agent hanya mengecek apakah sudah aktif (`wp plugin is-active {slug}`). Kalau belum, minta user memasangnya sebelum lanjut.
+3. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
+4. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install).
+5. Mode coming soon dan maintenance di SeedProd tidak diaktifkan tanpa izin user.
+6. Setting plugin yang butuh data dari user (akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
 
 ## Tempat code opsional
 

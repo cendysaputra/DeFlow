@@ -59,7 +59,7 @@ Minta izin ke user sebelum:
 6. Mengubah atau menghapus user WordPress yang sudah ada.
 7. Membuat file deployment (`database.sql` dan `wp-content.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
 
-ACF Pro dan Astra Pro adalah plugin berbayar, jadi user yang install sendiri. Kalau belum terpasang, minta user memasangnya sebelum lanjut.
+ACF Pro, Astra Pro, dan Perfmatters adalah plugin berbayar, jadi user yang install sendiri. Plugin utama lainnya di-install agent sesuai daftar di `RULES.md` bagian Plugin. Kalau belum terpasang, minta user memasangnya sebelum lanjut.
 
 ## Format laporan
 

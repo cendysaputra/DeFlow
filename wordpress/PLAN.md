@@ -1,6 +1,6 @@
 # PLAN.md
 
-Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman.
+Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap.
 
 ## Progress
 
@@ -82,14 +82,18 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
    ```
 2. Install Astra (izin dulu): `wp theme install astra`.
 3. Buat child theme di `wp-content/themes/dck-theme` dengan Theme Name `DCK Theme`, lalu aktifkan (`wp theme activate dck-theme`). Kalau folder itu sudah ada, tanyakan ke user dulu. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
-4. Pastikan ACF Pro dan Astra Pro sudah aktif. Kalau belum, minta user memasangnya dulu karena keduanya berbayar.
+4. Pastikan ACF Pro, Astra Pro, dan Perfmatters sudah aktif. Kalau belum, minta user memasangnya dulu karena ketiganya berbayar.
    ```bash
    wp plugin is-active advanced-custom-fields-pro
    wp plugin is-active astra-addon
+   wp plugin is-active perfmatters
    ```
-5. Install Classic Editor (izin dulu): `wp plugin install classic-editor --activate`.
-6. Install WPCode (izin dulu): `wp plugin install insert-headers-and-footers --activate`. Plugin ini hanya disiapkan, belum dipakai selama development.
-7. Install plugin opsional kalau ada di design (izin dulu): WooCommerce untuk produk, Joinchat untuk tombol WhatsApp.
+5. Install plugin utama sesuai daftar di `RULES.md` bagian Plugin (izin dulu, sekali untuk seluruh daftar):
+   ```bash
+   wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
+   ```
+6. Cek semua plugin sudah aktif: `wp plugin list --status=active`.
+7. Install plugin opsional kalau dibutuhkan (izin dulu): WooCommerce untuk produk, WPCode untuk code opsional.
 8. Hapus konten bawaan yang tidak dipakai seperti "Hello world!", "Sample Page", dan theme bawaan selain Astra (izin dulu).
 9. Atur zona waktu, bahasa, dan pendaftaran user:
    ```bash
@@ -238,15 +242,12 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Video yang tidak langsung terlihat pakai `preload="none"`.
-3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px. Formatnya tidak harus WebP.
+3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer (API key dari user). Formatnya tidak harus WebP.
 4. Saat mengganti gambar dengan versi compress, alt dan field yang memakainya jangan sampai berubah.
 
 ### 3.3 SEO
 
-1. Install The SEO Framework (izin dulu):
-   ```bash
-   wp plugin install autodescription --activate
-   ```
+1. Pastikan The SEO Framework sudah aktif (dipasang di tahap 2.1): `wp plugin is-active autodescription`.
 2. Atur judul situs, tagline, dan format judul halaman.
 3. Isi meta title dan meta description tiap halaman.
 4. Atur gambar Open Graph untuk tampilan saat link dibagikan ke media sosial.

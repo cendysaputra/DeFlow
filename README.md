@@ -21,7 +21,7 @@ Ada dua folder, satu untuk tiap stack. Isinya tiga file dengan nama yang sama.
 
 1. Child theme Astra, semua code ditulis di sini.
 2. Konten lewat ACF Pro, tidak ada yang hardcode.
-3. Plugin utama: ACF Pro, Astra Pro, The SEO Framework, Classic Editor, dan WPCode.
+3. Plugin utama: ACF Pro, Astra Pro, Perfmatters, Classic Editor, Disable Admin Notices, SeedProd, Joinchat, ShortPixel, The SEO Framework, User Role Editor, White Label CMS, WP Armour, dan WP Mail SMTP. Daftar lengkapnya di `wordpress/RULES.md`.
 4. WordPress lokal dengan LocalWP dan WP-CLI.
 
 ## Stack Laravel
