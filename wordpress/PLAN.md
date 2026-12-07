@@ -51,7 +51,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
 1. Tanyakan ke user: pakai Figma MCP atau HTML.
 2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
 3. Kalau HTML, minta lokasi file HTML beserta asetnya.
-4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk nama child theme dan prefix. Kalau namanya kurang jelas, tanyakan ke user.
+4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk prefix dan deskripsi child theme. Nama child theme selalu `DCK Theme`. Kalau nama project kurang jelas, tanyakan ke user.
 5. Catat nama project, nama child theme, dan prefix di `docs/project.md`.
 
 ### 1.3 Baca design
@@ -81,7 +81,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
    wp plugin list
    ```
 2. Install Astra (izin dulu): `wp theme install astra`.
-3. Buat child theme di `wp-content/themes/{nama-project}` sesuai nama project, lalu aktifkan. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
+3. Buat child theme di `wp-content/themes/dck-theme` dengan Theme Name `DCK Theme`, lalu aktifkan (`wp theme activate dck-theme`). Kalau folder itu sudah ada, tanyakan ke user dulu. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
 4. Pastikan ACF Pro dan Astra Pro sudah aktif. Kalau belum, minta user memasangnya dulu karena keduanya berbayar.
    ```bash
    wp plugin is-active advanced-custom-fields-pro
@@ -103,7 +103,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
 Struktur child theme:
 
 ```
-{nama-project}/
+dck-theme/
 │
 ├── style.css                 Info theme
 ├── functions.php             Pemanggil file di inc/
@@ -124,7 +124,7 @@ Struktur child theme:
 │
 ├── assets/
 │   ├── css/
-│   │   ├── variables.css     Variabel
+│   │   ├── variables.css     Variabel: spacing, radius, shadow, inner
 │   │   ├── base.css          Dasar: font, inner, section
 │   │   ├── components.css    Button, card, form
 │   │   ├── global.css        Header, footer, call to action
@@ -160,10 +160,14 @@ Struktur child theme:
    ```bash
    wp option get astra-settings --format=json > docs/backup/astra-settings.json
    ```
-2. Isi `variables.css` dengan warna, font, ukuran font, spacing, radius, dan shadow dari design.
-3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
-4. Atur ukuran font tablet dan mobile sesuai tabel di `RULES.md`.
-5. Samakan Global Colors, Typography, dan lebar Container di Customizer Astra.
+2. Atur style global di Customizer Astra sesuai design:
+   1. Global, Colors: isi Global Palette dengan warna dari design. Catat pembagian `--ast-global-color-0` sampai `8` di `docs/project.md`.
+   2. Global, Typography: font dan ukuran body serta H1 sampai H6 untuk desktop, tablet, dan mobile sesuai tabel di `RULES.md`.
+   3. Global, Buttons: warna, font, padding, radius, dan hover button.
+   4. Global, Container: lebar container.
+3. Isi `variables.css` hanya dengan nilai yang tidak ada di Customizer: spacing, radius, shadow, dan durasi animasi. Warna, font, ukuran font, dan button tidak ditulis di sini.
+4. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
+5. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
 
 ### 2.3 Struktur dan field ACF
 
@@ -213,7 +217,8 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-7. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+7. Jalankan skill `scan-unused` (`skills/scan-unused/SKILL.md`) untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user.
+8. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -226,7 +231,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
 4. Cek error PHP di `wp-content/debug.log` dan error di console browser.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
-6. Hapus code yang tidak terpakai dan file sisa percobaan. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
+6. Jalankan skill `scan-unused` untuk seluruh child theme, lalu hapus code dan file sisa yang disetujui user. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
 7. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
 
 ### 3.2 Optimasi gambar
@@ -308,13 +313,14 @@ Catatan keamanan: jangan upload `database.sql` dan `wp-content.zip` ke folder pu
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Monitor besar (1920 dan 2560) dan layar kecil tidak memotong gambar penting.
-3. Semua konten dari ACF, tidak ada yang hardcode.
-4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
-5. Sudah pakai HTML5 semantik.
-6. Class dan id pakai format kebab-case.
-7. Semua nilai pakai variabel CSS.
-8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
-9. Gambar pakai lazyload dan sudah di-compress.
-10. Meta SEO sudah terisi.
-11. Form aman dan CSP tidak menyebabkan error.
-12. Tidak ada error PHP, JavaScript, dan console.
+4. Semua konten dari ACF, tidak ada yang hardcode.
+5. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+6. Sudah pakai HTML5 semantik.
+7. Class dan id pakai format kebab-case.
+8. Tidak ada code, file, atau HTML yang tidak terpakai (sudah di-scan dengan `scan-unused`).
+9. Semua nilai pakai variabel CSS. Warna dari `var(--ast-global-color-N)`, font dan button dari Customizer Astra, tidak ada yang di-hardcode.
+10. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
+11. Gambar pakai lazyload dan sudah di-compress.
+12. Meta SEO sudah terisi.
+13. Form aman dan CSP tidak menyebabkan error.
+14. Tidak ada error PHP, JavaScript, dan console.

@@ -5,22 +5,25 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 ## WordPress dan theme
 
 1. Pakai child theme dari Astra (wordpress.org/themes/astra). Astra tetap terpasang sebagai theme induk.
-2. Nama child theme diambil dari nama project: Theme Name `{Nama Project}`, folder `wp-content/themes/{nama-project}`, dan Text Domain `{nama-project}`.
+2. Nama child theme selalu sama di semua project, tidak mengikuti nama project: Theme Name `DCK Theme`, folder `wp-content/themes/dck-theme`, dan Text Domain `dck-theme`.
 3. Selama development, semua code CSS, PHP, dan JS ditulis di dalam child theme ini. Tempat lain hanya opsional (lihat bagian Tempat code opsional).
-4. Jangan ubah file core WordPress, file plugin, atau file theme Astra. Perubahan code lewat child theme, hook, dan filter. Customizer hanya untuk pengaturan Astra seperti warna, font, dan lebar container.
+4. Jangan ubah file core WordPress, file plugin, atau file theme Astra. Perubahan code lewat child theme, hook, dan filter. Customizer hanya untuk pengaturan Astra seperti warna, font, button, dan lebar container.
 5. Function, hook, handle CSS/JS, dan variabel CSS pakai prefix project, misalnya `np_` atau `--np-`. Hindari prefix yang sudah dipakai pihak lain seperti `wp`, `ast`, `wc`, atau `acf`.
 
 Header `style.css` child theme:
 
 ```css
 /*
-Theme Name: {Nama Project}
+Theme Name: DCK Theme
 Template: astra
 Version: 1.0.0
 Description: Child theme Astra untuk website {Nama Project}.
-Text Domain: {nama-project}
+Text Domain: dck-theme
+Update URI: false
 */
 ```
+
+`Update URI: false` mencegah WordPress menimpa child theme dengan theme lain yang slug-nya sama.
 
 ## Susunan file child theme
 
@@ -214,7 +217,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
 ## Penulisan code
 
-1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai. Code yang tidak terpakai dicari dengan skill `scan-unused` (lihat bagian Scan code tidak terpakai).
 2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
 3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
@@ -230,7 +233,7 @@ Contoh:
 }
 
 .hero-title {
-  font-size: var(--np-h1);
+  color: var(--ast-global-color-5);
 }
 
 /*
@@ -239,6 +242,15 @@ Background hero diambil dari field hm_hero_video.
 Kalau video kosong, pakai hm_hero_gambar.
 */
 ```
+
+## Scan code tidak terpakai
+
+CSS, JS, PHP, HTML, gambar dekorasi, dan variabel yang tidak dipakai lagi tidak boleh tertinggal di child theme. Pencariannya memakai skill `scan-unused` di `skills/scan-unused/SKILL.md`.
+
+1. Scan dijalankan setiap satu halaman selesai (`PLAN.md` tahap 2.7) dan sekali lagi untuk seluruh theme di tahap Pengecekan (`PLAN.md` tahap 3.1).
+2. Hasil scan dilaporkan dulu ke user dalam bentuk tabel. Yang dihapus hanya item yang disetujui.
+3. Yang masih ragu (class dari JS, function di hook, class bawaan Astra atau plugin) diberi status "perlu dicek" dan tidak dihapus.
+4. Setelah dihapus, cek ulang halaman yang terdampak. Tampilan tidak boleh berubah dan tidak boleh ada error PHP atau console.
 
 ## Penamaan class
 
@@ -259,9 +271,24 @@ Class dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar
 
 ## Sistem variabel
 
-1. Nilai yang dipakai berulang disimpan sebagai variabel CSS. Contohnya warna, ukuran font, spacing, radius, dan shadow.
-2. Variabel ditulis sekali di `assets/css/variables.css`, lalu dipakai di semua file lain.
-3. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
+Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, bukan ditulis di file. CSS child theme mengambil nilainya dari variabel dan style bawaan Astra.
+
+| Style | Diatur di | Dipakai di CSS |
+|---|---|---|
+| Warna | Customizer, Global, Colors (Global Palette) | `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)` |
+| Font dan ukuran font | Customizer, Global, Typography (body dan H1 sampai H6, desktop, tablet, mobile) | Tidak ditulis ulang. Elemen mewarisi font dari Astra, pakai tag heading yang sesuai atau `font: inherit` |
+| Button | Customizer, Global, Buttons (warna, font, padding, radius, hover) | Pakai style button Astra. Kalau perlu varian, warnanya tetap dari `var(--ast-global-color-*)` |
+| Lebar container | Customizer, Global, Container | Lihat bagian Layout |
+
+1. Jangan menulis kode warna, nama font, ukuran font heading dan body, atau style button di `variables.css` maupun file CSS lain. Semua diambil dari Customizer.
+2. Warna dipakai langsung dengan `var(--ast-global-color-N)`. Jangan dibuat alias seperti `--np-primary`.
+3. Pembagian warna di Global Palette mengikuti design, lalu dicatat di `docs/project.md`. Contoh: `0` brand, `1` brand kedua, `2` heading, `3` teks, `4` sampai `8` latar dan warna tambahan.
+4. Global Palette Astra berisi 9 warna. Kalau design punya lebih dari 9 warna, tanyakan ke user warna mana yang digabung atau ditambahkan.
+5. Ukuran font tablet dan mobile diisi di Customizer per perangkat, mengikuti tabel di bagian Style CSS. Jangan ditulis lewat media query di CSS.
+6. Teks yang ukurannya tidak ada di Typography Astra (misalnya label kecil atau angka besar) boleh pakai variabel sendiri di `variables.css`, dengan nama yang menjelaskan isinya.
+7. `variables.css` hanya untuk nilai yang tidak ada di Customizer: spacing, radius, shadow, lebar inner dan gutter, serta durasi dan easing animasi.
+8. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
+9. Setting Customizer tersimpan di database (option `astra-settings`), bukan di file. Backup dulu sebelum mengubahnya (lihat `PLAN.md` tahap 2.2).
 
 ## Ukuran
 
@@ -313,13 +340,13 @@ Ada dua lapis pembungkus:
 
 ## Style CSS
 
-1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
-2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah.
+1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML, dan diatur di Customizer Astra (lihat bagian Sistem variabel).
+2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah, diisi di Customizer Typography per perangkat.
 3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` dipakai untuk padding kanan kiri dan menu header (menu jadi tombol toggle).
 4. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
 5. Selalu cek di monitor besar (1920 dan 2560) dan layar kecil (1366 ke bawah sampai 375) bahwa tidak ada gambar yang terpotong. Hindari tinggi tetap + `object-fit: cover` untuk gambar yang isinya penting (gedung, orang, peta). Pakai tinggi yang ikut rasio gambar. `cover` hanya untuk foto latar yang boleh terpotong di tepinya.
 6. Elemen yang posisinya dalam persen terhadap gambar (titik peta, rute, hotspot) dibungkus satu kotak setinggi gambar itu saja. Elemen lain (popup, info) jangan ikut di dalam kotak tersebut, agar posisinya tidak bergeser saat layout berubah di tablet dan mobile.
-7. Line height "Auto" di Figma ditulis `line-height: normal`, bukan angka seperti 1.2 atau 1.25. Nilai `normal` mengikuti metrik font, sama seperti Figma (Manrope sekitar 1.37, Poppins 1.5).
+7. Line height "Auto" di Figma diisi `normal` (di Customizer Typography atau di CSS), bukan angka seperti 1.2 atau 1.25. Nilai `normal` mengikuti metrik font, sama seperti Figma (Manrope sekitar 1.37, Poppins 1.5).
 8. Hover dan animasi mengikuti state di Design System (misalnya Text link Default dan Active, Filter chip Default dan Selected). Kalau state hover tidak ada di design, pakai pola yang sama untuk komponen sejenis: warna berganti, panah bergeser, gambar sedikit membesar di dalam card. Durasi dan easing disimpan sebagai variabel.
 9. Animasi muncul saat di-scroll (reveal) cukup halus: fade dan geser sedikit ke atas, sekali saja. Semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
 
