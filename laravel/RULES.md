@@ -20,7 +20,7 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 | `resources/views/sections/{halaman}/` | Section per halaman, satu file per section |
 | `resources/views/global/` | Header, footer, dan call to action |
 | `resources/views/components/` | Komponen kecil seperti button dan card |
-| `resources/css/app.css` | Variabel (`@theme`), dasar, dan komponen |
+| `resources/css/app.css` | Tailwind CSS: token `@theme`, varian layar, dan `@utility` |
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
 | `public/img/` | Gambar dekorasi milik project seperti ikon dan ornamen, dipisah per halaman |
@@ -42,12 +42,11 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 | `APP_URL` | URL site lokal, misalnya `http://{nama-project}.test` |
 | `APP_LOCALE` | `id` |
 | `DB_CONNECTION` | `mysql` |
-| `ADMIN_PASSWORD` | Password default user admin untuk development, dibaca migration user admin |
 
 1. Zona waktu diatur di `config/app.php` (`'timezone' => 'Asia/Jakarta'`), bukan di `.env`. Laravel 13 tidak membaca `APP_TIMEZONE` dari `.env`.
 2. File `.env` tidak masuk Git dan tidak ikut di file deployment.
 3. Di production, `APP_ENV=production` dan `APP_DEBUG=false`.
-4. Pendaftaran user dari publik tidak dibuka. User admin default dibuat lewat migration (lihat `PLAN.md` tahap 1.1). User admin lain dibuat dari halaman admin.
+4. Pendaftaran user dari publik tidak dibuka. User admin dibuat manual oleh user dengan perintah artisan Sunrice (lihat `PLAN.md` tahap 1.1). Agent tidak membuat user admin dan tidak menulis password-nya.
 
 ## Package
 
@@ -119,10 +118,10 @@ Contoh:
 
 ```blade
 @if ($values['hm_tampil_hero'] ?? true)
-    <section class="hero">
+    <section class="section">
 
         @if (! empty($values['hm_hero_judul']))
-            <h1 class="hero-title">{{ $values['hm_hero_judul'] }}</h1>
+            <h1 class="text-h1 text-heading">{{ $values['hm_hero_judul'] }}</h1>
         @endif
 
     </section>
@@ -204,52 +203,120 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
 3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
-5. Class dan id custom pakai format kebab-case (lihat bagian Penamaan class).
+5. Styling ditulis dengan class utility Tailwind langsung di Blade (lihat bagian Tailwind CSS). Class custom hanya untuk `@utility` dan penanda kondisi, dengan format kebab-case.
 6. JavaScript pakai vanilla JS, kecuali memang butuh library.
 7. Logic tidak ditulis di template. Template hanya menampilkan data, pengolahan data ada di controller, helper, atau view composer.
 
 Contoh:
 
-```css
-/* Hero */
-@utility hero {
-  padding-block: var(--spacing-section);
-}
+```blade
+{{-- Hero --}}
+<section class="section">
+    <div class="container grid grid-cols-2 gap-48 max-tablet:grid-cols-1 max-tablet:gap-24">
+        <h1 class="text-h1 text-heading">{{ $values['hm_hero_judul'] }}</h1>
+    </div>
+</section>
 
-@utility hero-title {
-  font-size: var(--text-h1);
-}
-
-/*
+{{--
 Catatan:
 Background hero diambil dari field hm_hero_video.
 Kalau video kosong, pakai hm_hero_gambar.
-*/
+--}}
 ```
 
-## Penamaan class
+## Tailwind CSS
 
-Class dan id custom ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar kata dipisah satu tanda hubung.
+Semua styling memakai Tailwind CSS v4. Tidak ada file CSS per halaman atau per komponen.
+
+1. Style ditulis sebagai class utility Tailwind langsung di Blade, misalnya `text-h1 text-heading py-section`.
+2. Class utility memakai token project dari `@theme`, bukan nilai bawaan Tailwind atau nilai langsung (lihat Sistem variabel).
+3. Responsive ditulis dengan varian project: `max-tablet:` dan `max-mobile:`. Desktop jadi gaya dasar, lalu tablet dan mobile menimpanya.
+4. Pola yang berulang dibuat jadi Blade component, misalnya `<x-button>` dan `<x-card>`, agar deretan class tidak disalin ke banyak file.
+5. `@utility` di `app.css` hanya untuk pola dasar yang dipakai di hampir semua section: `section`, `container`, dan `btn`.
+6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di komentar.
+7. Kondisi dari JavaScript ditulis dengan class `is-*` dan varian Tailwind, misalnya `class="hidden [&.is-open]:block"`, atau atribut `data-*` dengan varian `data-[state=open]:`.
+
+### Penamaan class custom
+
+Class custom (nama `@utility`, class `is-*`) dan id ditulis dengan format kebab-case, yaitu huruf kecil semua dan antar kata dipisah satu tanda hubung.
 
 | Benar | Salah |
 |---|---|
-| `.hero-title` | `.hero__title` |
-| `.btn-primary` | `.btn--primary` |
-| `.card-large` | `.card_large` |
+| `section` | `Section` |
+| `btn-outline` | `btn--outline` |
+| `is-open` | `isOpen` |
 | `#main-menu` | `#mainMenu` |
 
-1. Variasi komponen pakai class tambahan, misalnya `.btn` dengan `.btn-outline`.
-2. Kondisi elemen pakai awalan `is`, misalnya `.is-open` dan `.is-active`.
+1. Variasi `@utility` pakai nama tambahan, misalnya `btn` dengan `btn-outline`.
+2. Kondisi elemen pakai awalan `is`, misalnya `is-open` dan `is-active`.
 3. Elemen yang dipakai JavaScript ditandai dengan atribut `data-*`, bukan dengan class.
-4. Class utility bawaan Tailwind dibiarkan apa adanya.
 
 ## Sistem variabel
 
-1. Nilai yang dipakai berulang disimpan sebagai variabel. Contohnya warna, ukuran font, spacing, radius, dan shadow.
-2. Variabel ditulis sekali di `@theme` pada `resources/css/app.css`, lalu dipakai di semua tempat.
-3. Warna, font, ukuran teks, radius, dan shadow bawaan Tailwind dimatikan. Yang tersedia hanya variabel project.
-4. Jangan pakai nilai langsung seperti `w-[123px]` atau `text-[#333]`. Kalau nilainya belum ada, tambahkan variabelnya dulu. Inline style juga tidak dipakai.
-5. Pola yang berulang, seperti section, container, button, dan card, dibuat jadi Blade component atau `@utility`, bukan deretan class panjang yang disalin.
+1. Nilai yang dipakai berulang disimpan sebagai token di `@theme` pada `resources/css/app.css`. Contohnya warna, font, ukuran font, spacing, radius, dan shadow.
+2. Setiap token otomatis menjadi class utility Tailwind. Contoh: `--color-primary` menjadi `text-primary` dan `bg-primary`, `--text-h1` menjadi `text-h1`, `--spacing-section` menjadi `py-section`.
+3. Warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dimatikan. Yang tersedia hanya token project.
+4. Jangan pakai nilai langsung seperti `w-[123px]` atau `text-[#333]`. Kalau nilainya belum ada, tambahkan tokennya dulu. Inline style juga tidak dipakai.
+5. Ukuran font tablet dan mobile diatur sekali di `app.css` dengan menimpa token di media query, jadi `text-h1` otomatis mengecil tanpa menulis `max-tablet:` di setiap elemen.
+
+Contoh `resources/css/app.css`:
+
+```css
+@import 'tailwindcss';
+
+@source '../**/*.blade.php';
+
+/* Varian layar */
+@custom-variant max-desktop (@media (max-width: 1199px));
+@custom-variant max-tablet (@media (max-width: 921px));
+@custom-variant max-mobile (@media (max-width: 544px));
+
+@theme {
+  /* Matikan bawaan */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --breakpoint-*: initial;
+
+  /* Warna */
+  --color-primary: #0f766e;
+  --color-heading: #111827;
+
+  /* Font */
+  --font-body: 'Inter', sans-serif;
+
+  /* Ukuran font */
+  --text-h1: 56px;
+  --text-body: 16px;
+
+  /* Spacing */
+  --spacing-section: 120px;
+}
+
+/* Font tablet */
+@media (max-width: 921px) {
+  :root {
+    --text-h1: 40px;
+    --text-body: 14px;
+  }
+}
+
+/* Font mobile */
+@media (max-width: 544px) {
+  :root {
+    --text-h1: 32px;
+  }
+}
+
+/* Section */
+@utility section {
+  padding-block: var(--spacing-section);
+}
+```
+
+Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari design.
 
 ## Ukuran
 
@@ -273,8 +340,8 @@ Class dan id custom ditulis dengan format kebab-case, yaitu huruf kecil semua da
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
-2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah.
-3. Breakpoint ditulis sebagai varian Tailwind: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
+2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
+3. Breakpoint ditulis sebagai varian Tailwind yang dibuat dengan `@custom-variant`: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
 4. Breakpoint bawaan Tailwind (`sm:`, `md:`, `lg:`) dimatikan dan tidak dipakai.
 5. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
 

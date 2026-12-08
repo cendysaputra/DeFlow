@@ -1,6 +1,6 @@
 # AGENT.md
 
-Panduan untuk agent (Claude Code, Codex, Cursor, atau lainnya) yang mengubah design Figma atau HTML menjadi website Laravel.
+Panduan untuk agent (Claude Code, Codex, Cursor, atau lainnya) yang ubah design Figma atau HTML menjadi website Laravel.
 
 Sebelum mulai, baca dulu tiga file ini:
 

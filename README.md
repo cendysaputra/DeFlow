@@ -51,7 +51,7 @@ Skill dipanggil dari `PLAN.md` WordPress di tahap 2.7 (setiap halaman selesai) d
 1. Laravel 13 dan PHP 8.4, semua code ditulis di dalam project.
 2. Konten lewat Sunrice CMS, tidak ada yang hardcode.
 3. Semua styling pakai Tailwind CSS v4 lewat Vite, di-install di awal project.
-4. User admin default dibuat lewat migration PHP.
+4. User admin dibuat manual oleh user dengan perintah artisan Sunrice.
 5. Laravel lokal dengan Laravel Herd.
 
 ## Alur kerja
@@ -83,7 +83,7 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress t
 | License key plugin berbayar, API key ShortPixel, akun SMTP | Diinput sendiri oleh user |
 | Link video di YouTube atau platform lain | Konten video |
 | Akses SSH server | Deploy (WordPress) |
-| `ADMIN_PASSWORD` di `.env` | Password user admin default (Laravel) |
+| User admin dan password-nya, dibuat dengan perintah artisan | Setup awal (Laravel) |
 
 ## Lisensi
 

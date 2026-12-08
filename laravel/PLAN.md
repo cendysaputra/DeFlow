@@ -41,24 +41,16 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
 3. Pastikan `.env` sudah memakai database MySQL dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database.
 4. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
-5. Buat user admin default lewat migration PHP, bukan diketik manual:
-   ```bash
-   php artisan make:migration create_default_admin_user
-   ```
-   1. Isi migration: buat user `imajiner` dengan email `webmaster.imajiner@gmail.com` kalau belum ada. Pakai model dan tabel user yang dipakai Sunrice, termasuk kolom role atau izin admin-nya (cek `vendor/sunrice/cms/docs/`).
-   2. Password diambil dari `ADMIN_PASSWORD` di `.env` dan disimpan dengan `Hash::make()`. Jangan tulis password langsung di file migration, karena file itu masuk Git.
-   3. Kalau `ADMIN_PASSWORD` kosong, migration berhenti dengan pesan error yang jelas.
-   4. `down()` menghapus user itu lagi.
-   5. Jalankan `php artisan migrate`.
+5. Cek apakah user admin sudah ada. Kalau belum, minta user membuatnya sendiri dengan perintah artisan resmi Sunrice (lihat `vendor/sunrice/cms/docs/commands.md`). Agent hanya memberi tahu perintahnya, lalu menunggu sampai user selesai.
+   1. User yang menjalankan perintah itu di terminal dan mengetik password-nya sendiri.
+   2. Agent tidak menjalankan perintah pembuatan admin, tidak membuat migration atau seeder user admin, dan tidak menulis password di file mana pun.
 6. Pastikan user bisa login ke halaman admin.
 
 | Data | Isi |
 |---|---|
 | Email | webmaster.imajiner@gmail.com |
 | Username | imajiner |
-| Password | Dari `ADMIN_PASSWORD` di `.env` |
-
-Password ini hanya default untuk development. Wajib diganti saat masuk production (lihat tahap 5.1).
+| Password | Diisi sendiri oleh user saat menjalankan perintah artisan |
 
 ### 1.2 Siapkan sumber design
 
@@ -124,10 +116,6 @@ Struktur project:
 │
 ├── config/                           Pengaturan, termasuk script tambahan
 │
-├── database/
-│   └── migrations/
-│       └── {tanggal}_create_default_admin_user.php   User admin default
-│
 ├── docs/
 │   ├── project.md                    Catatan dan progress
 │   └── structure.json                Struktur dan konten CMS
@@ -139,7 +127,7 @@ Struktur project:
 │
 ├── resources/
 │   ├── css/
-│   │   └── app.css                   Variabel, dasar, komponen
+│   │   └── app.css                   Tailwind: token @theme, varian, @utility
 │   ├── js/
 │   │   ├── app.js                    Script umum
 │   │   └── {halaman}.js              Script per halaman
@@ -172,12 +160,15 @@ Struktur project:
 
 ### 2.2 Global style
 
-1. Isi `@theme` di `resources/css/app.css` dengan warna, font, ukuran font, spacing, radius, dan shadow dari design.
-2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind.
-3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` sesuai `RULES.md`.
+Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti contoh di `RULES.md` bagian Sistem variabel.
+
+1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design.
+2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dengan `--{namespace}-*: initial`.
+3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` dengan `@custom-variant`.
 4. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
-5. Atur ukuran font tablet dan mobile sesuai tabel di `RULES.md`.
+5. Atur ukuran font tablet dan mobile dengan menimpa token `--text-*` di media query, sesuai tabel di `RULES.md`.
 6. Buat `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
+7. Jalankan `npm run build`, lalu pastikan class dari token (misalnya `text-h1` dan `bg-primary`) muncul di hasil build.
 
 ### 2.3 Struktur dan field CMS
 
@@ -212,7 +203,8 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
 6. Tidak ada konten hardcode. Semuanya dari field CMS, kecuali menu navigasi dari menu CMS.
 7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
-8. Jalankan `npm run build` setelah mengubah CSS atau JS.
+8. Styling ditulis dengan class utility Tailwind langsung di Blade, sesuai `RULES.md` bagian Tailwind CSS. Tidak ada file CSS per halaman.
+9. Jalankan `npm run build` setelah mengubah CSS atau JS.
 
 ### 2.6 Isi konten
 
@@ -324,7 +316,7 @@ Yang dikerjakan di server production setelah file di-upload:
    php artisan optimize
    ```
 3. Import `database.sql` ke database server.
-4. Ganti password default user `imajiner` lewat halaman admin.
+4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah artisan Sunrice. Agent tidak membuat atau mengubah password admin.
 5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
 
 Catatan keamanan: jangan upload `database.sql` dan `{nama-project}.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai, dan jangan masukkan ke Git.
@@ -336,7 +328,7 @@ Catatan keamanan: jangan upload `database.sql` dan `{nama-project}.zip` ke folde
 3. Semua konten dari CMS, tidak ada yang hardcode.
 4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
 5. Sudah pakai HTML5 semantik.
-6. Class dan id custom pakai format kebab-case.
+6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.
 7. Semua nilai pakai variabel, tidak ada nilai langsung.
 8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
 9. Gambar pakai lazyload dan sudah di-compress.
