@@ -52,7 +52,7 @@ Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ik
 
 **Izin dan keamanan**
 
-1. Minta izin dulu sebelum install, menghapus, menimpa file, mengubah setting yang sudah terisi, atau mengakses server.
+1. Minta izin dulu sebelum install, menghapus, menimpa file, mengubah setting yang sudah terisi, atau mengakses server. Pengecualian yang tertulis di aturan stack, misalnya plugin utama gratis WordPress, boleh langsung dijalankan.
 2. Cek keamanan setiap package, plugin, atau library sebelum install. Kalau ada indikasi kerentanan, laporkan ke user dulu.
 3. Jangan menulis password, API key, atau data akses server di file yang masuk Git, termasuk `docs/project.md`.
 

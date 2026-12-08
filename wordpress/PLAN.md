@@ -87,14 +87,14 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    ```
 2. Install Astra (izin dulu): `wp theme install astra`.
 3. Buat child theme di `wp-content/themes/imajiner-core` dengan Theme Name `Imajiner Core`, lalu aktifkan (`wp theme activate imajiner-core`). Kalau folder itu sudah ada, tanyakan ke user dulu. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
-4. Minta izin sekali untuk memasang seluruh plugin utama di `RULES.md` bagian Plugin. Pastikan juga connector Google Drive sudah terhubung. Kalau belum, minta user menghubungkannya dulu, lalu berhenti sampai terhubung.
+4. Minta izin untuk memasang plugin berbayar dari Google Drive. Plugin utama gratis dari WordPress.org di langkah 6 tidak perlu izin. Pastikan juga connector Google Drive sudah terhubung. Kalau belum, minta user menghubungkannya dulu, lalu berhenti sampai terhubung.
 5. Install plugin berbayar (ACF Pro, Astra Pro, Perfmatters) dari folder Google Drive sesuai `RULES.md` bagian Plugin berbayar dari Google Drive. Kalau sudah aktif, lewati:
    ```bash
     wp plugin is-active advanced-custom-fields-pro
     wp plugin is-active astra-addon
     wp plugin is-active perfmatters
    ```
-6. Install plugin gratis dari WordPress.org sesuai daftar di `RULES.md` bagian Plugin:
+6. Install plugin gratis dari WordPress.org sesuai daftar di `RULES.md` bagian Plugin. Langsung jalankan tanpa izin, setelah cek keamanan:
    ```bash
     wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
    ```

@@ -51,7 +51,7 @@ Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar la
 
 Minta izin ke user sebelum:
 
-1. Install theme, plugin, atau library. Cek dulu keamanannya, dan kalau ada indikasi kerentanan, informasikan ke user sebelum install (lihat `RULES.md`).
+1. Install theme, plugin, atau library. Cek dulu keamanannya, dan kalau ada indikasi kerentanan, informasikan ke user sebelum install (lihat `RULES.md`). Pengecualian: plugin utama gratis dari WordPress.org yang ada di `RULES.md` bagian Plugin langsung di-install tanpa izin.
 2. Menghapus konten, file, atau field.
 3. Mengubah setting yang sudah terisi, misalnya front page, permalink, atau Customizer.
 4. Menimpa file yang sudah ada.

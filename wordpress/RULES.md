@@ -93,14 +93,14 @@ Plugin opsional, dipasang sesuai kebutuhan project:
 | LiteSpeed Cache | `litespeed-cache`            | [Download](https://downloads.wordpress.org/plugin/litespeed-cache.latest-stable.zip)            | Cache, dipasang di server yang mendukung                                  |
 
 
-1. Semua plugin di-install oleh agent. Minta izin sekali untuk seluruh daftar plugin utama, lalu install semuanya.
+1. Semua plugin di-install oleh agent. Plugin utama gratis dari WordPress.org (link resmi di tabel) langsung di-install tanpa izin user. Plugin berbayar dari Google Drive tetap minta izin dulu.
 2. Plugin gratis diambil dari WordPress.org. Link download di tabel adalah versi stabil terbaru, dan WP-CLI mengunduh dari sumber yang sama:
    ```bash
     wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
    ```
 3. Plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diambil dari folder Google Drive, lihat bagian Plugin berbayar dari Google Drive.
 4. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
-5. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install).
+5. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install), termasuk plugin yang di-install tanpa izin. Kalau ada indikasi kerentanan, plugin itu jangan di-install dan laporkan ke user.
 6. Maintenance mode dan coming soon memakai SeedProd (lihat bagian Maintenance mode). Mode-nya tidak diaktifkan tanpa izin user.
 7. ShortPixel Image Optimizer dipasang versi gratis dari WordPress.org, hanya dari link di tabel (slug `shortpixel-image-optimiser`, ejaan "optimiser" dengan huruf s). Jangan pakai versi lain. API key atau lisensinya diinput sendiri oleh user di Settings, ShortPixel.
 8. Setting plugin yang butuh data dari user (license key plugin berbayar, akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
