@@ -26,7 +26,7 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
 | `public/img/` | Gambar dekorasi milik project seperti ikon dan ornamen, dipisah per halaman |
-| `app/Http/Middleware/` | Header keamanan dan CSP |
+| `config/sunrice-cms.php` | Pengaturan Sunrice, termasuk sumber tambahan CSP (`site.csp.sources`) |
 | `docs/structure.json` | Struktur dan konten CMS |
 | `docs/project.md` | Catatan dan progress project |
 
@@ -49,7 +49,8 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 | Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti dengan `php artisan sunrice:switch-main-language id` di tahap 2.1, sebelum ada konten. Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
 | Repository git | Wajib ada, karena file deployment dibuat dengan `git archive`. Kalau project belum punya `.git`, jalankan `git init` di tahap 1.1 tanpa bertanya |
 | Bug di package (termasuk Sunrice) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package |
-| Sitemap dan CSP | Pakai fitur Sunrice. `spatie/laravel-sitemap` dan `spatie/laravel-csp` hanya kalau Sunrice belum menyediakannya |
+| Sitemap dan CSP | Pakai fitur bawaan Sunrice: `/sitemap.xml` dibuat otomatis, CSP dan header keamanan diatur di `config/sunrice-cms.php`. Tidak membuat middleware CSP sendiri dan tidak install spatie |
+| Halaman depan | Dipilih di admin (Settings → Site) dari entry Pages. Selama belum dipilih, `/` tampil 404. Template-nya `cms/collections/pages/home.blade.php` kalau slug-nya `home` |
 | Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
 | Field halaman 404, maintenance, dan search | Dibuat sebagai global CMS di `docs/structure.json` pada tahap 2.3, dibaca lewat `Cms::global()`. Tidak dibuat sebelum tahap 2.3 |
 
@@ -88,8 +89,6 @@ Package opsional, dipasang sesuai kebutuhan project:
 | Package | Fungsi |
 |---|---|
 | Swiper.js | Slider, hanya kalau ada di design |
-| `spatie/laravel-sitemap` | Sitemap, kalau CMS belum menyediakannya |
-| `spatie/laravel-csp` | Pengaturan Content Security Policy, kalau middleware sendiri tidak cukup |
 
 Semua package di-install setelah dapat izin user. Package di luar daftar ini juga harus izin dulu.
 
@@ -101,6 +100,7 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 2. Script dimuat lewat satu partial, misalnya `resources/views/global/scripts.blade.php`.
 3. Kalau ID kosong, script tidak dirender.
 4. Setiap script tambahan dicatat di `docs/project.md`: nama, fungsi, dan sumbernya, agar bisa didaftarkan di CSP.
+5. Script dan style inline selalu diberi `nonce="{{ cms_nonce() }}"`. Jangan pakai event handler inline seperti `onclick=""` atau link `javascript:`, karena tidak jalan saat CSP aktif.
 
 ## Konten dan CMS
 
@@ -457,8 +457,8 @@ Berlaku untuk setiap library atau package baru, termasuk yang diminta langsung o
 
 ## Keamanan
 
-1. Form pakai `@csrf`, dan semua input divalidasi dengan Form Request.
-2. Query database pakai Eloquent atau query builder. Jangan menyambung input user langsung ke query mentah.
-3. Form publik diberi batas pengiriman dengan middleware `throttle`.
-4. Header Content Security Policy dipasang lewat middleware dan dites dulu dalam mode Report-Only.
+1. Form publik (kontak, permintaan penawaran, pendaftaran) memakai Forms Sunrice: field-nya dari blueprint, dipasang di template dengan `<x-sunrice-cms::form handle="..." />`. CSRF, honeypot, validasi, dan batas pengiriman (5 kali per menit per IP) sudah ditangani Sunrice. Jangan membuat form dan route kirim sendiri.
+2. Kalau tetap butuh form di luar Forms Sunrice, wajib `@csrf`, validasi dengan Form Request, dan middleware `throttle`. Tanyakan dulu ke user.
+3. Query database pakai Eloquent atau query builder. Jangan menyambung input user langsung ke query mentah.
+4. Content Security Policy memakai fitur Sunrice (`SUNRICE_SITE_CSP_ENABLED`) dan dites dulu dalam mode Report-Only (`SUNRICE_SITE_CSP_REPORT_ONLY=true`).
 5. CSP tidak boleh membuat fitur atau halaman admin berhenti jalan.

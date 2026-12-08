@@ -42,7 +42,10 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 2. Setiap selesai satu tahap: update `docs/project.md`, kirim laporan singkat, lalu berhenti dan tunggu persetujuan user.
 3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
-5. Sunrice CMS masih versi awal. Baca dokumentasinya di `vendor/sunrice/cms/docs/` sebelum menulis code, jangan menebak cara pakainya.
+5. Sunrice CMS masih versi awal. Baca dokumentasinya sebelum menulis code, jangan menebak cara pakainya:
+   1. Utamakan `vendor/sunrice/cms/docs/`, karena isinya sesuai versi yang terpasang. Panduan utamanya `building-a-site.md`. Perintah panel admin ada di `vendor/sunrice/admin/docs/commands.md`.
+   2. Kalau `vendor/` belum ada, baca dokumentasi di repo resmi: https://github.com/Digital-Citra-Kreatif/sunrice-cms/tree/main/docs
+   3. Kalau aturan DeFlow berbeda dengan cara kerja Sunrice, ikuti Sunrice untuk hal teknisnya (lokasi template, nama perintah, config), lalu laporkan perbedaannya ke user supaya aturan DeFlow diperbarui.
 6. Sebelum bertanya ke user, cek dulu `RULES.md` bagian Keputusan yang sudah tetap. Hal yang sudah diputuskan di sana langsung dijalankan, tidak ditanyakan lagi. Pertanyaan yang tersisa ditulis dengan usulan jawaban, supaya user cukup menjawab ya atau tidak.
 
 ## Wajib izin dulu
