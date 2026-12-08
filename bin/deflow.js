@@ -8,24 +8,48 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const TARGET = process.cwd();
 
-const STACKS = {
-  wp: 'wordpress',
-  wordpress: 'wordpress',
-  laravel: 'laravel',
+// Mode instalasi
+// flat: isi folder disalin langsung ke root project
+// folder: folder disalin utuh dengan namanya
+const MODES = {
+  wp: {
+    label: 'wordpress',
+    sources: [
+      { dir: 'wordpress', layout: 'flat', stack: true },
+      { dir: 'runcloud', layout: 'flat' },
+      { dir: 'skills', layout: 'folder' },
+    ],
+  },
+  laravel: {
+    label: 'laravel',
+    sources: [
+      { dir: 'laravel', layout: 'flat', stack: true },
+      { dir: 'runcloud', layout: 'flat' },
+      { dir: 'skills', layout: 'folder' },
+    ],
+  },
+  all: {
+    label: 'wordpress dan laravel',
+    sources: [
+      { dir: 'wordpress', layout: 'folder', stack: true },
+      { dir: 'laravel', layout: 'folder', stack: true },
+      { dir: 'runcloud', layout: 'flat' },
+      { dir: 'skills', layout: 'folder' },
+    ],
+  },
 };
 
-const SHARED = ['runcloud', 'skills', 'AGENT.md'];
+const ALIASES = { wordpress: 'wp' };
 
 function printHelp() {
   console.log([
     'Cara pakai:',
-    '  npx github:cendysaputra/deflow <stack> [opsi]',
+    '  npx github:cendysaputra/deflow <mode> [opsi]',
     '',
-    'Stack:',
-    '  wp, wordpress   Salin folder wordpress/',
-    '  laravel         Salin folder laravel/',
-    '',
-    'Selalu ikut disalin: runcloud/, skills/, AGENT.md',
+    'Mode:',
+    '  wp, wordpress   Isi wordpress/ dan runcloud/ disalin ke root project, skills/ sebagai folder',
+    '  laravel         Isi laravel/ dan runcloud/ disalin ke root project, skills/ sebagai folder',
+    '  all             wordpress/ dan laravel/ sebagai folder, isi runcloud/ ke root, skills/ sebagai folder',
     '',
     'Opsi:',
     '  -f, --force     Timpa file yang sudah ada',
@@ -48,68 +72,90 @@ if (flags.help || positional.length === 0) {
   process.exit(0);
 }
 
-const stackArg = positional[0].toLowerCase();
-const stackDir = STACKS[stackArg];
+const modeArg = positional[0].toLowerCase();
+const mode = MODES[ALIASES[modeArg] || modeArg];
 
-if (!stackDir) {
-  console.error('Error: stack "' + positional[0] + '" tidak dikenal. Pakai "wp" atau "laravel".');
+if (!mode) {
+  console.error('Error: mode "' + positional[0] + '" tidak dikenal. Pakai "wp", "laravel", atau "all".');
   console.error('');
   printHelp();
   process.exit(1);
 }
 
+// Daftar file sumber dalam satu folder
+function listFiles(dir) {
+  const result = [];
+
+  fs.readdirSync(dir).sort().forEach((name) => {
+    const full = path.join(dir, name);
+
+    if (fs.statSync(full).isDirectory()) {
+      listFiles(full).forEach((file) => result.push(file));
+    } else {
+      result.push(full);
+    }
+  });
+
+  return result;
+}
+
+// Petakan tujuan ke sumber
+const plan = new Map();
+
+mode.sources.forEach((source) => {
+  const srcDir = path.join(ROOT, source.dir);
+
+  if (!fs.existsSync(srcDir)) {
+    console.warn('warning  ' + source.dir + '/ tidak ditemukan di sumber, dilewati');
+    return;
+  }
+
+  listFiles(srcDir).forEach((file) => {
+    const rel = path.relative(srcDir, file);
+    const destRel = source.layout === 'flat' ? rel : path.join(source.dir, rel);
+    const key = destRel.toLowerCase();
+    const existing = plan.get(key);
+
+    if (existing) {
+      const keep = existing.stack || !source.stack ? existing : { src: file, destRel: destRel, stack: source.stack };
+      const drop = keep === existing ? file : existing.src;
+
+      console.warn('conflict ' + destRel + ': dipakai ' + path.relative(ROOT, keep.src) + ', dilewati ' + path.relative(ROOT, drop));
+      plan.set(key, keep);
+      return;
+    }
+
+    plan.set(key, { src: file, destRel: destRel, stack: Boolean(source.stack) });
+  });
+});
+
+// Salin file
 const stats = { copied: 0, skipped: 0 };
 
-// Salin satu file
-function copyFile(src, dest) {
-  const rel = path.relative(TARGET, dest);
-
-  if (fs.existsSync(dest) && !flags.force) {
-    console.log('skip     ' + rel);
-    stats.skipped += 1;
-    return;
-  }
-
-  if (flags.dryRun) {
-    console.log('copy     ' + rel + ' (dry-run)');
-  } else {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-    console.log('copy     ' + rel);
-  }
-
-  stats.copied += 1;
-}
-
-// Salin rekursif
-function copyItem(src, dest) {
-  const stat = fs.statSync(src);
-
-  if (stat.isDirectory()) {
-    fs.readdirSync(src).sort().forEach((name) => {
-      copyItem(path.join(src, name), path.join(dest, name));
-    });
-    return;
-  }
-
-  copyFile(src, dest);
-}
-
-const items = [stackDir].concat(SHARED);
-
-console.log('DeFlow: memasang stack ' + stackDir + ' ke ' + TARGET + (flags.dryRun ? ' (dry-run)' : ''));
+console.log('DeFlow: memasang ' + mode.label + ' ke ' + TARGET + (flags.dryRun ? ' (dry-run)' : ''));
 console.log('');
 
-items.forEach((item) => {
-  const src = path.join(ROOT, item);
+Array.from(plan.values())
+  .sort((a, b) => a.destRel.localeCompare(b.destRel))
+  .forEach((item) => {
+    const dest = path.join(TARGET, item.destRel);
 
-  if (!fs.existsSync(src)) {
-    console.warn('warning  ' + item + ' tidak ditemukan di sumber, dilewati');
-    return;
-  }
+    if (fs.existsSync(dest) && !flags.force) {
+      console.log('skip     ' + item.destRel);
+      stats.skipped += 1;
+      return;
+    }
 
-  copyItem(src, path.join(TARGET, item));
-});
+    if (flags.dryRun) {
+      console.log('copy     ' + item.destRel + ' (dry-run)');
+    } else {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(item.src, dest);
+      console.log('copy     ' + item.destRel);
+    }
+
+    stats.copied += 1;
+  });
 
 console.log('');
 console.log(

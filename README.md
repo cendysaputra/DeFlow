@@ -68,7 +68,7 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress t
 
 ## Installation
 
-Jalankan dari root project (folder yang berisi `wp-config.php` atau file `artisan`). Butuh Node.js 14 ke atas.
+Jalankan dari root project, yaitu folder yang berisi `wp-config.php` atau file `artisan`. Butuh Node.js 14 ke atas.
 
 ```bash
 # WordPress
@@ -76,9 +76,16 @@ npx github:cendysaputra/deflow wp
 
 # Laravel
 npx github:cendysaputra/deflow laravel
+
+# WordPress dan Laravel
+npx github:cendysaputra/deflow all
 ```
 
-Installer menyalin folder stack (`wordpress/` atau `laravel/`) ke folder saat ini. Folder `runcloud/`, `skills/`, dan file `AGENT.md` selalu ikut disalin untuk semua stack.
+| Mode | Hasil di project |
+|---|---|
+| `wp` (alias `wordpress`) | File stack WordPress (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
+| `laravel` | File stack Laravel (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
+| `all` | Folder `wordpress/` dan `laravel/`, `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
 
 File yang sudah ada di project tidak ditimpa, hanya ditampilkan sebagai `skip`.
 
