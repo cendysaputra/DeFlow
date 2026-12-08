@@ -1,6 +1,6 @@
 ---
 name: scan-unused
-description: Scan child theme Astra (DCK Theme) untuk mencari CSS, JS, PHP, HTML, gambar, dan variabel yang tidak terpakai, lalu menghapusnya setelah user setuju. Pakai saat satu halaman selesai dibuat (PLAN.md tahap 2.7), di tahap Pengecekan (PLAN.md tahap 3.1), atau saat user minta "scan code tidak terpakai", "bersihkan code", atau "scan-unused".
+description: Scan child theme Astra (Imajiner Core) untuk mencari CSS, JS, PHP, HTML, gambar, dan variabel yang tidak terpakai, lalu menghapusnya setelah user setuju. Pakai saat satu halaman selesai dibuat (PLAN.md tahap 2.7), di tahap Pengecekan (PLAN.md tahap 3.1), atau saat user minta "scan code tidak terpakai", "bersihkan code", atau "scan-unused".
 ---
 
 # Scan code tidak terpakai
@@ -9,7 +9,7 @@ Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke u
 
 ## Batas
 
-1. Yang di-scan hanya folder child theme: `wp-content/themes/dck-theme/`.
+1. Yang di-scan hanya folder child theme: `wp-content/themes/imajiner-core/`.
 2. Jangan menyentuh core WordPress, plugin, theme Astra, dan isi database.
 3. Code di WPCode, Additional CSS, dan Astra Custom Layout hanya dicocokkan dengan catatan di `docs/project.md`. Yang tidak tercatat dilaporkan, tidak dihapus.
 4. Menghapus apa pun wajib izin user dulu (lihat `AGENT.md` bagian Wajib izin dulu).
@@ -19,7 +19,7 @@ Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke u
 Jalankan dari folder child theme. Ganti `np` dengan prefix project dari `docs/project.md`.
 
 ```bash
-cd wp-content/themes/dck-theme
+cd wp-content/themes/imajiner-core
 ```
 
 ### 1. File yang tidak dimuat

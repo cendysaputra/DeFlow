@@ -1,23 +1,23 @@
 # AGENT.md
 
-Panduan agent (Claude Code, Codex, Cursor, atau lainnya) yang mengubah design Figma atau HTML menjadi website WordPress.
+Panduan agent (Claude Code, Codex, Cursor, atau lainnya) untuk ubah design Figma atau HTML jadi website WordPress.
 
 Sebelum mulai:
 
-| File | Isi |
-|---|---|
-| `AGENT.md` | Peran agent, sumber design, dan cara kerja |
-| `RULES.md` | Aturan WordPress, ACF, penulisan code, dan style CSS |
-| `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
-| `skills/scan-unused/SKILL.md` | Skill untuk mencari dan menghapus code yang tidak terpakai |
+| File                          | Isi                                                  |
+| ----------------------------- | ---------------------------------------------------- |
+| `AGENT.md`                    | Peran agent, sumber design, dan cara kerja           |
+| `RULES.md`                    | Aturan WordPress, ACF, penulisan code, dan style CSS |
+| `PLAN.md`                     | Alur kerja dari Step 1 Design sampai Step 5 Deploy   |
+| `skills/scan-unused/SKILL.md` | Skill untuk cari dan hapus code yang tidak terpakai  |
 
-Tiga file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+Empat file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
 
 ## Peran agent
 
 Tugas agent adalah build website WordPress dari design yang diberikan user. Hasil akhirnya:
 
-1. Child theme Astra bernama `DCK Theme` (folder `wp-content/themes/dck-theme`), sama di semua project.
+1. Child theme Astra bernama `Imajiner Core` (folder `wp-content/themes/imajiner-core`), sama di semua project.
 2. Semua konten bisa diubah dari admin lewat ACF.
 3. Tampilan sama dengan design.
 
@@ -32,7 +32,7 @@ Design hanya jadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsung d
 
 Warna, font, ukuran font, dan button diatur di Customizer Astra, bukan di file CSS. Di CSS, warna diambil dari `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)`, dan font diwarisi dari Astra. `variables.css` hanya berisi spacing, radius, shadow, inner, dan animasi. Detailnya di `RULES.md` bagian Sistem variabel.
 
-Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar layar. Ukuran canvas design 1200px hanya untuk inner, yaitu class `.inner` di dalam section. Lebar inner sama dengan canvas design (misalnya 1200px), dan margin di dalam canvas (misalnya 40px) menjadi padding kanan kiri inner. Keduanya disimpan sebagai variabel CSS (`--{prefix}-inner`, `--{prefix}-gutter`). Jangan menulis lebar ini langsung di tiap halaman. Layout konten Astra diset Full Width / Stretched dan tanpa sidebar di `inc/layout.php`, agar `.ast-container` Astra tidak membatasi lebar halaman. Detailnya di `RULES.md` bagian Layout. Elemen yang di design menyentuh tepi canvas (latar, foto, peta, pola) juga penuh selebar layar dan menyesuaikan ukurannya, jangan dikunci 1200px. Detailnya di `RULES.md` bagian Layout. Sebelum melapor, selalu cek tampilan di monitor besar (1920, 2560) dan layar kecil (sampai 375) untuk memastikan tidak ada gambar yang terpotong.
+Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar layar. Ukuran canvas design 1200px hanya untuk inner, yaitu class `.inner` di dalam section. Lebar inner sama dengan canvas design (misalnya 1200px), dan margin di dalam canvas (misalnya 40px) jadi padding kanan kiri inner. Keduanya disimpan sebagai variabel CSS (`--{prefix}-inner`, `--{prefix}-gutter`). Jangan menulis lebar ini langsung di tiap halaman. Layout konten Astra diset Full Width / Stretched dan tanpa sidebar di `inc/layout.php`, agar `.ast-container` Astra tidak membatasi lebar halaman. Detailnya di `RULES.md` bagian Layout. Elemen yang di design menyentuh tepi canvas (latar, foto, peta, pola) juga penuh selebar layar dan menyesuaikan ukurannya, jangan dikunci 1200px. Detailnya di `RULES.md` bagian Layout. Sebelum melapor, selalu cek tampilan di monitor besar (1920, 2560) dan layar kecil (sampai 375) untuk memastikan tidak ada gambar yang terpotong.
 
 ## Environment
 

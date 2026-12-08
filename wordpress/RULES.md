@@ -5,7 +5,7 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 ## WordPress dan theme
 
 1. Pakai child theme dari Astra (wordpress.org/themes/astra). Astra tetap terpasang sebagai theme induk.
-2. Nama child theme selalu sama di semua project, tidak mengikuti nama project: Theme Name `DCK Theme`, folder `wp-content/themes/dck-theme`, dan Text Domain `dck-theme`.
+2. Nama child theme selalu sama di semua project, tidak mengikuti nama project: Theme Name `Imajiner Core`, folder `wp-content/themes/imajiner-core`, dan Text Domain `imajiner-core`.
 3. Selama development, semua code CSS, PHP, dan JS ditulis di dalam child theme ini. Tempat lain hanya opsional (lihat bagian Tempat code opsional).
 4. Jangan ubah file core WordPress, file plugin, atau file theme Astra. Perubahan code lewat child theme, hook, dan filter. Customizer hanya untuk pengaturan Astra seperti warna, font, button, dan lebar container.
 5. Function, hook, handle CSS/JS, dan variabel CSS pakai prefix project, misalnya `np_` atau `--np-`. Hindari prefix yang sudah dipakai pihak lain seperti `wp`, `ast`, `wc`, atau `acf`.
@@ -14,11 +14,11 @@ Header `style.css` child theme:
 
 ```css
 /*
-Theme Name: DCK Theme
+Theme Name: Imajiner Core
 Template: astra
 Version: 1.0.0
 Description: Child theme Astra untuk website {Nama Project}.
-Text Domain: dck-theme
+Text Domain: imajiner-core
 Update URI: false
 */
 ```

@@ -51,7 +51,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
 1. Tanyakan ke user: pakai Figma MCP atau HTML.
 2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
 3. Kalau HTML, minta lokasi file HTML beserta asetnya.
-4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk prefix dan deskripsi child theme. Nama child theme selalu `DCK Theme`. Kalau nama project kurang jelas, tanyakan ke user.
+4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk prefix dan deskripsi child theme. Nama child theme selalu `Imajiner Core`. Kalau nama project kurang jelas, tanyakan ke user.
 5. Catat nama project, nama child theme, dan prefix di `docs/project.md`.
 
 ### 1.3 Baca design
@@ -81,7 +81,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
    wp plugin list
    ```
 2. Install Astra (izin dulu): `wp theme install astra`.
-3. Buat child theme di `wp-content/themes/dck-theme` dengan Theme Name `DCK Theme`, lalu aktifkan (`wp theme activate dck-theme`). Kalau folder itu sudah ada, tanyakan ke user dulu. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
+3. Buat child theme di `wp-content/themes/imajiner-core` dengan Theme Name `Imajiner Core`, lalu aktifkan (`wp theme activate imajiner-core`). Kalau folder itu sudah ada, tanyakan ke user dulu. Semua CSS, PHP, dan JS ditulis di sini. WPCode, Additional CSS, dan Astra Custom Layout hanya opsional untuk fitur baru.
 4. Pastikan connector Google Drive sudah terhubung. Kalau belum, minta user menghubungkannya dulu, lalu berhenti sampai terhubung.
 5. Install plugin berbayar (ACF Pro, Astra Pro, Perfmatters) dari folder Google Drive sesuai `RULES.md` bagian Plugin berbayar dari Google Drive. Kalau sudah aktif, lewati:
    ```bash
@@ -108,7 +108,7 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
 Struktur child theme:
 
 ```
-dck-theme/
+imajiner-core/
 │
 ├── style.css                 Info theme
 ├── functions.php             Pemanggil file di inc/
