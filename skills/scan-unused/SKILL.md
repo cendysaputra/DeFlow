@@ -5,7 +5,7 @@ description: Scan child theme Astra (Imajiner Core) untuk mencari CSS, JS, PHP, 
 
 # Scan code tidak terpakai
 
-Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke user, lalu menghapusnya setelah disetujui. Aturan `AGENT.md` dan `RULES.md` tetap berlaku.
+Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke user, lalu menghapusnya setelah disetujui. Skill ini untuk stack WordPress. Aturan `AGENT.md` dan `RULES.md` di folder `wordpress/` tetap berlaku.
 
 ## Batas
 
@@ -90,10 +90,10 @@ grep -rn '<!--' --include=*.php .
 
 Hasil scan di atas hanya kandidat. Sebelum masuk laporan, cek lagi pengecualian ini:
 
-1. File yang dipanggil otomatis oleh template hierarchy: `front-page.php`, `page-{slug}.php`, `archive-*.php`, `single-*.php`, `404.php`, `functions.php`, `style.css`, `screenshot.png`, dan isi `woocommerce/`.
+1. File yang dipanggil otomatis oleh template hierarchy: `front-page.php`, `page-{slug}.php`, `archive-*.php`, `single-*.php`, `home.php`, `single.php`, `404.php`, `functions.php`, `style.css`, `screenshot.png`, dan isi `woocommerce/`.
 2. Function yang dipasang ke hook atau filter (`add_action`, `add_filter`, `add_shortcode`), atau dipanggil dari ACF dan plugin.
 3. Class yang ditambahkan lewat JS (`is-open`, `is-active`) atau dirakit dari string, misalnya `'btn-' . $variant`.
-4. Class dari WordPress, Astra, dan plugin, misalnya `.current-menu-item`, `.sub-menu`, `.ast-*`, dan `.swiper-*`.
+4. Class dari WordPress, Astra, dan plugin, misalnya `.current-menu-item`, `.sub-menu`, `.ast-*` (termasuk `ast-button`), `.swiper-*`, dan `.wpcf7-*` dari Contact Form 7.
 5. Variabel di `variables.css` yang dipakai lewat `calc()` atau variabel lain.
 6. `page-{slug}.php` yang slug halamannya ada di Pages, walaupun file itu tidak dipanggil code lain.
 

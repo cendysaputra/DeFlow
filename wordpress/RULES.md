@@ -1,4 +1,4 @@
-# [RULES.md](http://RULES.md)
+# RULES.md
 
 Aturan yang berlaku untuk semua pekerjaan di project ini.
 
@@ -33,8 +33,9 @@ Update URI: false
 | `front-page.php`                           | Halaman depan                                                             |
 | `page-{slug}.php`                          | Halaman statis, satu file per halaman                                     |
 | `archive-{cpt}.php` dan `single-{cpt}.php` | Listing dan detail custom post                                            |
-| `404.php`                                  | Halaman tidak ditemukan                                                   |
-| `woocommerce/`                             | Override template WooCommerce, misalnya `single-product.php`              |
+| `404.php` | Halaman tidak ditemukan |
+| `home.php` dan `single.php` | Listing dan detail berita atau artikel (Posts bawaan WordPress), kalau ada |
+| `woocommerce/` | Override template WooCommerce, misalnya `archive-product.php` dan `single-product.php` |
 | `template-parts/global/`                   | Header, footer, dan call to action                                        |
 | `template-parts/components/`               | Komponen kecil seperti button dan card                                    |
 | `template-parts/{halaman}/`                | Section per halaman, satu file per section                                |
@@ -78,6 +79,7 @@ Plugin utama, dipasang di setiap project:
 | User Role Editor                                             | `user-role-editor`           | [Download](https://downloads.wordpress.org/plugin/user-role-editor.latest-stable.zip)                | Atur hak akses role user                                                |
 | White Label CMS                                              | `white-label-cms`            | [Download](https://downloads.wordpress.org/plugin/white-label-cms.latest-stable.zip)                 | Branding halaman login dan dashboard admin                              |
 | WP Armour - Honeypot Anti Spam                               | `honeypot`                   | [Download](https://downloads.wordpress.org/plugin/honeypot.latest-stable.zip)                        | Anti spam di form                                                       |
+| Contact Form 7 | `contact-form-7` | [Download](https://downloads.wordpress.org/plugin/contact-form-7.latest-stable.zip) | Semua form di website |
 | WP Mail SMTP                                                 | `wp-mail-smtp`               | [Download](https://downloads.wordpress.org/plugin/wp-mail-smtp.latest-stable.zip)                    | Pengiriman email lewat SMTP                                             |
 
 
@@ -94,19 +96,18 @@ Plugin opsional, dipasang sesuai kebutuhan project:
 1. Semua plugin di-install oleh agent. Minta izin sekali untuk seluruh daftar plugin utama, lalu install semuanya.
 2. Plugin gratis diambil dari WordPress.org. Link download di tabel adalah versi stabil terbaru, dan WP-CLI mengunduh dari sumber yang sama:
    ```bash
-    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
+    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
    ```
 3. Plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diambil dari folder Google Drive, lihat bagian Plugin berbayar dari Google Drive.
 4. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
 5. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install).
-6. Mode coming soon dan maintenance di SeedProd tidak diaktifkan tanpa izin user.
-7. Setting plugin yang butuh data dari user (license key plugin berbayar, akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
+6. Maintenance mode dan coming soon memakai SeedProd (lihat bagian Maintenance mode). Mode-nya tidak diaktifkan tanpa izin user.
+7. ShortPixel Image Optimizer dipasang versi gratis dari WordPress.org, hanya dari link di tabel (slug `shortpixel-image-optimiser`, ejaan "optimiser" dengan huruf s). Jangan pakai versi lain. API key atau lisensinya diinput sendiri oleh user di Settings, ShortPixel.
+8. Setting plugin yang butuh data dari user (license key plugin berbayar, akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
 
 ### Plugin berbayar dari Google Drive
 
-Folder: [https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing)
-
-1. Agent mengakses folder ini lewat connector Google Drive. Agent harus sudah terhubung ke Google Drive sebelum tahap setup plugin.
+1. Agent mengakses folder Google Drive dari kolom Download di tabel Plugin, lewat connector Google Drive. Agent harus sudah terhubung ke Google Drive sebelum tahap setup plugin.
 2. Kalau connector Google Drive belum terhubung, berhenti dan minta user menghubungkannya dulu. Jangan mencari file plugin dari sumber lain.
 3. Pilih file zip sesuai nama plugin, misalnya `advanced-custom-fields-pro-*.zip`, `astra-addon-plugin-*.zip`, dan `perfmatters*.zip`. Kalau ada beberapa versi, ambil versi terbaru.
 4. Simpan zip di folder sementara di luar project, bukan di `wp-content` atau root WordPress.
@@ -146,6 +147,7 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 7. Semua output di-escape pakai `esc_html()`, `esc_attr()`, `esc_url()`, atau `wp_kses_post()`.
 8. Halaman 404 dan konten global juga punya field sendiri.
 9. Field gambar memakai return format ID. Field tombol dan link memakai tipe Link.
+10. Video tidak diupload ke Media Library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video memakai tipe oEmbed atau URL.
 
 ### Tampil dan sembunyi
 
@@ -158,17 +160,18 @@ Berlaku di semua halaman, custom post, dan konten global.
 3. Nama field toggle memakai pola `{kode halaman}_tampil_{section}`, misalnya `hm_tampil_komunitas`.
 4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
 5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
+6. Pengecekannya dibuat sekali di `inc/helpers.php` sebagai `np_show()`, lalu dipakai di semua section.
 
 **ID section**
 
 1. Setiap section punya satu field ID bertipe Text, dengan default kosong.
-2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Kosongkan untuk memakai ID bawaan".
+2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
 4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
 5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
 6. Isi field dibersihkan dengan `sanitize_title()`, jadi spasi dan huruf besar otomatis berubah ke format kebab-case. Kalau hasilnya kosong, pakai ID bawaan.
 7. ID section dipakai untuk link anchor, misalnya `#komunitas` di menu. ID dalam satu halaman tidak boleh kembar.
-8. Fungsinya dibuat sekali di `inc/helpers.php` sebagai `np_section_id()`, lalu dipakai di semua section.
+8. Fungsinya dibuat sekali di `inc/helpers.php` sebagai `np_section_id()`, lalu dipakai di semua section. Untuk konten global dari Options Page, isi parameter ketiga dengan `'option'`.
 
 **Field kosong**
 
@@ -198,9 +201,16 @@ Contoh:
 ```
 
 ```php
+// Toggle section
+function np_show( $field, $post_id = false ) {
+	$value = get_field( $field, $post_id );
+
+	return null === $value || (bool) $value;
+}
+
 // ID section
-function np_section_id( $field, $fallback ) {
-	$id = sanitize_title( (string) get_field( $field ) );
+function np_section_id( $field, $fallback, $post_id = false ) {
+	$id = sanitize_title( (string) get_field( $field, $post_id ) );
 
 	return $id ? $id : $fallback;
 }
@@ -226,12 +236,12 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 | Field biasa                    | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo`          |
 | Toggle section                 | `hm_tampil_komunitas`                                   |
 | ID section                     | `hm_id_komunitas`                                       |
-| Isi berulang                   | `hm_testimoni` dengan sub field `nama` dan `teks`       |
+| Isi berulang                   | `hm_faq` dengan sub field `pertanyaan` dan `jawaban`    |
 | Alt gambar khusus              | `hm_hero_visual_alt`                                    |
 
 
 1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
-2. Isi berulang seperti slider, FAQ, dan testimoni pakai Repeater.
+2. Isi berulang yang sedikit dan jarang berubah, seperti slide hero dan FAQ, pakai Repeater. Isi berulang yang banyak dan dikelola user, seperti testimonial, jadi custom post (lihat bagian Konten yang berpotensi jadi custom post).
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai Options Page.
 4. Menu navigasi pakai menu bawaan WordPress (Appearance, Menus), bukan field ACF.
 
@@ -247,7 +257,44 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 | Selain itu         | Halaman statis di Pages (`page-{slug}.php`, halaman depan pakai `front-page.php`) |
 
 
-Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
+Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single atau agent baca dan putuskan sendiri, lalu konfirmasikan pada user.
+
+Pengecualian: canvas archive dan single untuk berita, artikel, atau blog memakai Posts bawaan WordPress (`home.php` dan `single.php`), dan untuk produk memakai WooCommerce (folder `woocommerce/`). Keduanya bukan custom post.
+
+### Konten yang berpotensi jadi custom post
+
+Tabel ini gambaran awal saat memetakan konten di tahap 1.4. Keputusan akhirnya tetap ikuti design dan dikonfirmasi ke user.
+
+| Konten | Biasanya dibuat sebagai | Halaman archive dan single | Catatan |
+| --- | --- | --- | --- |
+| Testimonial | Custom post `testimonial` | Biasanya tidak ada | Isi: nama, jabatan atau asal, foto, teks. Ditampilkan di section lewat query |
+| Berita, Artikel, Blog | Posts bawaan WordPress, bukan custom post | Ada (`home.php` atau halaman Posts, dan `single.php`) | Pakai kategori dan tag bawaan WordPress |
+| Product | WooCommerce. Custom post `produk` hanya kalau ada permintaan khusus dari user | Ada (`woocommerce/archive-product.php` dan `woocommerce/single-product.php`) | Kalau memakai custom post, jangan pakai key `product` karena dipakai WooCommerce |
+| Projects | Custom post `project` | Ada | Bisa punya taxonomy kategori atau status |
+| Portfolio | Custom post `portfolio` | Ada | Dipisah dari Projects kalau isinya berbeda |
+| Gallery archive | Custom post `gallery` | Ada archive dan single. Item di archive diarahkan ke halaman single | Isi: field Gallery ACF. Album pakai taxonomy. Popup (lightbox) hanya kalau design atau user memintanya |
+| Management | Custom post `management` | Biasanya tidak ada | Isi: nama, jabatan, foto, urutan |
+| Type | Custom post `tipe` | Ada | Tipe rumah atau unit. Hubungan ke Cluster hanya kalau projectnya membutuhkan |
+| Unit | Custom post `unit` | Ada | Hubungan ke Type hanya kalau projectnya membutuhkan |
+| Cluster | Custom post `cluster` | Ada | Kalau tidak punya halaman detail, cukup jadi taxonomy |
+
+1. Konten dijadikan custom post kalau isinya berulang dan akan ditambah atau diubah sendiri oleh user. Kalau isinya sedikit dan jarang berubah, cukup Repeater di halaman.
+2. Custom post tanpa halaman archive dan single tetap dibuat, tapi diset tidak publik (`publicly_queryable` dan `has_archive` mati), dan hanya ditampilkan lewat query di section.
+3. Key custom post dan taxonomy pakai huruf kecil, maksimal 20 karakter, dan tidak memakai nama yang dipakai WordPress seperti `type`, `post`, `page`, `category`, `tag`, `author`, `year`, atau `name`. Karena itu Type memakai key `tipe`.
+4. Slug URL boleh berbeda dari key, misalnya key `project` dengan slug `projects`. Setelah membuat atau mengubah custom post, simpan ulang permalink (`wp rewrite flush`).
+5. Cluster, Type, dan Unit belum tentu saling terhubung. Cek design dan konfirmasi ke user dulu. Kalau memang terhubung, pakai field Relationship atau Post Object ACF, bukan teks biasa.
+6. Daftar custom post dan taxonomy yang dipakai dicatat di `docs/project.md`.
+
+### Maintenance mode
+
+Selain halaman 404, setiap project punya halaman maintenance. Fiturnya memakai SeedProd, bukan dibuat di child theme.
+
+1. Halaman maintenance dibuat di SeedProd (menu SeedProd, Maintenance Mode). Agent hanya mengatur tampilannya agar sesuai design: logo, warna, font, judul, dan deskripsi.
+2. Teks judul dan deskripsi ditanyakan ke user kalau tidak ada di design. Jangan mengarang.
+3. Menyalakan dan mematikan maintenance dilakukan lewat toggle di SeedProd. Default mati, dan agent tidak menyalakannya tanpa izin user.
+4. Kalau perlu jadwal selesai otomatis, pakai pengaturan jadwal di SeedProd kalau tersedia di versi yang terpasang. Kalau tidak tersedia, laporkan ke user.
+5. Halaman maintenance tetap mengikuti hierarki heading: satu `<h1>` untuk judulnya.
+6. Tidak ada file maintenance di child theme.
 
 ## Komponen
 
@@ -275,11 +322,28 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 | `<div>`       | Pembungkus layout yang tidak punya makna                   |
 
 
-1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
+1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
-3. Semua gambar punya alt. Semua input form punya `<label>`.
+3. Semua gambar punya alt. Semua input form punya `<label>`. Form dibuat dengan Contact Form 7 (lihat bagian Form).
 4. `<header>` dan `<footer>` situs hanya boleh ada satu. Bawaan Astra diganti dengan `template-parts/global/header.php` dan `footer.php` lewat `inc/layout.php`, jadi tidak dobel.
 5. `<main>` ditulis di file halaman, misalnya `front-page.php` dan `page-{slug}.php`.
+
+### Hierarki heading
+
+Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya, di setiap halaman termasuk archive, single, 404, dan maintenance.
+
+| Level | Dipakai untuk |
+| --- | --- |
+| `<h1>` | Judul utama halaman, satu kali per halaman. Biasanya judul hero atau judul post |
+| `<h2>` | Judul tiap section |
+| `<h3>` | Judul di dalam section, misalnya judul card, item FAQ, atau sub bagian |
+| `<h4>` sampai `<h6>` | Sub bagian di bawahnya, kalau memang ada |
+
+1. Urutan heading tidak boleh loncat, misalnya dari `<h2>` langsung ke `<h4>`.
+2. Level heading ditentukan oleh struktur konten, bukan ukuran visual di design. Kalau ukurannya berbeda dari level heading, levelnya tetap dan ukurannya diubah lewat class ukuran (lihat bagian Sistem variabel nomor 6).
+3. Teks kecil di atas judul (eyebrow, label, kategori) bukan heading. Pakai `<p>` atau `<span>`.
+4. Komponen yang punya judul (card, accordion) menerima parameter level heading, agar levelnya sesuai tempat komponen itu dipakai.
+5. Header, footer, dan menu tidak memakai heading, kecuali memang judul.
 
 ## Penulisan code
 
@@ -346,16 +410,16 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 | -------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Warna                | Customizer, Global, Colors (Global Palette)                                     | `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)`                                           |
 | Font dan ukuran font | Customizer, Global, Typography (body dan H1 sampai H6, desktop, tablet, mobile) | Tidak ditulis ulang. Elemen mewarisi font dari Astra, pakai tag heading yang sesuai atau `font: inherit` |
-| Button               | Customizer, Global, Buttons (warna, font, padding, radius, hover)               | Pakai style button Astra. Kalau perlu varian, warnanya tetap dari `var(--ast-global-color-*)`            |
-| Lebar container      | Customizer, Global, Container                                                   | Lihat bagian Layout                                                                                      |
+| Button | Customizer, Global, Buttons (warna, font, padding, radius, hover) | Komponen button memakai class button Astra (`ast-button`) agar style dari Customizer terbawa. `components.css` hanya berisi varian dan layout, warnanya tetap dari `var(--ast-global-color-*)` |
+| Lebar container | Customizer, Global, Container, diisi sama dengan lebar canvas design | Lebar isi halaman tetap diatur class `.inner` (lihat bagian Layout) |
 
 
 1. Jangan menulis kode warna, nama font, ukuran font heading dan body, atau style button di `variables.css` maupun file CSS lain. Semua diambil dari Customizer.
 2. Warna dipakai langsung dengan `var(--ast-global-color-N)`. Jangan dibuat alias seperti `--np-primary`.
 3. Pembagian warna di Global Palette mengikuti design, lalu dicatat di `docs/project.md`. Contoh: `0` brand, `1` brand kedua, `2` heading, `3` teks, `4` sampai `8` latar dan warna tambahan.
 4. Global Palette Astra berisi 9 warna. Kalau design punya lebih dari 9 warna, tanyakan ke user warna mana yang digabung atau ditambahkan.
-5. Ukuran font tablet dan mobile diisi di Customizer per perangkat, mengikuti tabel di bagian Style CSS. Jangan ditulis lewat media query di CSS.
-6. Teks yang ukurannya tidak ada di Typography Astra (misalnya label kecil atau angka besar) boleh pakai variabel sendiri di `variables.css`, dengan nama yang menjelaskan isinya.
+5. Ukuran font body dan H1 sampai H6 di tablet dan mobile diisi di Customizer per perangkat, mengikuti tabel di bagian Style CSS. Jangan ditulis lewat media query di CSS.
+6. Pengecualian: teks yang ukurannya tidak ada di Typography Astra (misalnya label kecil atau angka besar), dan heading yang ukurannya berbeda dari levelnya, boleh pakai variabel ukuran sendiri di `variables.css` lewat class ukuran, misalnya `.text-h3`. Hanya untuk kasus ini, ukuran tablet dan mobile ditulis di `variables.css` lewat media query.
 7. `variables.css` hanya untuk nilai yang tidak ada di Customizer: spacing, radius, shadow, lebar inner dan gutter, serta durasi dan easing animasi.
 8. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
 9. Setting Customizer tersimpan di database (option `astra-settings`), bukan di file. Backup dulu sebelum mengubahnya (lihat `PLAN.md` tahap 2.2).
@@ -374,7 +438,7 @@ Ada dua lapis pembungkus:
 
 | Lapis     | Contoh elemen                                                                                                                                                                                                                         | Lebar                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Container | `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]`, `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Csection%3E]]`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px                                     |
+| Container | `<main>`, `<section>`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px                                     |
 | Inner     | Class `.inner` di dalam setiap section                                                                                                                                                                                                | Selebar canvas design (misalnya 1200px), di tengah layar. Margin di dalam canvas jadi padding inner |
 
 
@@ -387,7 +451,7 @@ Ada dua lapis pembungkus:
 
 
 1. Container (latar section: warna, gradient, foto, hero, footer) selalu penuh selebar layar. Jangan beri `max-width` 1200px atau lebar frame design.
-2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cdiv%20class%3D%22inner%22%3E]]`, posisinya di tengah layar.
+2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `<div class="inner">`, posisinya di tengah layar.
 3. Lebar inner = lebar canvas design (biasanya 1200px). Margin konten di dalam canvas menjadi padding kanan dan kiri inner. Contoh: canvas 1200px dengan margin 40px, jadi inner 1200px dengan padding 40px, dan lebar isinya 1120px.
 4. Di layar yang lebih kecil dari canvas, padding inner mengecil jadi 24px (16px di mobile) agar isi tetap lega tapi tidak menempel ke tepi layar.
 5. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai ukuran font desktop. Yang berubah padding kanan kiri dan menu header, yang menjadi tombol toggle.
@@ -413,7 +477,7 @@ Ada dua lapis pembungkus:
 8. Elemen penuh selebar layar menyesuaikan ukurannya dengan layar. Gambar memakai `width: 100%` dengan `object-fit: cover` dan titik fokus (`object-position`) sesuai design. Tinggi boleh ikut membesar mengikuti rasio design, dengan batas atas kalau hasilnya terlalu tinggi di layar lebar.
 9. Elemen di dalam area penuh yang harus sejajar dengan konten (misalnya popup di atas peta) diposisikan sejajar `.inner`, bukan dari tepi layar.
 10. Kalau lebar canvas atau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
-11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `[[ORCA_RICH_MD:0cfbccf1f7c47f6a9e1ffd4848c7d480:inline-html:%3Cmain%3E]]` seukuran isinya.
+11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `<main>` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `<main>` seukuran isinya.
 
 ## Style CSS
 
@@ -444,8 +508,30 @@ Ada dua lapis pembungkus:
 
 1. Semua gambar pakai lazyload, kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Gambar dirender pakai `wp_get_attachment_image()` agar lazyload dan ukuran responsifnya otomatis.
-3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
-4. Video yang tidak langsung terlihat saat halaman dibuka pakai `preload="none"`.
+3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
+4. Video tidak diupload ke Media Library. User mengupload video ke YouTube, Vimeo, atau platform lain, lalu agent hanya memasang link embed-nya dari field ACF.
+5. Embed video (`<iframe>`) yang tidak langsung terlihat saat halaman dibuka pakai `loading="lazy"`. Video latar dari embed memakai parameter autoplay, mute, loop, dan tanpa kontrol sesuai platformnya.
+6. Kalau link video belum ada, tanyakan ke user. Jangan memakai file video lokal sebagai pengganti.
+
+## Form
+
+1. Semua form di website dibuat dengan Contact Form 7. Jangan menulis form manual dengan HTML.
+2. Form dibuat di menu Contact, lalu dipilih lewat field ACF (Post Object ke `wpcf7_contact_form`, return format ID), dan dirender dengan `do_shortcode( '[contact-form-7 id="{id}"]' )`. Shortcode tidak ditulis langsung di template.
+3. Tampilan form disesuaikan dengan design lewat CSS di `components.css`, memakai class bawaan Contact Form 7 (`.wpcf7`, `.wpcf7-form-control`, dan lainnya).
+4. Setiap input punya label. Pesan validasi dan pesan terkirim memakai Bahasa Indonesia.
+5. Anti spam memakai WP Armour (honeypot), dan email dikirim lewat WP Mail SMTP.
+6. Penerima email, subjek, dan isi email diatur di tab Mail Contact Form 7. Alamat penerima ditanyakan ke user.
+
+## SEO dan robots.txt
+
+1. SEO diatur lewat The SEO Framework.
+2. `robots.txt` memakai versi virtual dari WordPress dan The SEO Framework. Jangan membuat file `robots.txt` fisik di root WordPress, karena file itu akan menimpa pengaturan plugin.
+3. Selama development di lokal, aktifkan "Discourage search engines" (`wp option update blog_public 0`). Dalam kondisi ini `/robots.txt` memang memblokir seluruh website, jadi isinya baru dicek di server production.
+4. Di server production, matikan lagi (`wp option update blog_public 1`, izin dulu), lalu cek `/robots.txt`:
+   1. Tidak ada `Disallow: /` yang memblokir seluruh website.
+   2. `/wp-admin/` diblokir, kecuali `/wp-admin/admin-ajax.php`.
+   3. Ada baris `Sitemap:` yang mengarah ke sitemap The SEO Framework.
+5. Halaman yang tidak perlu diindeks (misalnya halaman terima kasih form) diberi noindex lewat The SEO Framework, bukan lewat `robots.txt`.
 
 ## Fitur dan library
 
@@ -467,7 +553,7 @@ Berlaku untuk setiap library atau plugin baru, termasuk yang diminta langsung ol
 
 ## Keamanan
 
-1. Form pakai nonce, dan semua input di-sanitize.
+1. Form memakai Contact Form 7 dan WP Armour. Kalau ada pemrosesan input custom (hook Contact Form 7, AJAX, atau REST), wajib pakai nonce dan semua input di-sanitize.
 2. Query database custom wajib pakai `$wpdb->prepare()`.
 3. Header Content Security Policy dipasang lewat child theme dan dites dulu dalam mode Report-Only.
 4. CSP tidak boleh membuat fitur, admin, atau plugin berhenti jalan.
