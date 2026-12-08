@@ -66,6 +66,28 @@ Skill dipanggil dari `PLAN.md` WordPress di tahap 2.7 (setiap halaman selesai) d
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress tiap project dicatat di `docs/project.md` di dalam project.
 
+## Installation
+
+Jalankan dari root project (folder yang berisi `wp-config.php` atau file `artisan`). Butuh Node.js 14 ke atas.
+
+```bash
+# WordPress
+npx github:cendysaputra/deflow wp
+
+# Laravel
+npx github:cendysaputra/deflow laravel
+```
+
+Installer menyalin folder stack (`wordpress/` atau `laravel/`) ke folder saat ini. Folder `runcloud/`, `skills/`, dan file `AGENT.md` selalu ikut disalin untuk semua stack.
+
+File yang sudah ada di project tidak ditimpa, hanya ditampilkan sebagai `skip`.
+
+| Flag | Fungsi |
+|---|---|
+| `--force`, `-f` | Timpa file yang sudah ada |
+| `--dry-run` | Tampilkan file yang akan disalin tanpa menulis apa pun |
+| `--help`, `-h` | Tampilkan cara pakai |
+
 ## Cara pakai
 
 1. Siapkan project lokal: site baru di LocalWP untuk WordPress, atau project Laravel di Herd.
