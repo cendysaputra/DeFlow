@@ -1,13 +1,13 @@
 # RULES.md
 
-Aturan yang berlaku untuk semua pekerjaan di project ini.
+Aturan yang berlaku untuk semua pekerjaan di project ini. Aturan di sini umum untuk project Laravel dengan CMS apa pun. Kalau project memakai Sunrice CMS, baca juga `SUNRICE.md` untuk cara teknisnya.
 
 ## Laravel dan project
 
-1. Pakai Laravel dengan Sunrice CMS (`sunrice/admin` dan `sunrice/cms`). Syaratnya PHP 8.4 dan Laravel 13.
+1. Pakai Laravel dengan CMS untuk mengelola konten. Syaratnya PHP 8.4 dan Laravel 13.
 2. Nama project dipakai di tiga tempat: `APP_NAME` di `.env` berisi `{Nama Project}`, lalu `name` di `composer.json` dan `package.json` berisi `{nama-project}`.
 3. Semua code ditulis di dalam project: `app/`, `resources/`, `routes/`, dan `config/`.
-4. Jangan ubah isi `vendor/`, `public/vendor/`, dan `node_modules/`. Perubahan dilakukan lewat cara resmi Laravel dan Sunrice, misalnya publish, config, dan override template.
+4. Jangan ubah isi `vendor/`, `public/vendor/`, dan `node_modules/`. Perubahan dilakukan lewat cara resmi Laravel dan CMS, misalnya publish, config, dan override template.
 5. Nama custom yang bisa bentrok, seperti helper PHP, config key, event JS, dan key storage, pakai prefix project, misalnya `np_` atau `np-`.
 6. Database di lokal memakai SQLite, dengan file `database/database.sqlite`.
 
@@ -15,19 +15,17 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 
 | File atau folder | Isi |
 |---|---|
-| `resources/views/cms/layout.blade.php` | Layout utama: head, header, main, footer |
-| `resources/views/cms/` | Template halaman dan collection, mengikuti aturan nama Sunrice |
+| Layout utama | Head, header, main, footer. Lokasinya mengikuti CMS. Tanpa aturan CMS: `resources/views/layouts/app.blade.php` |
+| Template halaman dan collection | Lokasinya mengikuti CMS. Tanpa aturan CMS: `resources/views/pages/` dan `resources/views/{collection}/` |
 | `resources/views/sections/{halaman}/` | Section per halaman, satu file per section |
 | `resources/views/global/` | Header, footer, dan call to action |
 | `resources/views/components/` | Komponen kecil seperti button dan card |
 | `resources/views/errors/` | Halaman 404 dan maintenance (503) |
-| `resources/views/cms/search.blade.php` | Halaman hasil search dari fitur search Sunrice |
 | `resources/css/app.css` | Tailwind CSS: token `@theme`, varian layar, dan `@utility` |
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
 | `public/img/` | Gambar dekorasi milik project seperti ikon dan ornamen, dipisah per halaman |
-| `config/sunrice-cms.php` | Pengaturan Sunrice, termasuk sumber tambahan CSP (`site.csp.sources`) |
-| `docs/structure.json` | Struktur dan konten CMS |
+| `docs/structure.json` | Struktur dan konten CMS, kalau CMS mendukung export dan import struktur (misalnya Sunrice) |
 | `docs/project.md` | Catatan dan progress project |
 
 1. Template halaman hanya memanggil section dengan `@include`. Isi section ada di `resources/views/sections/{halaman}/`.
@@ -43,21 +41,21 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 | Topik | Keputusan |
 |---|---|
 | Database lokal | SQLite (`database/database.sqlite`). Tidak pindah ke MySQL kecuali user memintanya |
-| Isi `vendor/` | Tidak pernah ditambal. Kalau ada bug di Sunrice atau package lain, cari jalan lewat config, publish, atau override template. Kalau tidak ada jalan resmi, laporkan bug-nya ke user, jangan tanya "mau ditambal atau tidak" |
-| `site.css` di `cms/layout.blade.php` | Diganti dengan `@vite(...)` sebagai bagian tahap 2.1. Template ini hasil publish milik project, jadi tidak perlu izin |
+| Isi `vendor/` | Tidak pernah ditambal. Kalau ada bug di CMS atau package lain, cari jalan lewat config, publish, atau override template. Kalau tidak ada jalan resmi, laporkan bug-nya ke user, jangan tanya "mau ditambal atau tidak" |
+| CSS bawaan CMS di layout | Diganti dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])` sebagai bagian tahap 2.1. Layout hasil publish adalah milik project, jadi tidak perlu izin |
 | Nama project dan prefix | Agent mengusulkan sendiri dari `APP_NAME` atau nama folder project, contohnya "Nusa Prima" dengan prefix `np_`. User cukup mengonfirmasi. Ditanyakan dari awal hanya kalau namanya benar-benar tidak jelas |
-| Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti dengan `php artisan sunrice:switch-main-language id` di tahap 2.1, sebelum ada konten. Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
+| Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti di tahap 2.1 sebelum ada konten, dengan cara resmi CMS-nya. Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
 | Repository git | Wajib ada, karena file deployment dibuat dengan `git archive`. Kalau project belum punya `.git`, jalankan `git init` di tahap 1.1 tanpa bertanya |
-| Bug di package (termasuk Sunrice) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package |
-| Sitemap dan CSP | Pakai fitur bawaan Sunrice: `/sitemap.xml` dibuat otomatis, CSP dan header keamanan diatur di `config/sunrice-cms.php`. Tidak membuat middleware CSP sendiri dan tidak install spatie |
-| Halaman depan | Dipilih di admin (Settings → Site) dari entry Pages. Selama belum dipilih, `/` tampil 404. Template-nya `cms/collections/pages/home.blade.php` kalau slug-nya `home` |
+| Bug di package (termasuk CMS) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package |
+| Fitur bawaan CMS | Kalau CMS sudah menyediakan fitur (template halaman, search, form, SEO, sitemap, CSP, header keamanan), fitur itu yang dipakai. Dibuat sendiri hanya kalau CMS tidak menyediakannya |
+| CMS tertentu | Kalau project memakai CMS yang punya aturan sendiri, cara teknisnya mengikuti CMS itu. Untuk Sunrice, ikuti `SUNRICE.md` |
 | Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
-| Field halaman 404, maintenance, dan search | Dibuat sebagai global CMS di `docs/structure.json` pada tahap 2.3, dibaca lewat `Cms::global()`. Tidak dibuat sebelum tahap 2.3 |
+| Field halaman 404, maintenance, dan search | Dibuat sebagai konten global CMS, satu per halaman, pada tahap 2.3. Tidak dibuat sebelum tahap 2.3 |
 
 ### File dan data yang dilindungi
 
-1. `docs/project.md` dan `docs/structure.json` tidak pernah dihapus, termasuk saat membersihkan file sisa. Yang boleh dihapus dari `docs/` hanya file percobaan seperti `docs/contoh.json`.
-2. Data CMS tidak dihapus langsung dari tabel database (misalnya tabel activity log atau cache). Hapus lewat admin CMS atau perintah resmi Sunrice, dan bersihkan cache dengan `php artisan cache:clear` atau `php artisan optimize:clear`.
+1. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak pernah dihapus, termasuk saat membersihkan file sisa. Yang boleh dihapus dari `docs/` hanya file percobaan seperti `docs/contoh.json`.
+2. Data CMS tidak dihapus langsung dari tabel database (misalnya tabel activity log atau cache). Hapus lewat admin CMS atau perintah resmi CMS, dan bersihkan cache dengan `php artisan cache:clear` atau `php artisan optimize:clear`.
 3. Kalau user meminta pembersihan, sebutkan dulu apa saja yang akan dihapus, lalu tunggu persetujuan.
 
 ## Pengaturan Laravel
@@ -72,7 +70,7 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 1. Zona waktu diatur di `config/app.php` (`'timezone' => 'Asia/Jakarta'`), bukan di `.env`. Laravel 13 tidak membaca `APP_TIMEZONE` dari `.env`.
 2. File `.env` tidak masuk Git dan tidak ikut di file deployment.
 3. Di production, `APP_ENV=production` dan `APP_DEBUG=false`.
-4. Pendaftaran user dari publik tidak dibuka. User admin dibuat manual oleh user dengan perintah artisan Sunrice (lihat `PLAN.md` tahap 1.1). Agent tidak membuat user admin dan tidak menulis password-nya.
+4. Pendaftaran user dari publik tidak dibuka. User admin dibuat manual oleh user dengan perintah resmi CMS (lihat `PLAN.md` tahap 1.1). Agent tidak membuat user admin dan tidak menulis password-nya.
 
 ## Package
 
@@ -80,7 +78,7 @@ Package utama, dipasang di setiap project:
 
 | Package | Fungsi |
 |---|---|
-| Sunrice CMS (`sunrice/admin`, `sunrice/cms`) | Admin, field konten, collection, taxonomy, global, dan menu |
+| CMS project, misalnya Sunrice CMS (`sunrice/admin`, `sunrice/cms`) | Admin, field konten, collection, taxonomy, global, dan menu. Kalau project belum punya CMS, usulkan Sunrice ke user |
 | Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) | Semua styling, lewat Vite. Wajib di-install di awal project (lihat `PLAN.md` tahap 2.1) |
 | Vite | Build CSS dan JS |
 
@@ -89,6 +87,7 @@ Package opsional, dipasang sesuai kebutuhan project:
 | Package | Fungsi |
 |---|---|
 | Swiper.js | Slider, hanya kalau ada di design |
+| `spatie/laravel-sitemap` | Sitemap, hanya kalau CMS belum menyediakannya |
 
 Semua package di-install setelah dapat izin user. Package di luar daftar ini juga harus izin dulu.
 
@@ -100,19 +99,19 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 2. Script dimuat lewat satu partial, misalnya `resources/views/global/scripts.blade.php`.
 3. Kalau ID kosong, script tidak dirender.
 4. Setiap script tambahan dicatat di `docs/project.md`: nama, fungsi, dan sumbernya, agar bisa didaftarkan di CSP.
-5. Script dan style inline selalu diberi `nonce="{{ cms_nonce() }}"`. Jangan pakai event handler inline seperti `onclick=""` atau link `javascript:`, karena tidak jalan saat CSP aktif.
+5. Script dan style inline selalu diberi nonce CSP (`Vite::cspNonce()`, atau helper dari CMS seperti `cms_nonce()` di Sunrice). Jangan pakai event handler inline seperti `onclick=""` atau link `javascript:`, karena tidak jalan saat CSP aktif.
 
 ## Konten dan CMS
 
 1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
-2. Semua konten dibuat jadi field di Sunrice CMS, kecuali menu navigasi yang memakai menu CMS. Field dibuat sesuai isi masing-masing halaman.
-3. Struktur (blueprint, fieldset, collection, taxonomy, global, menu) dan konten ditulis di `docs/structure.json`, lalu di-import dengan perintah Sunrice. Selalu jalankan `--dry-run` dulu.
+2. Semua konten dibuat jadi field di CMS, kecuali menu navigasi yang memakai menu CMS. Field dibuat sesuai isi masing-masing halaman.
+3. Kalau CMS mendukung export dan import struktur, struktur dan konten ditulis di `docs/structure.json` supaya tercatat di Git. Selalu cek dengan mode uji coba (`--dry-run`) dulu sebelum import.
 4. Collection dan taxonomy dibuat lewat CMS, bukan dengan model dan migration sendiri.
-5. Rename field hanya lewat `php artisan sunrice:rename-field`, agar nilainya ikut pindah.
+5. Rename field lewat cara resmi CMS supaya nilainya ikut pindah.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
 7. Output di-escape dengan `{{ }}`. Rich text sudah dibersihkan saat disimpan, jadi dicetak dengan `{!! !!}`. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
 8. Halaman 404, maintenance, search, dan konten global juga punya field sendiri.
-9. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
+9. Tipe dan format tiap field mengikuti dokumentasi CMS yang dipakai.
 
 ### Tampil dan sembunyi
 
@@ -175,9 +174,9 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 | Alt gambar khusus | `hm_hero_visual_alt` |
 
 1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
-2. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang dari Sunrice.
-3. Konten global (logo, link toko, media sosial, footer, call to action) pakai global CMS, dibaca lewat `Cms::global()`.
-4. Menu navigasi pakai menu CMS, dibaca lewat `Cms::menu()`.
+2. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang dari CMS.
+3. Konten global (logo, link toko, media sosial, footer, call to action) pakai konten global CMS.
+4. Menu navigasi pakai menu CMS.
 
 ## Halaman dan collection
 
@@ -185,11 +184,11 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 
 | Nama canvas | Dibuat sebagai |
 |---|---|
-| `archive - {nama}` | Halaman listing collection (`collections/{handle}/index.blade.php`) |
-| `single - {nama}` | Halaman detail collection (`collections/{handle}/show.blade.php`) |
-| Selain itu | Halaman statis (`collections/pages/{slug}.blade.php`) |
+| `archive - {nama}` | Halaman listing collection |
+| `single - {nama}` | Halaman detail collection |
+| Selain itu | Halaman statis |
 
-1. Semua template di atas ada di `resources/views/cms/`. Lokasinya mengikuti urutan pencarian template Sunrice: halaman statis otomatis dicari di `cms/collections/pages/{slug}.blade.php`. Jangan taruh di `cms/{slug}.blade.php`, karena file itu hanya terpakai kalau dipilih manual per entry.
+1. Lokasi dan nama file template mengikuti cara CMS mencari template, supaya halaman otomatis memakai file yang benar. Contohnya di Sunrice, halaman statis ada di `cms/collections/pages/{slug}.blade.php` (lihat `SUNRICE.md`). Tanpa aturan CMS, pakai `resources/views/pages/{slug}.blade.php`, `resources/views/{collection}/index.blade.php`, dan `show.blade.php`.
 2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
 3. Kalau design memuat produk, buat collection produk. Kalau butuh keranjang dan pembayaran, tanyakan dulu ke user karena itu di luar cakupan CMS.
 
@@ -201,7 +200,7 @@ Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupu
 |---|---|---|
 | 404 | `resources/views/errors/404.blade.php` | Judul, deskripsi, dan button kembali ke beranda dari global CMS |
 | Maintenance | `resources/views/errors/503.blade.php`, tampil saat `php artisan down` | Logo, judul, dan deskripsi dari global CMS |
-| Search | Fitur search Sunrice dengan view `resources/views/cms/search.blade.php` (sudah ada dari hasil publish template) | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
+| Search | Fitur search CMS kalau ada. Kalau tidak ada, route `GET /search` dengan view `resources/views/search.blade.php` | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
 
 1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
 2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari global CMS, tidak di-hardcode. Global ini ditulis di `docs/structure.json` pada tahap 2.3, satu global per halaman. Kalau teksnya tidak ada di design, tanyakan ke user.
@@ -211,9 +210,10 @@ Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupu
    3. Kalau user perlu tetap bisa membuka website selama maintenance, pakai opsi `--secret` dan berikan link-nya ke user. Jangan tulis secret-nya di file.
    4. Laravel tidak punya jadwal selesai otomatis. Kalau user membutuhkannya, laporkan dulu sebelum membuat fitur tambahan.
 4. Search:
-   1. Pakai fitur search Sunrice dan file `cms/search.blade.php` hasil publish. Jangan membuat route atau view search sendiri. Cara kerjanya dibaca dulu di `vendor/sunrice/cms/docs/`.
-   2. Tampilan file itu disesuaikan dengan design, memakai layout, komponen, dan class Tailwind project.
-   3. Kata kunci dicetak dengan `{{ }}`, tidak pernah dengan `{!! !!}`.
+   1. Kalau CMS punya fitur search, pakai fitur dan view-nya. Jangan membuat route atau view search sendiri.
+   2. Kalau tidak ada, buat route `GET /search` di `routes/web.php` dengan parameter `q`. Validasi panjang kata kunci, cari di judul dan isi halaman serta collection yang relevan, lalu batasi hasil dengan pagination.
+   3. Tampilannya disesuaikan dengan design, memakai layout, komponen, dan class Tailwind project.
+   4. Kata kunci dicetak dengan `{{ }}`, tidak pernah dengan `{!! !!}`.
 5. Halaman 404 dan search tetap memakai layout utama dengan header dan footer.
 
 ## Komponen
@@ -269,7 +269,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
 3. Semua gambar punya alt. Semua input form punya `<label>`.
-4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di `cms/layout.blade.php`.
+4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di layout utama.
 
 ## Penulisan code
 
@@ -457,8 +457,8 @@ Berlaku untuk setiap library atau package baru, termasuk yang diminta langsung o
 
 ## Keamanan
 
-1. Form publik (kontak, permintaan penawaran, pendaftaran) memakai Forms Sunrice: field-nya dari blueprint, dipasang di template dengan `<x-sunrice-cms::form handle="..." />`. CSRF, honeypot, validasi, dan batas pengiriman (5 kali per menit per IP) sudah ditangani Sunrice. Jangan membuat form dan route kirim sendiri.
-2. Kalau tetap butuh form di luar Forms Sunrice, wajib `@csrf`, validasi dengan Form Request, dan middleware `throttle`. Tanyakan dulu ke user.
+1. Form publik (kontak, permintaan penawaran, pendaftaran) memakai fitur form dari CMS kalau ada, misalnya Forms Sunrice. Jangan membuat form dan route kirim sendiri kalau CMS sudah menyediakannya.
+2. Form yang dibuat sendiri wajib `@csrf`, validasi dengan Form Request, middleware `throttle`, dan honeypot untuk menahan spam.
 3. Query database pakai Eloquent atau query builder. Jangan menyambung input user langsung ke query mentah.
-4. Content Security Policy memakai fitur Sunrice (`SUNRICE_SITE_CSP_ENABLED`) dan dites dulu dalam mode Report-Only (`SUNRICE_SITE_CSP_REPORT_ONLY=true`).
+4. Content Security Policy memakai fitur CMS kalau ada (di Sunrice lewat `config/sunrice-cms.php`). Kalau tidak ada, pasang lewat middleware sendiri. Selalu dites dulu dalam mode Report-Only.
 5. CSP tidak boleh membuat fitur atau halaman admin berhenti jalan.

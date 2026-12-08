@@ -2,6 +2,8 @@
 
 Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman.
 
+Langkah di sini umum untuk CMS apa pun. Kalau project memakai Sunrice CMS, perintah dan lokasi file teknisnya ada di `SUNRICE.md`.
+
 ## Progress
 
 | Step | Tahap | Status |
@@ -35,23 +37,24 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    ```bash
    php -v
    php artisan --version
-   composer show sunrice/cms
+   composer show
    php artisan route:list
    ```
 2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
-3. Pastikan `.env` sudah memakai SQLite (`DB_CONNECTION=sqlite`), file `database/database.sqlite` ada, dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database. Kalau file belum ada, jalankan `php artisan migrate` (Laravel akan menawarkan membuatnya).
-4. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
-5. Cek apakah user admin sudah ada. Kalau belum, minta user membuatnya sendiri dengan `php artisan sunrice:make-admin` (lihat `vendor/sunrice/admin/docs/commands.md`). Agent hanya memberi tahu perintahnya, lalu menunggu sampai user selesai.
+3. Cek CMS yang terpasang dari daftar package. Kalau `sunrice/cms` terpasang, baca juga `SUNRICE.md`. Kalau belum ada CMS sama sekali, usulkan Sunrice CMS ke user dan tunggu jawabannya.
+4. Pastikan `.env` sudah memakai SQLite (`DB_CONNECTION=sqlite`), file `database/database.sqlite` ada, dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database. Kalau file belum ada, jalankan `php artisan migrate` (Laravel akan menawarkan membuatnya).
+5. Kalau CMS yang disetujui belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
+6. Cek apakah user admin sudah ada. Kalau belum, minta user membuatnya sendiri dengan perintah resmi CMS (di Sunrice: `php artisan sunrice:make-admin`). Agent hanya memberi tahu perintahnya, lalu menunggu sampai user selesai.
    1. User yang menjalankan perintah itu di terminal dan mengetik password-nya sendiri.
    2. Agent tidak menjalankan perintah pembuatan admin, tidak membuat migration atau seeder user admin, dan tidak menulis password di file mana pun.
-6. Pastikan user bisa login ke halaman admin.
-7. Pastikan project sudah repository git. Kalau belum ada `.git`, jalankan `git init` (tidak perlu izin).
+7. Pastikan user bisa login ke halaman admin.
+8. Pastikan project sudah repository git. Kalau belum ada `.git`, jalankan `git init` (tidak perlu izin).
 
 | Data | Isi |
 |---|---|
 | Email | webmaster.imajiner@gmail.com |
 | Username | imajiner |
-| Password | Diisi sendiri oleh user saat menjalankan perintah artisan |
+| Password | Diisi sendiri oleh user saat menjalankan perintah pembuatan admin |
 
 ### 1.2 Siapkan sumber design
 
@@ -80,15 +83,11 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 
 ### 2.1 Setup CMS dan asset
 
-1. Baca dokumentasi Sunrice di `vendor/sunrice/cms/docs/` (`site.md`, `fields.md`, `helpers.md`, `structure.md`, `commands.md`).
-2. Hapus route welcome (`Route::get('/', ...)`) di `routes/web.php`.
-3. Siapkan asset dan template CMS:
-   ```bash
-   php artisan sunrice:assets
-   php artisan vendor:publish --tag=sunrice-cms-templates
-   ```
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, salin dulu `database/database.sqlite` sebagai cadangan (dokumentasi Sunrice meminta backup), lalu jalankan `php artisan sunrice:switch-main-language id --dry-run`, kemudian tanpa `--dry-run`. Lakukan sebelum membuat konten apa pun.
-5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena template itu hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
+1. Baca dokumentasi CMS yang dipakai, terutama cara membuat template, field, konten global, dan menu. Untuk Sunrice, lihat `SUNRICE.md`.
+2. Hapus route welcome (`Route::get('/', ...)`) di `routes/web.php` kalau CMS yang menangani halaman depan.
+3. Siapkan asset, config, dan template awal dari CMS (publish) sesuai dokumentasinya.
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, salin dulu `database/database.sqlite` sebagai cadangan, lalu ganti dengan cara resmi CMS sebelum membuat konten apa pun.
+5. Ganti CSS bawaan CMS di layout utama dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena layout hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
    1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.
    2. Kalau belum tercantum, tambahkan dulu:
@@ -103,20 +102,20 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
       npm run build
       ```
 7. Install package opsional hanya kalau sudah tercatat dibutuhkan di tahap 1.4 (izin dulu), misalnya Swiper.js kalau design punya slider. Jangan install untuk jaga-jaga.
-8. Pilih halaman depan di admin (Settings → Site) dari entry Pages. Selama belum dipilih, `/` tampil 404.
+8. Atur halaman depan sesuai cara CMS. Di Sunrice, dipilih di admin (Settings → Site).
 9. Pastikan halaman depan tampil tanpa error.
 
-Struktur project:
+Struktur project. Lokasi layout dan template di bawah memakai contoh Sunrice. Untuk CMS lain, ikuti lokasi dari CMS itu (lihat `RULES.md` bagian Halaman dan collection).
 
 ```
 {nama-project}/
 │
 ├── config/
-│   └── sunrice-cms.php               Pengaturan Sunrice, termasuk CSP
+│   └── {config CMS}.php              Pengaturan CMS, misalnya sunrice-cms.php
 │
 ├── docs/
 │   ├── project.md                    Catatan dan progress
-│   └── structure.json                Struktur dan konten CMS
+│   └── structure.json                Struktur dan konten CMS, kalau didukung
 │
 ├── public/
 │   └── img/
@@ -132,7 +131,7 @@ Struktur project:
 │   └── views/
 │       ├── cms/
 │       │   ├── layout.blade.php      Layout utama
-│       │   ├── search.blade.php      Halaman hasil search (hasil publish Sunrice)
+│       │   ├── search.blade.php      Halaman hasil search
 │       │   └── collections/
 │       │       ├── pages/
 │       │       │   └── {slug}.blade.php  Halaman statis
@@ -173,22 +172,17 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 
 ### 2.3 Struktur dan field CMS
 
-1. Lihat dulu contoh format dari CMS: `php artisan sunrice:export-structure docs/contoh.json --entries`.
-2. Tulis halaman statis, collection, taxonomy, global, dan menu di `docs/structure.json`.
-3. Tulis blueprint dan fieldset per halaman dan per collection, sesuai daftar di tahap 1.4. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
-4. Buat global CMS untuk konten global (logo, link toko, media sosial, footer, call to action), dan satu global untuk masing-masing halaman 404, maintenance, dan search.
-5. Buat menu navigasi di menu CMS.
-6. Cek dulu, baru import:
-   ```bash
-   php artisan sunrice:import-structure docs/structure.json --dry-run
-   php artisan sunrice:import-structure docs/structure.json
-   ```
-7. Flag `--force` menghapus field, jadi hanya dipakai dengan izin user.
+1. Buat halaman statis, collection, taxonomy, konten global, dan menu di CMS, sesuai daftar di tahap 1.4.
+2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
+3. Buat konten global untuk logo, link toko, media sosial, footer, dan call to action, ditambah satu untuk masing-masing halaman 404, maintenance, dan search.
+4. Buat menu navigasi di menu CMS.
+5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.
+6. Perintah import yang bisa menghapus field (misalnya `--force`) hanya dipakai dengan izin user.
 
 ### 2.4 Komponen global
 
 1. Buat header, footer, dan call to action di `resources/views/global/`. Buat button dan card sebagai Blade component di `resources/views/components/`.
-2. Panggil header dan footer dari `cms/layout.blade.php`, cukup satu kali.
+2. Panggil header dan footer dari layout utama, cukup satu kali.
 3. Semua konten komponen diambil dari CMS. Menu navigasi diambil dari menu CMS.
 4. Pakai tag HTML5 semantik sesuai `RULES.md`.
 5. Pastikan komponen tampil benar sebelum dipakai di halaman.
@@ -198,7 +192,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek dengan design.
 
 1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
-2. Halaman statis pakai `cms/collections/pages/{slug}.blade.php`. Collection pakai `cms/collections/{handle}/index.blade.php` dan `show.blade.php`.
+2. Buat template halaman statis dan collection di lokasi yang dicari CMS (lihat `RULES.md` bagian Halaman dan collection). Di Sunrice: `cms/collections/pages/{slug}.blade.php`, `cms/collections/{handle}/index.blade.php`, dan `show.blade.php`.
 3. Tiap section dibuat di `resources/views/sections/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
 4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
@@ -210,8 +204,8 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 ### 2.6 Isi konten
 
 1. Export gambar dan video dari design, lalu upload ke media library CMS dengan alt yang terisi. Gambar harus sudah ada sebelum import konten.
-2. Tulis isi field halaman itu di `docs/structure.json` sesuai design. Teksnya harus sama persis.
-3. Jalankan `--dry-run`, lalu import. Import hanya menambah konten, isi yang sudah ada tidak ditimpa.
+2. Isi field halaman itu sesuai design, lewat admin CMS atau `docs/structure.json` kalau CMS mendukung import. Teksnya harus sama persis.
+3. Kalau lewat import, jalankan `--dry-run` dulu. Isi yang sudah ada tidak boleh tertimpa tanpa izin.
 
 ### 2.7 Cek dengan design
 
@@ -237,7 +231,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
 4. Cek error di `storage/logs/laravel.log` dan error di console browser.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
-6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`. `docs/project.md` dan `docs/structure.json` tidak ikut dihapus.
+6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak ikut dihapus.
 7. Pastikan `npm run build` selesai tanpa error.
 8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
 9. Cek maintenance (izin dulu): jalankan `php artisan down --render="errors::503"`, buka website (harus tampil halaman maintenance), lalu `php artisan up`.
@@ -252,11 +246,11 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 ### 3.3 SEO
 
-1. Pakai fitur SEO Sunrice (`<x-sunrice-cms::seo>` di layout dan field SEO tiap entry). Jangan membuat field SEO sendiri.
+1. Pakai fitur SEO dari CMS kalau ada (di Sunrice: `<x-sunrice-cms::seo>` dan kartu "Search and sharing" tiap entry). Kalau tidak ada, buat field SEO per halaman: meta title, meta description, dan gambar Open Graph.
 2. Cek isinya per halaman, lalu lengkapi yang kosong.
 3. Atur judul situs dan format judul halaman di layout.
 4. Isi meta title dan meta description tiap halaman.
-5. Pastikan sitemap bawaan Sunrice bisa dibuka di `/sitemap.xml` dan tidak memuat halaman yang tidak ingin diindeks.
+5. Pastikan sitemap bisa dibuka di `/sitemap.xml` dan tidak memuat halaman yang tidak ingin diindeks. Kalau CMS belum menyediakannya, pakai `spatie/laravel-sitemap` (izin dulu).
 6. Pastikan `robots.txt` tidak memblokir halaman publik.
 7. Pastikan tiap halaman hanya punya satu `<h1>`.
 
@@ -264,30 +258,25 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 ### 4.1 Keamanan form
 
-1. Pastikan semua form publik memakai Forms Sunrice (`<x-sunrice-cms::form>`), sehingga CSRF, honeypot, validasi, dan batas pengiriman sudah aktif.
-2. Field yang wajib dan aturan validasi (misalnya `email`) diatur di blueprint form-nya.
-3. Cek alamat email penerima dan pesan terima kasih di Structure → Forms.
+1. Pastikan form publik memakai fitur form CMS kalau ada (di Sunrice: `<x-sunrice-cms::form>`). Form yang dibuat sendiri wajib `@csrf`, validasi Form Request, `throttle`, dan honeypot.
+2. Field wajib dan aturan validasi (misalnya `email`) sudah diatur.
+3. Cek alamat email penerima dan pesan terima kasih.
 4. Semua output di-escape dengan `{{ }}`.
-5. Coba kirim form lebih dari 5 kali dalam satu menit. Pengiriman berikutnya harus ditahan dengan pesan tunggu.
+5. Coba kirim form berkali-kali dalam waktu singkat. Pengiriman berikutnya harus ditahan dengan pesan tunggu.
 6. Coba isi form dengan input berbahaya, misalnya `' OR 1=1 --` dan `<script>alert(1)</script>`. Form harus menolaknya atau menyimpannya sebagai teks biasa.
 7. Coba juga input kosong dan format yang salah. Pesan error harus jelas.
 
 ### 4.2 Content Security Policy
 
-CSP memakai fitur bawaan Sunrice, tidak dengan middleware sendiri.
+CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak ada, pasang lewat middleware `SecurityHeaders` yang didaftarkan di `bootstrap/app.php`.
 
-1. Publish config kalau belum ada: `php artisan vendor:publish --tag=sunrice-cms-config`.
-2. Aktifkan dalam mode Report-Only dulu di `.env`:
-   ```dotenv
-   SUNRICE_SITE_CSP_ENABLED=true
-   SUNRICE_SITE_CSP_REPORT_ONLY=true
-   ```
-3. Buka semua jenis halaman dan lihat console browser. Catat sumber apa saja yang dilaporkan.
-4. Tambahkan sumber yang memang dipakai di `site.csp.sources` pada `config/sunrice-cms.php`, misalnya `'frame-src' => ['https://www.youtube-nocookie.com']`. Sumbernya dari script tambahan yang tercatat di `docs/project.md`.
-5. Pastikan script dan style inline memakai `nonce="{{ cms_nonce() }}"`, dan tidak ada event handler inline.
-6. Kalau console sudah bersih, matikan Report-Only (`SUNRICE_SITE_CSP_REPORT_ONLY=false`).
-7. Cek lagi semua halaman, halaman admin, form, dan slider. Tidak boleh ada fitur yang berhenti jalan.
-8. Header keamanan lain (`X-Content-Type-Options`, framing, `Referrer-Policy`) sudah dikirim Sunrice lewat `site.headers`. Cukup pastikan header itu muncul.
+1. Aktifkan dalam mode Report-Only dulu agar website tidak rusak selama dicek.
+2. Buka semua jenis halaman dan lihat console browser. Catat sumber apa saja yang dilaporkan.
+3. Tambahkan sumber yang memang dipakai, misalnya Google Fonts, YouTube, Google Maps, atau script tambahan yang tercatat di `docs/project.md`.
+4. Pastikan script dan style inline memakai nonce, dan tidak ada event handler inline.
+5. Kalau console sudah bersih, matikan Report-Only.
+6. Cek lagi semua halaman, halaman admin, form, dan slider. Tidak boleh ada fitur yang berhenti jalan.
+7. Pastikan header `X-Content-Type-Options`, `X-Frame-Options` (atau `frame-ancestors`), dan `Referrer-Policy` terkirim.
 
 ### 4.3 Test akhir
 
@@ -302,7 +291,7 @@ CSP memakai fitur bawaan Sunrice, tidak dengan middleware sendiri.
 1. Tanyakan ke user: **"Siapkan file untuk tahap deployment?"**
 2. Kalau jawabannya tidak, berhenti di sini.
 3. Kalau jawabannya ya, pastikan dulu empat hal ini:
-   1. `docs/structure.json` sudah sama dengan struktur CMS terakhir.
+   1. `docs/structure.json` (kalau dipakai) sudah sama dengan struktur CMS terakhir.
    2. Package yang tidak dipakai sudah dihapus (izin dulu).
    3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
@@ -323,11 +312,11 @@ Yang dikerjakan di server production setelah file di-upload:
    composer install --no-dev --optimize-autoloader
    php artisan key:generate
    php artisan storage:link
-   php artisan sunrice:assets
    php artisan optimize
    ```
+   Tambahkan perintah setup dari CMS kalau ada (di Sunrice: `php artisan sunrice:assets`).
 3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Pastikan file dan folder `database/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
-4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah artisan Sunrice. Agent tidak membuat atau mengubah password admin.
+4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah resmi CMS. Agent tidak membuat atau mengubah password admin.
 5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
 
 Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai, dan jangan masukkan ke Git.
@@ -344,5 +333,5 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
 9. Gambar pakai lazyload dan sudah di-compress.
 10. Meta SEO sudah terisi.
-11. Form memakai Forms Sunrice, aman, dan CSP tidak menyebabkan error.
+11. Form memakai fitur form CMS (atau form sendiri yang aman), dan CSP tidak menyebabkan error.
 12. Tidak ada error Laravel, JavaScript, dan console.

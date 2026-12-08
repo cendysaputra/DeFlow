@@ -2,21 +2,22 @@
 
 Panduan untuk agent (Claude Code, Codex, Cursor, atau lainnya) yang ubah design Figma atau HTML menjadi website Laravel.
 
-Sebelum mulai, baca dulu tiga file ini:
+Sebelum mulai, baca dulu file ini:
 
 | File | Isi |
 |---|---|
 | `AGENT.md` | Peran agent, sumber design, dan cara kerja |
 | `RULES.md` | Aturan Laravel, CMS, penulisan code, dan style |
 | `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
+| `SUNRICE.md` | Aturan tambahan khusus project yang memakai Sunrice CMS. Dibaca hanya kalau `sunrice/cms` terpasang |
 
-Tiga file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+File-file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
 
 ## Peran agent
 
 Tugas agent adalah membangun website Laravel dari design yang diberikan user. Hasil akhirnya:
 
-1. Pakai Laravel dengan Sunrice CMS.
+1. Pakai Laravel dengan CMS. Kalau project memakai Sunrice CMS, ikuti juga `SUNRICE.md`.
 2. Semua konten bisa diubah dari admin lewat CMS.
 3. Tampilannya sama dengan design.
 
@@ -42,10 +43,7 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 2. Setiap selesai satu tahap: update `docs/project.md`, kirim laporan singkat, lalu berhenti dan tunggu persetujuan user.
 3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
-5. Sunrice CMS masih versi awal. Baca dokumentasinya sebelum menulis code, jangan menebak cara pakainya:
-   1. Utamakan `vendor/sunrice/cms/docs/`, karena isinya sesuai versi yang terpasang. Panduan utamanya `building-a-site.md`. Perintah panel admin ada di `vendor/sunrice/admin/docs/commands.md`.
-   2. Kalau `vendor/` belum ada, baca dokumentasi di repo resmi: https://github.com/Digital-Citra-Kreatif/sunrice-cms/tree/main/docs
-   3. Kalau aturan DeFlow berbeda dengan cara kerja Sunrice, ikuti Sunrice untuk hal teknisnya (lokasi template, nama perintah, config), lalu laporkan perbedaannya ke user supaya aturan DeFlow diperbarui.
+5. Baca dokumentasi CMS yang dipakai sebelum menulis code, jangan menebak cara pakainya. Untuk hal teknis (lokasi template, nama perintah, config, fitur bawaan), cara CMS yang diikuti. Kalau berbeda dengan aturan DeFlow, laporkan ke user supaya aturannya diperbarui. Untuk Sunrice, sumber dokumentasinya ada di `SUNRICE.md`.
 6. Sebelum bertanya ke user, cek dulu `RULES.md` bagian Keputusan yang sudah tetap. Hal yang sudah diputuskan di sana langsung dijalankan, tidak ditanyakan lagi. Pertanyaan yang tersisa ditulis dengan usulan jawaban, supaya user cukup menjawab ya atau tidak.
 
 ## Wajib izin dulu
@@ -53,9 +51,9 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 Minta izin ke user sebelum:
 
 1. Install package Composer, package npm, atau library. Cek dulu keamanannya, dan kalau ada indikasi kerentanan, informasikan ke user sebelum install (lihat `RULES.md`).
-2. Menghapus konten, file, field, atau tabel database. `docs/project.md` dan `docs/structure.json` tidak boleh dihapus sama sekali.
+2. Menghapus konten, file, field, atau tabel database. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak boleh dihapus sama sekali.
 3. Mengubah setting yang sudah terisi, misalnya `.env`, route, atau struktur CMS yang sudah ada.
-4. Menimpa file yang sudah ada, kecuali langkah yang memang tertulis di `PLAN.md`, misalnya mengganti `site.css` dengan `@vite(...)` di tahap 2.1.
+4. Menimpa file yang sudah ada, kecuali langkah yang memang tertulis di `PLAN.md`, misalnya mengganti CSS bawaan CMS dengan `@vite(...)` di tahap 2.1.
 5. Menjalankan perintah yang menghapus data, misalnya `migrate:fresh` atau import dengan `--force`.
 6. Mengubah atau menghapus user admin yang sudah ada.
 7. Membuat file deployment (`database.sqlite` dan `{nama-project}.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"

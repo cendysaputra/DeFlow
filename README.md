@@ -23,7 +23,7 @@ npx github:cendysaputra/deflow skills
 | Mode | Hasil di project |
 |---|---|
 | `wp` (alias `wordpress`) | File stack WordPress (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root |
-| `laravel` | File stack Laravel (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root |
+| `laravel` | File stack Laravel (`AGENT.md`, `RULES.md`, `PLAN.md`, `SUNRICE.md`) dan `RUNCLOUD.md` langsung di root |
 | Tanpa mode | Folder `wordpress/` dan `laravel/`, `RUNCLOUD.md` langsung di root |
 | `skills` | Folder `skills/` di root. Dipasang terpisah, misalnya untuk skill `scan-unused` di stack WordPress |
 
@@ -35,7 +35,7 @@ Perintah yang sama dipakai untuk memasang pertama kali maupun memperbarui. Kalau
 | `update` | File sudah ada dan isinya berbeda, lalu ditimpa dengan versi terbaru |
 | `sama` | File sudah ada dan isinya sama, tidak ditulis ulang |
 
-Karena file yang berbeda ditimpa, catatan khusus project jangan ditulis di file DeFlow (`AGENT.md`, `RULES.md`, `PLAN.md`, `RUNCLOUD.md`, `skills/`). Tulis di `docs/project.md`. Jalankan dengan `--dry-run` dulu untuk melihat file mana yang akan diperbarui.
+Karena file yang berbeda ditimpa, catatan khusus project jangan ditulis di file DeFlow (`AGENT.md`, `RULES.md`, `PLAN.md`, `SUNRICE.md`, `RUNCLOUD.md`, `skills/`). Tulis di `docs/project.md`. Jalankan dengan `--dry-run` dulu untuk melihat file mana yang akan diperbarui.
 
 | Flag | Fungsi |
 |---|---|
@@ -54,7 +54,8 @@ DeFlow/
 ├── laravel/              Panduan stack Laravel
 │   ├── AGENT.md
 │   ├── RULES.md
-│   └── PLAN.md
+│   ├── PLAN.md
+│   └── SUNRICE.md        Aturan tambahan kalau project memakai Sunrice CMS
 ├── runcloud/            Panduan RunCloud API v3, dibuka saat deploy ke server RunCloud
 │   └── RUNCLOUD.md
 └── skills/               Skill tambahan untuk agent
@@ -89,9 +90,9 @@ Skill dipanggil dari `PLAN.md` WordPress di tahap 2.7 (setiap halaman selesai) d
 ## Stack Laravel
 
 1. Laravel 13 dan PHP 8.4, semua code ditulis di dalam project.
-2. Konten lewat Sunrice CMS, tidak ada yang hardcode.
+2. Konten lewat CMS, tidak ada yang hardcode. Aturannya umum untuk CMS apa pun. Kalau memakai Sunrice CMS, cara teknisnya ada di `SUNRICE.md`.
 3. Semua styling pakai Tailwind CSS v4 lewat Vite, di-install di awal project.
-4. User admin dibuat manual oleh user dengan perintah artisan Sunrice.
+4. User admin dibuat manual oleh user dengan perintah resmi CMS.
 5. Laravel lokal dengan Laravel Herd.
 
 ## Alur kerja
