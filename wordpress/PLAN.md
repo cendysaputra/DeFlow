@@ -323,7 +323,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 ### 5.2 Akses server lewat SSH
 
-1. Minta data akses SSH ke user: host, port, username, dan folder tujuan (document root domain). Login pakai SSH key atau password dari user.
+1. Minta data akses SSH ke user: host, port, username, dan folder tujuan (document root domain). Kalau folder tujuan belum ada di server, agent yang membuatnya di tahap 5.3. Login pakai SSH key atau password dari user.
 2. Data akses dan password tidak ditulis di repo, `docs/project.md`, atau file lain.
 3. Tes koneksi (izin dulu):
    ```bash
@@ -342,8 +342,9 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
    ```bash
     scp -P {port} project.tar.gz database.sql {user}@{host}:~/
    ```
-4. Di server, ekstrak project ke document root, buat `wp-config.php`, lalu import database:
+4. Di server, buat dulu folder tujuan kalau belum ada, ekstrak project ke sana, buat `wp-config.php`, lalu import database. Kalau folder tujuan sudah ada dan berisi file, berhenti dan tanyakan ke user sebelum menimpa:
    ```bash
+    mkdir -p {document root}
     tar -xzf ~/project.tar.gz -C {document root}
     cd {document root}
     wp config create --dbname=nameProject --dbuser=nameProject --dbpass='{password dari user}' --dbhost=localhost
