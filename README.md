@@ -4,7 +4,9 @@ Aturan, alur kerja, dan skill untuk agent AI (Claude Code, Codex, Cursor, atau l
 
 ## Install
 
-Jalankan dari root project (folder berisi `wp-config.php` atau `artisan`). Butuh Node.js 14 ke atas.
+Syarat: Node.js 14 ke atas dan npx (ikut terpasang bersama Node.js). Cek dengan `node -v` dan `npx -v`.
+
+Jalankan dari root project (folder berisi `wp-config.php` atau `artisan`).
 
 ```bash
 npx github:cendysaputra/deflow wp        # WordPress
