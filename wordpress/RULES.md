@@ -8,7 +8,20 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 2. Nama child theme selalu sama di semua project, tidak mengikuti nama project: Theme Name `Imajiner Core`, folder `wp-content/themes/imajiner-core`, dan Text Domain `imajiner-core`.
 3. Selama development, semua code CSS, PHP, dan JS ditulis di dalam child theme ini. Tempat lain hanya opsional (lihat bagian Tempat code opsional).
 4. Jangan ubah file core WordPress, file plugin, atau file theme Astra. Perubahan code lewat child theme, hook, dan filter. Customizer hanya untuk pengaturan Astra seperti warna, font, button, dan lebar container.
-5. Function, hook, handle CSS/JS, dan variabel CSS pakai prefix project, misalnya `np_` atau `--np-`. Hindari prefix yang sudah dipakai pihak lain seperti `wp`, `ast`, `wc`, atau `acf`.
+5. Function, hook, handle CSS/JS, dan variabel CSS pakai prefix project. Hindari prefix yang sudah dipakai pihak lain seperti `wp`, `ast`, `wc`, atau `acf`.
+
+### Penulisan prefix
+
+Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pemisahnya mengikuti tempat prefix itu ditulis:
+
+| Dipakai di | Pemisah | Contoh |
+|---|---|---|
+| Function PHP, variabel PHP, nama hook, option key | `_` | `np_section_id()`, `$np_link`, `np_after_hero` |
+| Class CSS, id, variabel CSS, handle CSS/JS, atribut `data-*`, event JS | `-` | `.np-header`, `--np-gutter`, `np-main`, `data-np-slider`, `np-menu-open` |
+
+1. Tanda `-` tidak boleh dipakai di nama function dan variabel PHP, karena dibaca sebagai tanda kurang.
+2. Nama field ACF tidak memakai prefix project, tetapi kode halaman (lihat Penamaan field).
+3. Text Domain tidak memakai prefix project, tetapi tetap `imajiner-core`.
 
 Header `style.css` child theme:
 

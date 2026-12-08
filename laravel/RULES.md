@@ -8,8 +8,21 @@ Aturan yang berlaku untuk semua pekerjaan di project ini. Aturan di sini umum un
 2. Nama project dipakai di tiga tempat: `APP_NAME` di `.env` berisi `{Nama Project}`, lalu `name` di `composer.json` dan `package.json` berisi `{nama-project}`.
 3. Semua code ditulis di dalam project: `app/`, `resources/`, `routes/`, dan `config/`.
 4. Jangan ubah isi `vendor/`, `public/vendor/`, dan `node_modules/`. Perubahan dilakukan lewat cara resmi Laravel dan CMS, misalnya publish, config, dan override template.
-5. Nama custom yang bisa bentrok, seperti helper PHP, config key, event JS, dan key storage, pakai prefix project, misalnya `np_` atau `np-`.
+5. Nama custom yang bisa bentrok, seperti helper PHP, config key, event JS, dan key storage, pakai prefix project (lihat Penulisan prefix).
 6. Database di lokal memakai SQLite, dengan file `database/database.sqlite`.
+
+### Penulisan prefix
+
+Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pemisahnya mengikuti tempat prefix itu ditulis:
+
+| Dipakai di | Pemisah | Contoh |
+|---|---|---|
+| Helper PHP, variabel PHP, config key, key cache dan session | `_` | `np_format_phone()`, `$np_items`, `np_menu_cache` |
+| Class CSS custom, id, atribut `data-*`, event JS, key `localStorage` | `-` | `.np-header`, `#np-main-menu`, `data-np-slider`, `np-menu-open`, `np-theme` |
+
+1. Tanda `-` tidak boleh dipakai di nama function dan variabel PHP, karena dibaca sebagai tanda kurang.
+2. Nama field CMS tidak memakai prefix project, tetapi kode halaman (lihat Penamaan field).
+3. Class dan Blade component bawaan project (misalnya `<x-button>`, `section`, `btn`) tidak perlu prefix, karena tidak berisiko bentrok.
 
 ## Susunan file
 
