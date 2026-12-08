@@ -21,7 +21,7 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 | `resources/views/global/` | Header, footer, dan call to action |
 | `resources/views/components/` | Komponen kecil seperti button dan card |
 | `resources/views/errors/` | Halaman 404 dan maintenance (503) |
-| `resources/views/search.blade.php` | Halaman hasil search |
+| `resources/views/cms/search.blade.php` | Halaman hasil search dari fitur search Sunrice |
 | `resources/css/app.css` | Tailwind CSS: token `@theme`, varian layar, dan `@utility` |
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
@@ -46,7 +46,9 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 | Isi `vendor/` | Tidak pernah ditambal. Kalau ada bug di Sunrice atau package lain, cari jalan lewat config, publish, atau override template. Kalau tidak ada jalan resmi, laporkan bug-nya ke user, jangan tanya "mau ditambal atau tidak" |
 | `site.css` di `cms/layout.blade.php` | Diganti dengan `@vite(...)` sebagai bagian tahap 2.1. Template ini hasil publish milik project, jadi tidak perlu izin |
 | Nama project dan prefix | Agent mengusulkan sendiri dari `APP_NAME` atau nama folder project, contohnya "Nusa Prima" dengan prefix `np_`. User cukup mengonfirmasi. Ditanyakan dari awal hanya kalau namanya benar-benar tidak jelas |
-| Bahasa situs | Indonesia (`APP_LOCALE=id`). Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
+| Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti dengan `php artisan sunrice:switch-main-language id` di tahap 2.1, sebelum ada konten. Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
+| Repository git | Wajib ada, karena file deployment dibuat dengan `git archive`. Kalau project belum punya `.git`, jalankan `git init` di tahap 1.1 tanpa bertanya |
+| Bug di package (termasuk Sunrice) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package |
 | Sitemap dan CSP | Pakai fitur Sunrice. `spatie/laravel-sitemap` dan `spatie/laravel-csp` hanya kalau Sunrice belum menyediakannya |
 | Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
 | Field halaman 404, maintenance, dan search | Dibuat sebagai global CMS di `docs/structure.json` pada tahap 2.3, dibaca lewat `Cms::global()`. Tidak dibuat sebelum tahap 2.3 |
@@ -185,9 +187,9 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 |---|---|
 | `archive - {nama}` | Halaman listing collection (`collections/{handle}/index.blade.php`) |
 | `single - {nama}` | Halaman detail collection (`collections/{handle}/show.blade.php`) |
-| Selain itu | Halaman statis (`{slug}.blade.php`) |
+| Selain itu | Halaman statis (`collections/pages/{slug}.blade.php`) |
 
-1. Semua template di atas ada di `resources/views/cms/`.
+1. Semua template di atas ada di `resources/views/cms/`. Lokasinya mengikuti urutan pencarian template Sunrice: halaman statis otomatis dicari di `cms/collections/pages/{slug}.blade.php`. Jangan taruh di `cms/{slug}.blade.php`, karena file itu hanya terpakai kalau dipilih manual per entry.
 2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
 3. Kalau design memuat produk, buat collection produk. Kalau butuh keranjang dan pembayaran, tanyakan dulu ke user karena itu di luar cakupan CMS.
 
@@ -199,7 +201,7 @@ Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupu
 |---|---|---|
 | 404 | `resources/views/errors/404.blade.php` | Judul, deskripsi, dan button kembali ke beranda dari global CMS |
 | Maintenance | `resources/views/errors/503.blade.php`, tampil saat `php artisan down` | Logo, judul, dan deskripsi dari global CMS |
-| Search | Fitur search Sunrice kalau ada, atau route `GET /search` dengan view `search.blade.php` | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
+| Search | Fitur search Sunrice dengan view `resources/views/cms/search.blade.php` (sudah ada dari hasil publish template) | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
 
 1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
 2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari global CMS, tidak di-hardcode. Global ini ditulis di `docs/structure.json` pada tahap 2.3, satu global per halaman. Kalau teksnya tidak ada di design, tanyakan ke user.
@@ -209,17 +211,43 @@ Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupu
    3. Kalau user perlu tetap bisa membuka website selama maintenance, pakai opsi `--secret` dan berikan link-nya ke user. Jangan tulis secret-nya di file.
    4. Laravel tidak punya jadwal selesai otomatis. Kalau user membutuhkannya, laporkan dulu sebelum membuat fitur tambahan.
 4. Search:
-   1. Cek dulu `vendor/sunrice/cms/docs/` apakah Sunrice punya fitur search. Kalau ada, pakai itu.
-   2. Kalau tidak ada, buat route `GET /search` di `routes/web.php` dengan parameter `q`. Validasi panjang kata kunci, cari di judul dan isi halaman serta collection yang relevan, lalu batasi hasil dengan pagination.
+   1. Pakai fitur search Sunrice dan file `cms/search.blade.php` hasil publish. Jangan membuat route atau view search sendiri. Cara kerjanya dibaca dulu di `vendor/sunrice/cms/docs/`.
+   2. Tampilan file itu disesuaikan dengan design, memakai layout, komponen, dan class Tailwind project.
    3. Kata kunci dicetak dengan `{{ }}`, tidak pernah dengan `{!! !!}`.
 5. Halaman 404 dan search tetap memakai layout utama dengan header dan footer.
 
 ## Komponen
 
-1. Bagian yang muncul berulang cukup dibuat satu komponen, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, dan button.
-2. Kontennya tetap dari CMS. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
-3. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai.
-4. Header, footer, dan call to action disimpan di `resources/views/global/`. Komponen kecil dibuat sebagai Blade component di `resources/views/components/`, misalnya `<x-button>`.
+Website dibangun dari komponen. Markup yang sama tidak boleh ditulis ulang di beberapa tempat, dan komponen tidak boleh berisi konten hardcode.
+
+1. Elemen yang muncul dua kali atau lebih wajib dibuat satu Blade component, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, button, judul section, dan item slider.
+2. Komponen hanya berisi markup dan class Tailwind. Semua isinya (teks, link, gambar, ikon) dikirim lewat props atau slot, dan nilainya berasal dari field CMS. Komponen tidak membaca field halaman tertentu.
+3. Perbedaan tampilan dibuat sebagai varian lewat prop, misalnya `variant="outline"`, bukan komponen baru yang isinya hampir sama.
+4. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
+5. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai. Daftar komponen dicatat di `docs/project.md`.
+6. Header, footer, dan call to action disimpan di `resources/views/global/`. Komponen kecil dibuat sebagai Blade component di `resources/views/components/`, misalnya `<x-button>`.
+7. Kalau komponen dipanggil tanpa isi wajibnya (misalnya button tanpa link), komponen tidak menampilkan apa pun.
+8. Deretan class Tailwind yang sama tidak disalin ke banyak file. Kalau berulang, jadikan komponen.
+
+Contoh memanggil komponen button:
+
+```blade
+<x-button :href="$hero['button_url'] ?? null" variant="primary">
+    {{ $hero['button_label'] ?? '' }}
+</x-button>
+```
+
+Isi `resources/views/components/button.blade.php`:
+
+```blade
+@props(['href' => null, 'variant' => 'primary'])
+
+@if ($href && trim($slot) !== '')
+    <a href="{{ $href }}" {{ $attributes->class(['btn', 'btn-outline' => $variant === 'outline']) }}>
+        {{ $slot }}
+    </a>
+@endif
+```
 
 ## HTML5 semantik
 

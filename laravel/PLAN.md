@@ -45,6 +45,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    1. User yang menjalankan perintah itu di terminal dan mengetik password-nya sendiri.
    2. Agent tidak menjalankan perintah pembuatan admin, tidak membuat migration atau seeder user admin, dan tidak menulis password di file mana pun.
 6. Pastikan user bisa login ke halaman admin.
+7. Pastikan project sudah repository git. Kalau belum ada `.git`, jalankan `git init` (tidak perlu izin).
 
 | Data | Isi |
 |---|---|
@@ -70,7 +71,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi collection, sisanya jadi halaman statis.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
-3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
+3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
 4. Tandai slider (Swiper.js), form, dan produk (collection produk).
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, maintenance, search, dan konten global.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
@@ -86,7 +87,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    php artisan sunrice:assets
    php artisan vendor:publish --tag=sunrice-cms-templates
    ```
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`.
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, jalankan `php artisan sunrice:switch-main-language id` sebelum membuat konten apa pun.
 5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena template itu hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
    1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.
@@ -134,8 +135,10 @@ Struktur project:
 │   └── views/
 │       ├── cms/
 │       │   ├── layout.blade.php      Layout utama
-│       │   ├── {slug}.blade.php      Halaman statis
+│       │   ├── search.blade.php      Halaman hasil search (hasil publish Sunrice)
 │       │   └── collections/
+│       │       ├── pages/
+│       │       │   └── {slug}.blade.php  Halaman statis
 │       │       └── {handle}/
 │       │           ├── index.blade.php   Listing collection
 │       │           └── show.blade.php    Detail collection
@@ -151,10 +154,9 @@ Struktur project:
 │       │   └── {halaman}/            Section per halaman
 │       │       ├── hero.blade.php
 │       │       └── {section}.blade.php
-│       ├── errors/
-│       │   ├── 404.blade.php         Halaman 404
-│       │   └── 503.blade.php         Halaman maintenance
-│       └── search.blade.php          Halaman hasil search
+│       └── errors/
+│           ├── 404.blade.php         Halaman 404
+│           └── 503.blade.php         Halaman maintenance
 │
 └── routes/
     └── web.php                       Route tambahan di luar CMS
@@ -199,7 +201,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek dengan design.
 
 1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
-2. Halaman statis pakai `cms/{slug}.blade.php`. Collection pakai `cms/collections/{handle}/index.blade.php` dan `show.blade.php`.
+2. Halaman statis pakai `cms/collections/pages/{slug}.blade.php`. Collection pakai `cms/collections/{handle}/index.blade.php` dan `show.blade.php`.
 3. Tiap section dibuat di `resources/views/sections/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
 4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
@@ -223,8 +225,9 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 3. Pastikan tidak ada scroll horizontal.
 4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
-6. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-7. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+6. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
+7. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+8. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -329,7 +332,7 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
-3. Semua konten dari CMS, tidak ada yang hardcode.
+3. Semua konten dari CMS, tidak ada yang hardcode. Bagian yang berulang memakai Blade component.
 4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
 5. Sudah pakai HTML5 semantik.
 6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.

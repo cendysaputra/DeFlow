@@ -70,7 +70,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi custom post, sisanya jadi Pages. Pengecualian: berita atau artikel memakai Posts bawaan WordPress, dan produk memakai WooCommerce. Cocokkan juga dengan tabel konten yang berpotensi jadi custom post di `RULES.md` (Testimonial, Berita, Product, Projects, Portfolio, Gallery, Management, Type, Unit, Cluster), lalu konfirmasi ke user.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
-3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
+3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
 4. Tandai slider (Swiper.js), form (Contact Form 7), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, halaman search, dan konten global. Catat juga teks halaman maintenance (judul dan deskripsi) untuk SeedProd.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
@@ -237,9 +237,10 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 6. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 7. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
-9. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-10. Jalankan skill `scan-unused` (`skills/scan-unused/SKILL.md`) untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user.
-11. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
+10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+11. Jalankan skill `scan-unused` (`skills/scan-unused/SKILL.md`) untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user.
+12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -362,7 +363,7 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Monitor besar (1920 dan 2560) dan layar kecil tidak memotong gambar penting.
-4. Semua konten dari ACF, tidak ada yang hardcode.
+4. Semua konten dari ACF, tidak ada yang hardcode. Bagian yang berulang memakai komponen.
 5. Setiap section punya toggle "Show" dan field "Section ID", dan field kosong tidak menampilkan elemennya.
 6. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 7. Class dan id pakai format kebab-case.

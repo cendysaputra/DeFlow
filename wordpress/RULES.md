@@ -318,10 +318,43 @@ Halaman maintenance memakai SeedProd, bukan dibuat di child theme.
 
 ## Komponen
 
-1. Bagian yang muncul berulang cukup dibuat satu komponen, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, dan button.
-2. Kontennya tetap dari ACF. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
-3. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai.
-4. Header, footer, dan call to action disimpan di `template-parts/global/`. Komponen kecil di `template-parts/components/`.
+Website dibangun dari komponen. Markup yang sama tidak boleh ditulis ulang di beberapa tempat, dan komponen tidak boleh berisi konten hardcode.
+
+1. Elemen yang muncul dua kali atau lebih wajib dibuat satu komponen, lalu dipanggil di mana pun dibutuhkan. Contohnya header, footer, call to action, card, button, judul section, dan item slider.
+2. Komponen hanya berisi markup dan class. Semua isinya (teks, link, gambar, ikon) dikirim dari luar lewat `$args`, dan nilainya berasal dari field ACF. Komponen tidak memanggil field halaman tertentu.
+3. Perbedaan tampilan dibuat sebagai varian lewat parameter, misalnya `'variant' => 'outline'`, bukan file komponen baru yang isinya hampir sama.
+4. Konten global seperti header, footer, dan call to action disimpan di satu tempat, jadi cukup diubah sekali.
+5. Sebelum membuat komponen baru, cek dulu apakah sudah ada yang bisa dipakai. Daftar komponen dicatat di `docs/project.md`.
+6. Header, footer, dan call to action disimpan di `template-parts/global/`. Komponen kecil di `template-parts/components/`.
+7. Kalau komponen dipanggil tanpa isi wajibnya (misalnya button tanpa link), komponen tidak menampilkan apa pun.
+
+Contoh memanggil komponen button:
+
+```php
+<?php
+get_template_part( 'template-parts/components/button', null, array(
+	'link'    => get_field( 'hm_btn_hero' ),
+	'variant' => 'primary',
+) );
+?>
+```
+
+Isi `template-parts/components/button.php`:
+
+```php
+<?php
+$np_link = $args['link'] ?? null;
+if ( empty( $np_link['url'] ) ) {
+	return;
+}
+$np_variant = $args['variant'] ?? 'primary';
+?>
+<a class="ast-button btn-<?php echo esc_attr( $np_variant ); ?>"
+	href="<?php echo esc_url( $np_link['url'] ); ?>"
+	<?php echo ! empty( $np_link['target'] ) ? 'target="_blank" rel="noopener"' : ''; ?>>
+	<?php echo esc_html( $np_link['title'] ); ?>
+</a>
+```
 
 ## HTML5 semantik
 

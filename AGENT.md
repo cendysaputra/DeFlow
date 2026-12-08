@@ -39,8 +39,9 @@ Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ik
 
 1. Design dari Figma atau HTML hanya acuan tampilan. Code-nya ditulis ulang mengikuti `RULES.md` stack.
 2. Tidak ada konten yang di-hardcode. Semua konten bisa diubah dari admin.
-3. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
-4. Jangan mengarang konten. Kalau ada yang kurang jelas, tanyakan ke user.
+3. Website dibangun dari komponen. Elemen yang muncul dua kali atau lebih dibuat satu komponen, isinya dikirim dari luar (field ACF atau CMS), dan markup yang sama tidak ditulis ulang. Detailnya di bagian Komponen pada `RULES.md` stack.
+4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+5. Jangan mengarang konten. Kalau ada yang kurang jelas, tanyakan ke user.
 
 **Code**
 
