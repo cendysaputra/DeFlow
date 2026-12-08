@@ -138,6 +138,29 @@ Berlaku di semua halaman, collection, dan konten global.
 4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
 5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
 
+**ID section**
+
+1. Setiap section punya satu field teks untuk ID, default kosong.
+2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
+4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
+5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
+6. Isi field dibersihkan dengan `Str::slug()`, jadi spasi dan huruf besar otomatis berubah ke format kebab-case. Kalau hasilnya kosong, pakai ID bawaan.
+7. ID section dipakai untuk link anchor, misalnya `#komunitas` di menu. ID dalam satu halaman tidak boleh kembar.
+
+**Section teks tambahan**
+
+Setiap halaman statis punya satu field rich text (WYSIWYG) untuk menambah satu section berisi teks saja, tanpa perlu mengubah template.
+
+1. Field ditaruh paling bawah di daftar field halaman, setelah semua grup section dan sebelum pengaturan SEO. Labelnya "Teks tambahan", default kosong.
+2. Nama field memakai pola `{kode halaman}_teks_tambahan`, misalnya `hm_teks_tambahan`.
+3. Kalau field kosong, section tidak dirender sama sekali. Kalau diisi, frontend menampilkan satu section tambahan di paling bawah konten halaman, sebelum footer.
+4. Section ini hanya berisi teks dari field itu, di dalam `container` dengan lebar dan padding yang sama seperti section lain. Tidak ada judul, gambar, atau button tambahan dari template.
+5. Heading di dalam teks memakai `<h2>` dan seterusnya, tidak boleh `<h1>`.
+6. Isi rich text dicetak dengan `{!! !!}` hanya kalau CMS sudah membersihkannya saat disimpan. Kalau tidak, bersihkan dulu sebelum dicetak.
+7. Style isinya (paragraf, list, link, heading, kutipan) dibuat sekali di `@layer components` pada `app.css`, dipakai juga untuk rich text lain.
+8. Section ini dibuat sebagai satu komponen, misalnya `<x-section-text>`, lalu dipanggil di semua template halaman statis.
+
 **Field kosong**
 
 1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
@@ -155,12 +178,29 @@ Contoh:
 
 ```blade
 @if ($values['hm_tampil_hero'] ?? true)
-    <section class="section">
+    <section id="{{ Str::slug($values['hm_id_hero'] ?? '') ?: 'hero' }}" class="section">
 
         @if (! empty($values['hm_hero_judul']))
             <h1 class="text-h1 text-heading">{{ $values['hm_hero_judul'] }}</h1>
         @endif
 
+    </section>
+@endif
+
+{{-- Paling bawah template halaman --}}
+<x-section-text :text="$values['hm_teks_tambahan'] ?? null" />
+```
+
+Isi `resources/views/components/section-text.blade.php`:
+
+```blade
+@props(['text' => null])
+
+@if (filled(strip_tags((string) $text)))
+    <section class="section">
+        <div class="container rich-text">
+            {!! $text !!}
+        </div>
     </section>
 @endif
 ```
@@ -183,6 +223,8 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 | Kode halaman, 1 sampai 2 huruf | `hm` untuk beranda, `kt` untuk kontak, `g` untuk global |
 | Field biasa | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo` |
 | Toggle section | `hm_tampil_komunitas` |
+| ID section | `hm_id_komunitas` |
+| Teks tambahan halaman | `hm_teks_tambahan` |
 | Isi berulang | `hm_testimoni` dengan sub field `nama` dan `teks` |
 | Alt gambar khusus | `hm_hero_visual_alt` |
 

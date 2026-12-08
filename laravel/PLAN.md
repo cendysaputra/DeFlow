@@ -173,7 +173,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 ### 2.3 Struktur dan field CMS
 
 1. Buat halaman statis, collection, taxonomy, konten global, dan menu di CMS, sesuai daftar di tahap 1.4.
-2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
+2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif di paling atas, dan field teks "Section ID" di paling bawah grup field section. Setiap halaman statis juga punya field rich text "Teks tambahan" di paling bawah daftar field, sesuai `RULES.md` bagian Tampil dan sembunyi.
 3. Buat konten global untuk logo, link toko, media sosial, footer, dan call to action, ditambah satu untuk masing-masing halaman 404, maintenance, dan search.
 4. Buat menu navigasi di menu CMS.
 5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.
@@ -197,7 +197,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
 6. Tidak ada konten hardcode. Semuanya dari field CMS, kecuali menu navigasi dari menu CMS.
-7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
+7. Setiap section dibungkus pengecekan toggle, memakai ID dari field "Section ID" dengan ID bawaan, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`. Di paling bawah template halaman statis, panggil komponen section teks tambahan.
 8. Styling ditulis dengan class utility Tailwind langsung di Blade, sesuai `RULES.md` bagian Tailwind CSS. Tidak ada file CSS per halaman.
 9. Jalankan `npm run build` setelah mengubah CSS atau JS.
 
@@ -216,9 +216,11 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 3. Pastikan tidak ada scroll horizontal.
 4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
-6. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
-7. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-8. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
+7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.
+8. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
+9. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+10. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -326,7 +328,7 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Semua konten dari CMS, tidak ada yang hardcode. Bagian yang berulang memakai Blade component.
-4. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+4. Setiap section punya toggle "Show" dan field "Section ID", setiap halaman statis punya field "Teks tambahan", dan field kosong tidak menampilkan elemennya.
 5. Sudah pakai HTML5 semantik.
 6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.
 7. Semua nilai pakai variabel, tidak ada nilai langsung.
