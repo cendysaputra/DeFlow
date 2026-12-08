@@ -41,12 +41,13 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 | `APP_NAME` | `{Nama Project}` |
 | `APP_URL` | URL site lokal, misalnya `http://{nama-project}.test` |
 | `APP_LOCALE` | `id` |
-| `APP_TIMEZONE` | `Asia/Jakarta` |
 | `DB_CONNECTION` | `mysql` |
+| `ADMIN_PASSWORD` | Password default user admin untuk development, dibaca migration user admin |
 
-1. File `.env` tidak masuk Git dan tidak ikut di file deployment.
-2. Di production, `APP_ENV=production` dan `APP_DEBUG=false`.
-3. Pendaftaran user dari publik tidak dibuka. User admin hanya dibuat dari sisi admin atau perintah.
+1. Zona waktu diatur di `config/app.php` (`'timezone' => 'Asia/Jakarta'`), bukan di `.env`. Laravel 13 tidak membaca `APP_TIMEZONE` dari `.env`.
+2. File `.env` tidak masuk Git dan tidak ikut di file deployment.
+3. Di production, `APP_ENV=production` dan `APP_DEBUG=false`.
+4. Pendaftaran user dari publik tidak dibuka. User admin default dibuat lewat migration (lihat `PLAN.md` tahap 1.1). User admin lain dibuat dari halaman admin.
 
 ## Package
 
@@ -55,7 +56,7 @@ Package utama, dipasang di setiap project:
 | Package | Fungsi |
 |---|---|
 | Sunrice CMS (`sunrice/admin`, `sunrice/cms`) | Admin, field konten, collection, taxonomy, global, dan menu |
-| Tailwind CSS v4 | Style, lewat Vite |
+| Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) | Semua styling, lewat Vite. Wajib di-install di awal project (lihat `PLAN.md` tahap 2.1) |
 | Vite | Build CSS dan JS |
 
 Package opsional, dipasang sesuai kebutuhan project:

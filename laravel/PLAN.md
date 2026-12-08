@@ -39,15 +39,24 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    php artisan route:list
    ```
 2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
-3. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
-4. Cek apakah user admin sudah ada. Kalau belum, buat user admin dengan cara resmi Sunrice (lihat `vendor/sunrice/cms/docs/commands.md`).
-5. Pastikan user bisa login ke halaman admin.
+3. Pastikan `.env` sudah memakai database MySQL dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database.
+4. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
+5. Buat user admin default lewat migration PHP, bukan diketik manual:
+   ```bash
+   php artisan make:migration create_default_admin_user
+   ```
+   1. Isi migration: buat user `imajiner` dengan email `webmaster.imajiner@gmail.com` kalau belum ada. Pakai model dan tabel user yang dipakai Sunrice, termasuk kolom role atau izin admin-nya (cek `vendor/sunrice/cms/docs/`).
+   2. Password diambil dari `ADMIN_PASSWORD` di `.env` dan disimpan dengan `Hash::make()`. Jangan tulis password langsung di file migration, karena file itu masuk Git.
+   3. Kalau `ADMIN_PASSWORD` kosong, migration berhenti dengan pesan error yang jelas.
+   4. `down()` menghapus user itu lagi.
+   5. Jalankan `php artisan migrate`.
+6. Pastikan user bisa login ke halaman admin.
 
 | Data | Isi |
 |---|---|
 | Email | webmaster.imajiner@gmail.com |
 | Username | imajiner |
-| Password | ******** |
+| Password | Dari `ADMIN_PASSWORD` di `.env` |
 
 Password ini hanya default untuk development. Wajib diganti saat masuk production (lihat tahap 5.1).
 
@@ -85,13 +94,21 @@ Password ini hanya default untuk development. Wajib diganti saat masuk productio
    php artisan sunrice:assets
    php artisan vendor:publish --tag=sunrice-cms-templates
    ```
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, `APP_TIMEZONE=Asia/Jakarta`, dan database MySQL.
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database MySQL. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`.
 5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`.
-6. Install package npm (izin dulu), lalu build:
-   ```bash
-   npm install
-   npm run build
-   ```
+6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
+   1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.
+   2. Kalau belum tercantum, tambahkan dulu:
+      ```bash
+      npm install -D tailwindcss @tailwindcss/vite
+      ```
+   3. Pastikan `vite.config.js` memuat plugin `tailwindcss()` dari `@tailwindcss/vite`.
+   4. Pastikan `resources/css/app.css` diawali `@import 'tailwindcss';` dan punya `@source '../**/*.blade.php';`.
+   5. Install semua package npm, lalu build:
+      ```bash
+      npm install
+      npm run build
+      ```
 7. Install package opsional kalau ada di design (izin dulu), misalnya Swiper.js untuk slider.
 8. Pastikan halaman depan tampil tanpa error.
 
@@ -106,6 +123,10 @@ Struktur project:
 │           └── SecurityHeaders.php   CSP dan keamanan
 │
 ├── config/                           Pengaturan, termasuk script tambahan
+│
+├── database/
+│   └── migrations/
+│       └── {tanggal}_create_default_admin_user.php   User admin default
 │
 ├── docs/
 │   ├── project.md                    Catatan dan progress

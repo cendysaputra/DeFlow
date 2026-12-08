@@ -1,0 +1,73 @@
+# AGENT.md
+
+Titik awal untuk agent yang pakai DeFlow. File ini berisi aturan umum dan petunjuk folder mana yang perlu dibuka. Detail tiap stack ada di folder stack masing-masing.
+
+## Folder yang dibuka
+
+Tentukan stack dari isi root project, jangan tanya user:
+
+| Ada di root project | Stack | Folder yang dibuka |
+|---|---|---|
+| `wp-config.php` | WordPress | `wordpress/` |
+| File `artisan` | Laravel | `laravel/` |
+| Tidak ada keduanya | Belum jelas | Berhenti dan tanyakan ke user lokasi project-nya |
+
+1. Buka hanya folder stack yang dipakai. Jangan membuka atau membaca folder stack lain, agar konteks agent tidak penuh dengan aturan yang tidak berlaku dan tidak tercampur.
+2. Urutan baca di folder stack: `AGENT.md`, lalu `RULES.md`, lalu `PLAN.md`.
+3. Jangan membaca seluruh file sekaligus kalau tidak perlu. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
+4. Folder `skills/` hanya dibuka saat `PLAN.md` memanggil skill-nya, bukan di awal.
+5. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
+6. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
+
+| Skill | Stack | Dibuka saat |
+|---|---|---|
+| `skills/scan-unused/SKILL.md` | WordPress | Tahap 2.7 (setiap halaman selesai) dan tahap 3.1 (seluruh theme) |
+
+## Aturan umum
+
+Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ikuti aturan stack.
+
+**Cara kerja**
+
+1. Ikuti `PLAN.md` secara berurutan, jangan melompati tahap.
+2. Setiap selesai satu tahap, update `docs/project.md`, kirim laporan, lalu berhenti dan tunggu persetujuan user.
+3. Kerjakan halaman satu per satu. Satu halaman selesai dan disetujui, baru pindah ke halaman berikutnya.
+4. Baca `docs/project.md` setiap mulai sesi baru. Kalau belum ada, buat saat project dimulai.
+
+**Design dan konten**
+
+1. Design dari Figma atau HTML hanya acuan tampilan. Code-nya ditulis ulang mengikuti `RULES.md` stack.
+2. Tidak ada konten yang di-hardcode. Semua konten bisa diubah dari admin.
+3. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+4. Jangan mengarang konten. Kalau ada yang kurang jelas, tanyakan ke user.
+
+**Code**
+
+1. Clean code: nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+2. HTML5 semantik, satu `<h1>` per halaman, dan urutan heading tidak loncat.
+3. Class dan id pakai format kebab-case.
+4. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
+5. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
+
+**Izin dan keamanan**
+
+1. Minta izin dulu sebelum install, menghapus, menimpa file, mengubah setting yang sudah terisi, atau mengakses server.
+2. Cek keamanan setiap package, plugin, atau library sebelum install. Kalau ada indikasi kerentanan, laporkan ke user dulu.
+3. Jangan menulis password, API key, atau data akses server di file yang masuk Git, termasuk `docs/project.md`.
+
+## Format laporan
+
+```md
+## {Nama tahap}
+
+Selesai:
+1. ...
+
+Keputusan:
+1. ...
+
+Pertanyaan:
+1. ...
+
+Berikutnya: {tahap berikutnya}. Menunggu persetujuan.
+```

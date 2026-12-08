@@ -6,6 +6,7 @@ Standar kerja untuk agent AI (Claude Code, Codex, Cursor, atau lainnya) yang mem
 
 ```
 DeFlow/
+├── AGENT.md              Titik awal agent: menentukan stack dan panduan yang dibaca
 ├── wordpress/            Panduan stack WordPress
 │   ├── AGENT.md
 │   ├── RULES.md
@@ -47,8 +48,9 @@ Skill dipanggil dari `PLAN.md` WordPress di tahap 2.7 (setiap halaman selesai) d
 
 1. Laravel 13 dan PHP 8.4, semua code ditulis di dalam project.
 2. Konten lewat Sunrice CMS, tidak ada yang hardcode.
-3. Style dengan Tailwind CSS v4 lewat Vite.
-4. Laravel lokal dengan Laravel Herd.
+3. Semua styling pakai Tailwind CSS v4 lewat Vite, di-install di awal project.
+4. User admin default dibuat lewat migration PHP.
+5. Laravel lokal dengan Laravel Herd.
 
 ## Alur kerja
 
@@ -65,9 +67,9 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress t
 ## Cara pakai
 
 1. Siapkan project lokal: site baru di LocalWP untuk WordPress, atau project Laravel di Herd.
-2. Salin folder `wordpress/` atau `laravel/` ke root project, yaitu folder yang berisi `wp-config.php` atau file `artisan`.
+2. Salin `AGENT.md` dan folder `wordpress/` atau `laravel/` ke root project, yaitu folder yang berisi `wp-config.php` atau file `artisan`.
 3. Untuk WordPress, salin juga folder `skills/` ke root project. Di Claude Code, skill bisa dipasang ke `.claude/skills/scan-unused/` agar bisa dipanggil langsung.
-4. Jalankan agent dari root project, lalu minta agent membaca `AGENT.md` di folder yang disalin.
+4. Jalankan agent dari root project, lalu minta agent membaca `AGENT.md`. Agent akan menentukan stack dan membaca panduan yang sesuai.
 5. Berikan link Figma atau lokasi file HTML saat agent memintanya.
 
 ## Yang perlu disiapkan user
@@ -79,6 +81,7 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress t
 | License key plugin berbayar, API key ShortPixel, akun SMTP | Diinput sendiri oleh user |
 | Link video di YouTube atau platform lain | Konten video |
 | Akses SSH server | Deploy (WordPress) |
+| `ADMIN_PASSWORD` di `.env` | Password user admin default (Laravel) |
 
 ## Lisensi
 
