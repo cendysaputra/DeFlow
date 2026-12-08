@@ -34,6 +34,7 @@ Update URI: false
 | `page-{slug}.php`                          | Halaman statis, satu file per halaman                                     |
 | `archive-{cpt}.php` dan `single-{cpt}.php` | Listing dan detail custom post                                            |
 | `404.php` | Halaman tidak ditemukan |
+| `search.php` dan `searchform.php` | Halaman hasil pencarian dan form search |
 | `home.php` dan `single.php` | Listing dan detail berita atau artikel (Posts bawaan WordPress), kalau ada |
 | `woocommerce/` | Override template WooCommerce, misalnya `archive-product.php` dan `single-product.php` |
 | `template-parts/global/`                   | Header, footer, dan call to action                                        |
@@ -145,7 +146,7 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 5. Field group disimpan sebagai JSON di folder `acf-json/` dalam child theme.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
 7. Semua output di-escape pakai `esc_html()`, `esc_attr()`, `esc_url()`, atau `wp_kses_post()`.
-8. Halaman 404 dan konten global juga punya field sendiri.
+8. Halaman 404, halaman search, dan konten global juga punya field sendiri.
 9. Field gambar memakai return format ID. Field tombol dan link memakai tipe Link.
 10. Video tidak diupload ke Media Library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video memakai tipe oEmbed atau URL.
 
@@ -285,9 +286,28 @@ Tabel ini gambaran awal saat memetakan konten di tahap 1.4. Keputusan akhirnya t
 5. Cluster, Type, dan Unit belum tentu saling terhubung. Cek design dan konfirmasi ke user dulu. Kalau memang terhubung, pakai field Relationship atau Post Object ACF, bukan teks biasa.
 6. Daftar custom post dan taxonomy yang dipakai dicatat di `docs/project.md`.
 
+### Halaman wajib di luar design
+
+Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupun tidak ada di design:
+
+| Halaman | Dibuat dengan | Isi |
+|---|---|---|
+| 404 | `404.php` di child theme | Judul, deskripsi, dan button kembali ke beranda dari field ACF |
+| Maintenance | SeedProd | Lihat bagian Maintenance mode di bawah |
+| Search | `search.php` dan `searchform.php` di child theme | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
+
+1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
+2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari field ACF, tidak di-hardcode. Kalau tidak ada di design, tanyakan ke user.
+3. Halaman search:
+   1. Kata kunci dicetak dengan `esc_html( get_search_query() )`.
+   2. Hasil memakai card yang sama dengan listing, dan dibatasi dengan pagination.
+   3. Custom post yang tidak perlu muncul di hasil search diatur di ACF (opsi "Exclude From Search").
+   4. Form search di header atau tempat lain memakai `get_search_form()`, supaya semuanya memakai `searchform.php` yang sama.
+4. Halaman 404 dan search tetap memakai header dan footer website.
+
 ### Maintenance mode
 
-Selain halaman 404, setiap project punya halaman maintenance. Fiturnya memakai SeedProd, bukan dibuat di child theme.
+Halaman maintenance memakai SeedProd, bukan dibuat di child theme.
 
 1. Halaman maintenance dibuat di SeedProd (menu SeedProd, Maintenance Mode). Agent hanya mengatur tampilannya agar sesuai design: logo, warna, font, judul, dan deskripsi.
 2. Teks judul dan deskripsi ditanyakan ke user kalau tidak ada di design. Jangan mengarang.
@@ -330,7 +350,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
 ### Hierarki heading
 
-Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya, di setiap halaman termasuk archive, single, 404, dan maintenance.
+Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya, di setiap halaman termasuk archive, single, 404, search, dan maintenance.
 
 | Level | Dipakai untuk |
 | --- | --- |

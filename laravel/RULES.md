@@ -9,7 +9,7 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 3. Semua code ditulis di dalam project: `app/`, `resources/`, `routes/`, dan `config/`.
 4. Jangan ubah isi `vendor/`, `public/vendor/`, dan `node_modules/`. Perubahan dilakukan lewat cara resmi Laravel dan Sunrice, misalnya publish, config, dan override template.
 5. Nama custom yang bisa bentrok, seperti helper PHP, config key, event JS, dan key storage, pakai prefix project, misalnya `np_` atau `np-`.
-6. Database memakai MySQL agar bisa di-export ke `database.sql`.
+6. Database di lokal memakai SQLite, dengan file `database/database.sqlite`.
 
 ## Susunan file
 
@@ -20,6 +20,8 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 | `resources/views/sections/{halaman}/` | Section per halaman, satu file per section |
 | `resources/views/global/` | Header, footer, dan call to action |
 | `resources/views/components/` | Komponen kecil seperti button dan card |
+| `resources/views/errors/` | Halaman 404 dan maintenance (503) |
+| `resources/views/search.blade.php` | Halaman hasil search |
 | `resources/css/app.css` | Tailwind CSS: token `@theme`, varian layar, dan `@utility` |
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
@@ -34,6 +36,27 @@ Aturan yang berlaku untuk semua pekerjaan di project ini.
 
 Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
+## Keputusan yang sudah tetap
+
+Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel dan tidak menanyakannya lagi ke user.
+
+| Topik | Keputusan |
+|---|---|
+| Database lokal | SQLite (`database/database.sqlite`). Tidak pindah ke MySQL kecuali user memintanya |
+| Isi `vendor/` | Tidak pernah ditambal. Kalau ada bug di Sunrice atau package lain, cari jalan lewat config, publish, atau override template. Kalau tidak ada jalan resmi, laporkan bug-nya ke user, jangan tanya "mau ditambal atau tidak" |
+| `site.css` di `cms/layout.blade.php` | Diganti dengan `@vite(...)` sebagai bagian tahap 2.1. Template ini hasil publish milik project, jadi tidak perlu izin |
+| Nama project dan prefix | Agent mengusulkan sendiri dari `APP_NAME` atau nama folder project, contohnya "Nusa Prima" dengan prefix `np_`. User cukup mengonfirmasi. Ditanyakan dari awal hanya kalau namanya benar-benar tidak jelas |
+| Bahasa situs | Indonesia (`APP_LOCALE=id`). Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
+| Sitemap dan CSP | Pakai fitur Sunrice. `spatie/laravel-sitemap` dan `spatie/laravel-csp` hanya kalau Sunrice belum menyediakannya |
+| Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
+| Field halaman 404, maintenance, dan search | Dibuat sebagai global CMS di `docs/structure.json` pada tahap 2.3, dibaca lewat `Cms::global()`. Tidak dibuat sebelum tahap 2.3 |
+
+### File dan data yang dilindungi
+
+1. `docs/project.md` dan `docs/structure.json` tidak pernah dihapus, termasuk saat membersihkan file sisa. Yang boleh dihapus dari `docs/` hanya file percobaan seperti `docs/contoh.json`.
+2. Data CMS tidak dihapus langsung dari tabel database (misalnya tabel activity log atau cache). Hapus lewat admin CMS atau perintah resmi Sunrice, dan bersihkan cache dengan `php artisan cache:clear` atau `php artisan optimize:clear`.
+3. Kalau user meminta pembersihan, sebutkan dulu apa saja yang akan dihapus, lalu tunggu persetujuan.
+
 ## Pengaturan Laravel
 
 | Kunci di `.env` | Isi |
@@ -41,7 +64,7 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 | `APP_NAME` | `{Nama Project}` |
 | `APP_URL` | URL site lokal, misalnya `http://{nama-project}.test` |
 | `APP_LOCALE` | `id` |
-| `DB_CONNECTION` | `mysql` |
+| `DB_CONNECTION` | `sqlite` |
 
 1. Zona waktu diatur di `config/app.php` (`'timezone' => 'Asia/Jakarta'`), bukan di `.env`. Laravel 13 tidak membaca `APP_TIMEZONE` dari `.env`.
 2. File `.env` tidak masuk Git dan tidak ikut di file deployment.
@@ -86,7 +109,7 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 5. Rename field hanya lewat `php artisan sunrice:rename-field`, agar nilainya ikut pindah.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
 7. Output di-escape dengan `{{ }}`. Rich text sudah dibersihkan saat disimpan, jadi dicetak dengan `{!! !!}`. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
-8. Halaman 404 dan konten global juga punya field sendiri.
+8. Halaman 404, maintenance, search, dan konten global juga punya field sendiri.
 9. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
 
 ### Tampil dan sembunyi
@@ -167,6 +190,29 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 1. Semua template di atas ada di `resources/views/cms/`.
 2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
 3. Kalau design memuat produk, buat collection produk. Kalau butuh keranjang dan pembayaran, tanyakan dulu ke user karena itu di luar cakupan CMS.
+
+### Halaman wajib di luar design
+
+Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupun tidak ada di design:
+
+| Halaman | Dibuat dengan | Isi |
+|---|---|---|
+| 404 | `resources/views/errors/404.blade.php` | Judul, deskripsi, dan button kembali ke beranda dari global CMS |
+| Maintenance | `resources/views/errors/503.blade.php`, tampil saat `php artisan down` | Logo, judul, dan deskripsi dari global CMS |
+| Search | Fitur search Sunrice kalau ada, atau route `GET /search` dengan view `search.blade.php` | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
+
+1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
+2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari global CMS, tidak di-hardcode. Global ini ditulis di `docs/structure.json` pada tahap 2.3, satu global per halaman. Kalau teksnya tidak ada di design, tanyakan ke user.
+3. Maintenance:
+   1. Dinyalakan dengan `php artisan down --render="errors::503"`, supaya halamannya sudah di-render saat perintah dijalankan dan tetap tampil walaupun database sedang tidak bisa diakses. Matikan dengan `php artisan up`.
+   2. Agent tidak menjalankan `php artisan down` tanpa izin user.
+   3. Kalau user perlu tetap bisa membuka website selama maintenance, pakai opsi `--secret` dan berikan link-nya ke user. Jangan tulis secret-nya di file.
+   4. Laravel tidak punya jadwal selesai otomatis. Kalau user membutuhkannya, laporkan dulu sebelum membuat fitur tambahan.
+4. Search:
+   1. Cek dulu `vendor/sunrice/cms/docs/` apakah Sunrice punya fitur search. Kalau ada, pakai itu.
+   2. Kalau tidak ada, buat route `GET /search` di `routes/web.php` dengan parameter `q`. Validasi panjang kata kunci, cari di judul dan isi halaman serta collection yang relevan, lalu batasi hasil dengan pagination.
+   3. Kata kunci dicetak dengan `{{ }}`, tidak pernah dengan `{!! !!}`.
+5. Halaman 404 dan search tetap memakai layout utama dengan header dan footer.
 
 ## Komponen
 

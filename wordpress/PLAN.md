@@ -72,7 +72,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
 4. Tandai slider (Swiper.js), form (Contact Form 7), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
-5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, dan konten global. Catat juga teks halaman maintenance (judul dan deskripsi) untuk SeedProd.
+5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, halaman search, dan konten global. Catat juga teks halaman maintenance (judul dan deskripsi) untuk SeedProd.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
 ## Step 2, Development
@@ -128,6 +128,8 @@ imajiner-core/
 ├── home.php                  Listing berita, kalau ada
 ├── single.php                Detail berita, kalau ada
 ├── 404.php                   Halaman 404
+├── search.php                Halaman hasil search
+├── searchform.php            Form search
 │
 ├── inc/
 │   ├── enqueue.php           Daftar CSS dan JS
@@ -189,7 +191,7 @@ imajiner-core/
    ```
    Kalau ada halaman berita atau artikel, atur juga halaman Posts: `wp option update page_for_posts {id halaman berita}`.
 2. Buat custom post type dan taxonomy lewat ACF sesuai hasil tahap 1.4 dan aturan custom post di `RULES.md`. Berita dan artikel memakai Posts bawaan WordPress. Setelah itu jalankan `wp rewrite flush`.
-3. Buat field group per halaman, per custom post, dan untuk halaman 404, sesuai daftar di tahap 1.4. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di paling atas, dan field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di paling atas, dan field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action).
 5. Buat form di Contact Form 7 sesuai design, lalu sediakan field ACF Post Object untuk memilih form-nya.
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
@@ -209,7 +211,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
 2. Halaman depan pakai `front-page.php`. Pages pakai `page-{slug}.php`. Custom post pakai `archive-{cpt}.php` dan `single-{cpt}.php`. Berita atau artikel pakai `home.php` dan `single.php`. Produk pakai `woocommerce/archive-product.php` dan `woocommerce/single-product.php`.
 3. Tiap section dibuat di `template-parts/{halaman}/`, satu file per section, dan pakai komponen yang sudah ada.
-4. Buat juga halaman `404.php`, lalu atur tampilan halaman maintenance di SeedProd sesuai design dan aturan Maintenance mode di `RULES.md`. Maintenance mode tetap mati.
+4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `404.php`, `search.php` dengan `searchform.php`, dan tampilan halaman maintenance di SeedProd. Maintenance mode tetap mati.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ditulis di file halaman, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
 6. Tidak ada konten hardcode. Semuanya dari field ACF, kecuali menu navigasi dari menu WordPress.
 7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
@@ -252,7 +254,8 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
 6. Jalankan skill `scan-unused` untuk seluruh child theme, lalu hapus code dan file sisa yang disetujui user. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
 7. Cek maintenance mode SeedProd (izin dulu sebelum dinyalakan): nyalakan, buka website di browser yang tidak login (harus tampil halaman maintenance), lalu matikan lagi.
-8. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
+9. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
 
 ### 3.2 Optimasi gambar
 

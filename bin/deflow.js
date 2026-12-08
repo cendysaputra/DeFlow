@@ -55,17 +55,20 @@ function printHelp() {
     '  laravel         Isi laravel/ dan runcloud/ disalin ke root project',
     '  skills          Folder skills/ disalin ke root project',
     '',
+    'File yang sudah ada di project diperbarui ke versi terbaru.',
+    'File yang isinya sudah sama tidak ditulis ulang.',
+    '',
     'Opsi:',
-    '  -f, --force     Timpa file yang sudah ada',
-    '  --dry-run       Tampilkan yang akan disalin tanpa menulis file',
+    '  --dry-run       Tampilkan yang akan dipasang tanpa menulis file',
     '  -h, --help      Tampilkan cara pakai',
   ].join('\n'));
 }
 
 // Baca argumen
 const args = process.argv.slice(2);
+// --force dan -f masih diterima supaya perintah lama tidak error,
+// tapi tidak berpengaruh karena file yang ada selalu diperbarui.
 const flags = {
-  force: args.includes('--force') || args.includes('-f'),
   dryRun: args.includes('--dry-run'),
   help: args.includes('--help') || args.includes('-h'),
 };
@@ -134,36 +137,38 @@ mode.sources.forEach((source) => {
   });
 });
 
-// Salin file
-const stats = { copied: 0, skipped: 0 };
+// Pasang file: baru disalin, berbeda diperbarui, sama dilewati
+const stats = { added: 0, updated: 0, same: 0 };
+const suffix = flags.dryRun ? ' (dry-run)' : '';
 
-console.log('DeFlow: memasang ' + mode.label + ' ke ' + TARGET + (flags.dryRun ? ' (dry-run)' : ''));
+console.log('DeFlow: memasang ' + mode.label + ' ke ' + TARGET + suffix);
 console.log('');
 
 Array.from(plan.values())
   .sort((a, b) => a.destRel.localeCompare(b.destRel))
   .forEach((item) => {
     const dest = path.join(TARGET, item.destRel);
+    const exists = fs.existsSync(dest);
 
-    if (fs.existsSync(dest) && !flags.force) {
-      console.log('skip     ' + item.destRel);
-      stats.skipped += 1;
+    if (exists && fs.readFileSync(dest).equals(fs.readFileSync(item.src))) {
+      console.log('sama     ' + item.destRel);
+      stats.same += 1;
       return;
     }
 
-    if (flags.dryRun) {
-      console.log('copy     ' + item.destRel + ' (dry-run)');
-    } else {
+    if (!flags.dryRun) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(item.src, dest);
-      console.log('copy     ' + item.destRel);
     }
 
-    stats.copied += 1;
+    console.log((exists ? 'update   ' : 'baru     ') + item.destRel + suffix);
+    stats[exists ? 'updated' : 'added'] += 1;
   });
 
 console.log('');
 console.log(
-  (flags.dryRun ? 'Akan disalin: ' : 'Disalin: ') + stats.copied + ' file. ' +
-  'Dilewati: ' + stats.skipped + ' file.'
+  (flags.dryRun ? 'Akan dipasang. ' : 'Selesai. ') +
+  'Baru: ' + stats.added + ' file. ' +
+  'Diperbarui: ' + stats.updated + ' file. ' +
+  'Sudah sama: ' + stats.same + ' file.'
 );

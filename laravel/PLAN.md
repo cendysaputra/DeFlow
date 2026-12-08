@@ -39,7 +39,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    php artisan route:list
    ```
 2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
-3. Pastikan `.env` sudah memakai database MySQL dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database.
+3. Pastikan `.env` sudah memakai SQLite (`DB_CONNECTION=sqlite`), file `database/database.sqlite` ada, dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database. Kalau file belum ada, jalankan `php artisan migrate` (Laravel akan menawarkan membuatnya).
 4. Kalau Sunrice CMS belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
 5. Cek apakah user admin sudah ada. Kalau belum, minta user membuatnya sendiri dengan perintah artisan resmi Sunrice (lihat `vendor/sunrice/cms/docs/commands.md`). Agent hanya memberi tahu perintahnya, lalu menunggu sampai user selesai.
    1. User yang menjalankan perintah itu di terminal dan mengetik password-nya sendiri.
@@ -57,7 +57,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Tanyakan ke user: pakai Figma MCP atau HTML.
 2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
 3. Kalau HTML, minta lokasi file HTML beserta asetnya.
-4. Lihat nama project dari `APP_NAME` di `.env` atau nama folder project. Nama ini dipakai untuk nama project dan prefix. Kalau namanya kurang jelas, tanyakan ke user.
+4. Lihat nama project dari `APP_NAME` di `.env` atau nama folder project, lalu usulkan nama project dan prefix-nya ke user untuk dikonfirmasi. Contoh: "Nama project Nusa Prima, prefix `np_`. Sudah sesuai?". Jangan bertanya terbuka "apa nama project dan prefix-nya?".
 5. Catat nama project dan prefix di `docs/project.md`.
 
 ### 1.3 Baca design
@@ -72,7 +72,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang berulang seperti header, footer, call to action, dan card. Bagian ini dibuat sebagai komponen.
 4. Tandai slider (Swiper.js), form, dan produk (collection produk).
-5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, dan konten global.
+5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, maintenance, search, dan konten global.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
 ## Step 2, Development
@@ -86,8 +86,8 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    php artisan sunrice:assets
    php artisan vendor:publish --tag=sunrice-cms-templates
    ```
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database MySQL. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`.
-5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`.
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`.
+5. Ganti `site.css` bawaan di `cms/layout.blade.php` dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena template itu hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
    1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.
    2. Kalau belum tercantum, tambahkan dulu:
@@ -101,7 +101,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
       npm install
       npm run build
       ```
-7. Install package opsional kalau ada di design (izin dulu), misalnya Swiper.js untuk slider.
+7. Install package opsional hanya kalau sudah tercatat dibutuhkan di tahap 1.4 (izin dulu), misalnya Swiper.js kalau design punya slider. Jangan install untuk jaga-jaga.
 8. Pastikan halaman depan tampil tanpa error.
 
 Struktur project:
@@ -151,8 +151,10 @@ Struktur project:
 │       │   └── {halaman}/            Section per halaman
 │       │       ├── hero.blade.php
 │       │       └── {section}.blade.php
-│       └── errors/
-│           └── 404.blade.php         Halaman 404
+│       ├── errors/
+│       │   ├── 404.blade.php         Halaman 404
+│       │   └── 503.blade.php         Halaman maintenance
+│       └── search.blade.php          Halaman hasil search
 │
 └── routes/
     └── web.php                       Route tambahan di luar CMS
@@ -174,8 +176,8 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 
 1. Lihat dulu contoh format dari CMS: `php artisan sunrice:export-structure docs/contoh.json --entries`.
 2. Tulis halaman statis, collection, taxonomy, global, dan menu di `docs/structure.json`.
-3. Tulis blueprint dan fieldset per halaman, per collection, dan untuk halaman 404, sesuai daftar di tahap 1.4. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
-4. Buat global CMS untuk konten global (logo, link toko, media sosial, footer, call to action).
+3. Tulis blueprint dan fieldset per halaman dan per collection, sesuai daftar di tahap 1.4. Setiap section punya toggle boolean berlabel "Show" dengan default aktif.
+4. Buat global CMS untuk konten global (logo, link toko, media sosial, footer, call to action), dan satu global untuk masing-masing halaman 404, maintenance, dan search.
 5. Buat menu navigasi di menu CMS.
 6. Cek dulu, baru import:
    ```bash
@@ -199,7 +201,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
 2. Halaman statis pakai `cms/{slug}.blade.php`. Collection pakai `cms/collections/{handle}/index.blade.php` dan `show.blade.php`.
 3. Tiap section dibuat di `resources/views/sections/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
-4. Buat juga halaman `errors/404.blade.php`.
+4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
 6. Tidak ada konten hardcode. Semuanya dari field CMS, kecuali menu navigasi dari menu CMS.
 7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
@@ -235,9 +237,11 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
 4. Cek error di `storage/logs/laravel.log` dan error di console browser.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
-6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`.
+6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`. `docs/project.md` dan `docs/structure.json` tidak ikut dihapus.
 7. Pastikan `npm run build` selesai tanpa error.
-8. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
+9. Cek maintenance (izin dulu): jalankan `php artisan down --render="errors::503"`, buka website (harus tampil halaman maintenance), lalu `php artisan up`.
+10. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
 
 ### 3.2 Optimasi gambar
 
@@ -297,16 +301,16 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
 4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
    ```bash
-   mysqldump -u root {nama_database} > database.sql
+   cp database/database.sqlite database.sqlite
    git archive --format=zip --output={nama-project}.zip HEAD
    ```
-5. `git archive` hanya membawa file yang sudah di-commit. Folder `vendor/`, `node_modules/`, dan file `.env` tidak ikut. File upload di `storage/app/public/` dan hasil build di `public/build/` ditambahkan ke zip secara terpisah kalau tidak masuk Git.
+5. `git archive` hanya membawa file yang sudah di-commit. Folder `vendor/`, `node_modules/`, file `.env`, dan `database/database.sqlite` tidak ikut. File upload di `storage/app/public/` dan hasil build di `public/build/` ditambahkan ke zip secara terpisah kalau tidak masuk Git. Salin database saat tidak ada yang sedang mengubah konten di admin CMS.
 6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
 7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
 Yang dikerjakan di server production setelah file di-upload:
 
-1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan data database server.
+1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`.
 2. Install package dan siapkan aplikasi:
    ```bash
    composer install --no-dev --optimize-autoloader
@@ -315,11 +319,11 @@ Yang dikerjakan di server production setelah file di-upload:
    php artisan sunrice:assets
    php artisan optimize
    ```
-3. Import `database.sql` ke database server.
+3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Pastikan file dan folder `database/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
 4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah artisan Sunrice. Agent tidak membuat atau mengubah password admin.
 5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
 
-Catatan keamanan: jangan upload `database.sql` dan `{nama-project}.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai, dan jangan masukkan ke Git.
+Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke folder publik di server. Hapus keduanya dari root project setelah deploy selesai, dan jangan masukkan ke Git.
 
 ## Halaman dianggap selesai
 

@@ -43,18 +43,19 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
 5. Sunrice CMS masih versi awal. Baca dokumentasinya di `vendor/sunrice/cms/docs/` sebelum menulis code, jangan menebak cara pakainya.
+6. Sebelum bertanya ke user, cek dulu `RULES.md` bagian Keputusan yang sudah tetap. Hal yang sudah diputuskan di sana langsung dijalankan, tidak ditanyakan lagi. Pertanyaan yang tersisa ditulis dengan usulan jawaban, supaya user cukup menjawab ya atau tidak.
 
 ## Wajib izin dulu
 
 Minta izin ke user sebelum:
 
 1. Install package Composer, package npm, atau library. Cek dulu keamanannya, dan kalau ada indikasi kerentanan, informasikan ke user sebelum install (lihat `RULES.md`).
-2. Menghapus konten, file, field, atau tabel database.
+2. Menghapus konten, file, field, atau tabel database. `docs/project.md` dan `docs/structure.json` tidak boleh dihapus sama sekali.
 3. Mengubah setting yang sudah terisi, misalnya `.env`, route, atau struktur CMS yang sudah ada.
-4. Menimpa file yang sudah ada.
+4. Menimpa file yang sudah ada, kecuali langkah yang memang tertulis di `PLAN.md`, misalnya mengganti `site.css` dengan `@vite(...)` di tahap 2.1.
 5. Menjalankan perintah yang menghapus data, misalnya `migrate:fresh` atau import dengan `--force`.
 6. Mengubah atau menghapus user admin yang sudah ada.
-7. Membuat file deployment (`database.sql` dan `{nama-project}.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
+7. Membuat file deployment (`database.sqlite` dan `{nama-project}.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
 
 ## Format laporan
 

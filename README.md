@@ -27,12 +27,19 @@ npx github:cendysaputra/deflow skills
 | Tanpa mode | Folder `wordpress/` dan `laravel/`, `RUNCLOUD.md` langsung di root |
 | `skills` | Folder `skills/` di root. Dipasang terpisah, misalnya untuk skill `scan-unused` di stack WordPress |
 
-File yang sudah ada di project tidak ditimpa, hanya ditampilkan sebagai `skip`.
+Perintah yang sama dipakai untuk memasang pertama kali maupun memperbarui. Kalau file DeFlow sudah ada di project, file itu diperbarui ke versi terbaru, bukan dibuat duplikatnya:
+
+| Status | Arti |
+|---|---|
+| `baru` | File belum ada di project, lalu disalin |
+| `update` | File sudah ada dan isinya berbeda, lalu ditimpa dengan versi terbaru |
+| `sama` | File sudah ada dan isinya sama, tidak ditulis ulang |
+
+Karena file yang berbeda ditimpa, catatan khusus project jangan ditulis di file DeFlow (`AGENT.md`, `RULES.md`, `PLAN.md`, `RUNCLOUD.md`, `skills/`). Tulis di `docs/project.md`. Jalankan dengan `--dry-run` dulu untuk melihat file mana yang akan diperbarui.
 
 | Flag | Fungsi |
 |---|---|
-| `--force`, `-f` | Timpa file yang sudah ada |
-| `--dry-run` | Tampilkan file yang akan disalin tanpa menulis apa pun |
+| `--dry-run` | Tampilkan file yang akan dipasang atau diperbarui tanpa menulis apa pun |
 | `--help`, `-h` | Tampilkan cara pakai |
 
 ## Isi repo
