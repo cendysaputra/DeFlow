@@ -422,7 +422,7 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 6. Pengecualian: teks yang ukurannya tidak ada di Typography Astra (misalnya label kecil atau angka besar), dan heading yang ukurannya berbeda dari levelnya, boleh pakai variabel ukuran sendiri di `variables.css` lewat class ukuran, misalnya `.text-h3`. Hanya untuk kasus ini, ukuran tablet dan mobile ditulis di `variables.css` lewat media query.
 7. `variables.css` hanya untuk nilai yang tidak ada di Customizer: spacing, radius, shadow, lebar inner dan gutter, serta durasi dan easing animasi.
 8. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
-9. Setting Customizer tersimpan di database (option `astra-settings`), bukan di file. Backup dulu sebelum mengubahnya (lihat `PLAN.md` tahap 2.2).
+9. Setting Customizer tersimpan di database (option `astra-settings`), bukan di file.
 
 ## Ukuran
 

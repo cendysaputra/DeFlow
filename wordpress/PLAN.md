@@ -171,19 +171,14 @@ imajiner-core/
 
 ### 2.2 Global style
 
-1. Backup dulu setting Astra:
-   ```bash
-    mkdir -p docs/backup
-    wp option get astra-settings --format=json > docs/backup/astra-settings.json
-   ```
-2. Atur style global di Customizer Astra sesuai design:
+1. Atur style global di Customizer Astra sesuai design:
    1. Global, Colors: isi Global Palette dengan warna dari design. Catat pembagian `--ast-global-color-0` sampai `8` di `docs/project.md`.
    2. Global, Typography: font dan ukuran body serta H1 sampai H6 untuk desktop, tablet, dan mobile sesuai tabel di `RULES.md`.
    3. Global, Buttons: warna, font, padding, radius, dan hover button.
    4. Global, Container: lebar container, diisi sama dengan lebar canvas design.
-3. Isi `variables.css` hanya dengan nilai yang tidak ada di Customizer: spacing, radius, shadow, dan durasi animasi. Warna, font, ukuran font, dan button tidak ditulis di sini.
-4. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
-5. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
+2. Isi `variables.css` hanya dengan nilai yang tidak ada di Customizer: spacing, radius, shadow, dan durasi animasi. Warna, font, ukuran font, dan button tidak ditulis di sini.
+3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
+4. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
 
 ### 2.3 Struktur dan field ACF
 
