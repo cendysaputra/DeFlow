@@ -16,8 +16,9 @@ Tentukan stack dari isi root project, jangan tanya user:
 2. Urutan baca di folder stack: `AGENT.md`, lalu `RULES.md`, lalu `PLAN.md`.
 3. Jangan membaca seluruh file sekaligus kalau tidak perlu. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
 4. Folder `skills/` hanya dibuka saat `PLAN.md` memanggil skill-nya, bukan di awal.
-5. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
-6. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
+5. `runcloud/RUNCLOUD.md` hanya dibuka saat deploy ke server yang dikelola RunCloud.
+6. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
+7. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
 
 | Skill | Stack | Dibuka saat |
 |---|---|---|
