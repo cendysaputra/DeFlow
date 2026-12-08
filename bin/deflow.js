@@ -17,7 +17,6 @@ const MODES = {
     sources: [
       { dir: 'wordpress', layout: 'flat', stack: true },
       { dir: 'runcloud', layout: 'flat' },
-      { dir: 'skills', layout: 'folder' },
     ],
   },
   laravel: {
@@ -25,6 +24,11 @@ const MODES = {
     sources: [
       { dir: 'laravel', layout: 'flat', stack: true },
       { dir: 'runcloud', layout: 'flat' },
+    ],
+  },
+  skills: {
+    label: 'skills',
+    sources: [
       { dir: 'skills', layout: 'folder' },
     ],
   },
@@ -34,7 +38,6 @@ const MODES = {
       { dir: 'wordpress', layout: 'folder', stack: true },
       { dir: 'laravel', layout: 'folder', stack: true },
       { dir: 'runcloud', layout: 'flat' },
-      { dir: 'skills', layout: 'folder' },
     ],
   },
 };
@@ -44,12 +47,13 @@ const ALIASES = { wordpress: 'wp' };
 function printHelp() {
   console.log([
     'Cara pakai:',
-    '  npx github:cendysaputra/deflow <mode> [opsi]',
+    '  npx github:cendysaputra/deflow [mode] [opsi]',
     '',
     'Mode:',
-    '  wp, wordpress   Isi wordpress/ dan runcloud/ disalin ke root project, skills/ sebagai folder',
-    '  laravel         Isi laravel/ dan runcloud/ disalin ke root project, skills/ sebagai folder',
-    '  all             wordpress/ dan laravel/ sebagai folder, isi runcloud/ ke root, skills/ sebagai folder',
+    '  (tanpa mode)    wordpress/ dan laravel/ sebagai folder, isi runcloud/ ke root project',
+    '  wp, wordpress   Isi wordpress/ dan runcloud/ disalin ke root project',
+    '  laravel         Isi laravel/ dan runcloud/ disalin ke root project',
+    '  skills          Folder skills/ disalin ke root project',
     '',
     'Opsi:',
     '  -f, --force     Timpa file yang sudah ada',
@@ -67,16 +71,17 @@ const flags = {
 };
 const positional = args.filter((arg) => !arg.startsWith('-'));
 
-if (flags.help || positional.length === 0) {
+if (flags.help) {
   printHelp();
   process.exit(0);
 }
 
-const modeArg = positional[0].toLowerCase();
+// Tanpa mode berarti semua stack
+const modeArg = positional.length === 0 ? 'all' : positional[0].toLowerCase();
 const mode = MODES[ALIASES[modeArg] || modeArg];
 
 if (!mode) {
-  console.error('Error: mode "' + positional[0] + '" tidak dikenal. Pakai "wp", "laravel", atau "all".');
+  console.error('Error: mode "' + positional[0] + '" tidak dikenal. Pakai "wp", "laravel", "skills", atau tanpa mode.');
   console.error('');
   printHelp();
   process.exit(1);

@@ -2,6 +2,39 @@
 
 Standar kerja untuk agent AI (Claude Code, Codex, Cursor, atau lainnya) yang membangun website dari design Figma atau HTML. Isinya aturan, alur kerja, dan skill yang dibaca agent, supaya hasil setiap project konsisten.
 
+## Installation
+
+Jalankan dari root project, yaitu folder yang berisi `wp-config.php` atau file `artisan`. Butuh Node.js 14 ke atas.
+
+```bash
+# WordPress
+npx github:cendysaputra/deflow wp
+
+# Laravel
+npx github:cendysaputra/deflow laravel
+
+# WordPress dan Laravel
+npx github:cendysaputra/deflow
+
+# Skill agent
+npx github:cendysaputra/deflow skills
+```
+
+| Mode | Hasil di project |
+|---|---|
+| `wp` (alias `wordpress`) | File stack WordPress (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root |
+| `laravel` | File stack Laravel (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root |
+| Tanpa mode | Folder `wordpress/` dan `laravel/`, `RUNCLOUD.md` langsung di root |
+| `skills` | Folder `skills/` di root. Dipasang terpisah, misalnya untuk skill `scan-unused` di stack WordPress |
+
+File yang sudah ada di project tidak ditimpa, hanya ditampilkan sebagai `skip`.
+
+| Flag | Fungsi |
+|---|---|
+| `--force`, `-f` | Timpa file yang sudah ada |
+| `--dry-run` | Tampilkan file yang akan disalin tanpa menulis apa pun |
+| `--help`, `-h` | Tampilkan cara pakai |
+
 ## Isi repo
 
 ```
@@ -65,35 +98,6 @@ Skill dipanggil dari `PLAN.md` WordPress di tahap 2.7 (setiap halaman selesai) d
 | 5. Deploy | Siapkan file database dan file project, lalu upload ke server. Di WordPress, upload dilakukan agent lewat SSH |
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress tiap project dicatat di `docs/project.md` di dalam project.
-
-## Installation
-
-Jalankan dari root project, yaitu folder yang berisi `wp-config.php` atau file `artisan`. Butuh Node.js 14 ke atas.
-
-```bash
-# WordPress
-npx github:cendysaputra/deflow wp
-
-# Laravel
-npx github:cendysaputra/deflow laravel
-
-# WordPress dan Laravel
-npx github:cendysaputra/deflow all
-```
-
-| Mode | Hasil di project |
-|---|---|
-| `wp` (alias `wordpress`) | File stack WordPress (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
-| `laravel` | File stack Laravel (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
-| `all` | Folder `wordpress/` dan `laravel/`, `RUNCLOUD.md` langsung di root, `skills/` sebagai folder |
-
-File yang sudah ada di project tidak ditimpa, hanya ditampilkan sebagai `skip`.
-
-| Flag | Fungsi |
-|---|---|
-| `--force`, `-f` | Timpa file yang sudah ada |
-| `--dry-run` | Tampilkan file yang akan disalin tanpa menulis apa pun |
-| `--help`, `-h` | Tampilkan cara pakai |
 
 ## Cara pakai
 
