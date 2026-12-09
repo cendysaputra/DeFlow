@@ -349,7 +349,7 @@ Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya
 
 1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
 2. Komentar di dalam code hanya 2 sampai 3 kata sebagai penanda bagian, pakai bahasa Indonesia, misalnya `// Slider testimoni`. Aturan lengkapnya ada di bagian Komentar di code.
-3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
+3. Jangan menulis blok penjelasan atau "Catatan:" di akhir file. Penjelasan cara kerja, cara memanggil komponen, atau alasan sebuah keputusan ditulis di `docs/project.md`, bukan di file code.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
 5. Styling ditulis dengan class utility Tailwind langsung di Blade (lihat bagian Tailwind CSS). Class custom hanya untuk `@utility` dan penanda kondisi, dengan format kebab-case.
 6. JavaScript pakai vanilla JS, kecuali memang butuh library.
@@ -371,7 +371,7 @@ Komentar hanya penanda bagian, 2 sampai 3 kata. Jangan menulis komentar bergaya 
 
 1. Satu komentar untuk satu blok. Jangan beri komentar di setiap baris.
 2. Kalau nama function, variabel, atau class sudah menjelaskan isinya, tidak perlu komentar sama sekali.
-3. Pengecualian: header file yang diwajibkan sistem, misalnya header `style.css` theme dan `Template Name`, serta alasan pengecualian aturan yang memang diminta ditulis di komentar.
+3. Tidak ada blok komentar penjelasan di awal maupun di akhir file, termasuk di Blade component dan section.
 4. Komentar bawaan dari code Figma MCP, file HTML sumber, atau boilerplate dihapus, tidak disalin.
 
 Contoh:
@@ -383,12 +383,6 @@ Contoh:
         <h1 class="text-h1 text-heading">{{ $values['hm_hero_judul'] }}</h1>
     </div>
 </section>
-
-{{--
-Catatan:
-Background hero diambil dari field hm_hero_video.
-Kalau video kosong, pakai hm_hero_gambar.
---}}
 ```
 
 ## Tailwind CSS
@@ -400,7 +394,7 @@ Semua styling memakai Tailwind CSS v4. Tidak ada file CSS per halaman atau per k
 3. Responsive ditulis dengan varian project: `max-tablet:` dan `max-mobile:`. Desktop jadi gaya dasar, lalu tablet dan mobile menimpanya.
 4. Pola yang berulang dibuat jadi Blade component, misalnya `<x-button>` dan `<x-card>`, agar deretan class tidak disalin ke banyak file.
 5. `@utility` di `app.css` hanya untuk pola dasar yang dipakai di hampir semua section: `section`, `container`, dan `btn`.
-6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di komentar.
+6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di `docs/project.md`.
 7. Kondisi dari JavaScript ditulis dengan class `is-*` dan varian Tailwind, misalnya `class="hidden [&.is-open]:block"`, atau atribut `data-*` dengan varian `data-[state=open]:`.
 
 ### Penamaan class custom
