@@ -15,13 +15,6 @@ npx github:cendysaputra/deflow           # WordPress dan Laravel
 npx github:cendysaputra/deflow skills    # Skill agent
 ```
 
-| Mode | Hasil di project |
-|---|---|
-| `wp` (alias `wordpress`) | Isi `wordpress/` dan `RUNCLOUD.md` di root |
-| `laravel` | Isi `laravel/` dan `RUNCLOUD.md` di root |
-| Tanpa mode | Folder `wordpress/` dan `laravel/`, plus `RUNCLOUD.md` di root |
-| `skills` | Folder `skills/` di root |
-
 Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati. Karena itu, catatan khusus project ditulis di `docs/project.md`, bukan di file DeFlow. Pakai `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
 
 ## Cara pakai
