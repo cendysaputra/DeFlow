@@ -10,8 +10,9 @@ Sebelum mulai:
 | `RULES.md`                    | Aturan WordPress, ACF, penulisan code, dan style CSS |
 | `PLAN.md`                     | Alur kerja dari Step 1 Design sampai Step 5 Deploy   |
 | `skills/scan-unused/SKILL.md` | Skill untuk cari dan hapus code yang tidak terpakai  |
+| `RUNCLOUD.md` | Panduan RunCloud API. Dibaca hanya saat deploy ke server yang dikelola RunCloud |
 
-Empat file ini berlaku untuk semua project. Folder `skills/` disalin ke root project bersama folder `wordpress/`. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+File-file ini berlaku untuk semua project. Folder `skills/` dipasang terpisah ke root project dengan `npx github:cendysaputra/deflow skills`. Kalau belum ada saat dibutuhkan, minta user menjalankan perintah itu. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
 
 ## Peran agent
 

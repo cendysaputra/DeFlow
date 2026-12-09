@@ -191,8 +191,8 @@ imajiner-core/
    ```
    Kalau ada halaman berita atau artikel, atur juga halaman Posts: `wp option update page_for_posts {id halaman berita}`.
 2. Buat custom post type dan taxonomy lewat ACF sesuai hasil tahap 1.4 dan aturan custom post di `RULES.md`. Berita dan artikel memakai Posts bawaan WordPress. Setelah itu jalankan `wp rewrite flush`.
-3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di paling atas, dan field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
-4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action).
+3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
 5. Buat form di Contact Form 7 sesuai design, lalu sediakan field ACF Post Object untuk memilih form-nya.
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
 
@@ -239,7 +239,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
 9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
 10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-11. Jalankan skill `scan-unused` (`skills/scan-unused/SKILL.md`) untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user.
+11. Jalankan skill `scan-unused` (`skills/scan-unused/SKILL.md`) untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau file skill itu belum ada di project, minta user menjalankan `npx github:cendysaputra/deflow skills` dulu.
 12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
@@ -262,7 +262,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Video tampil lewat embed, bukan file di Media Library. Embed yang tidak langsung terlihat pakai `loading="lazy"`.
-3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer versi gratis ([download](https://downloads.wordpress.org/plugin/shortpixel-image-optimiser.latest-stable.zip), slug `shortpixel-image-optimiser`). API key atau lisensinya diinput sendiri oleh user. Formatnya tidak harus WebP.
+3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer versi gratis ([download](https://downloads.wordpress.org/plugin/shortpixel-image-optimiser.latest-stable.zip), slug `shortpixel-image-optimiser`). API key atau lisensinya diinput sendiri oleh user. Kalau API key belum diisi, minta user mengisinya dulu, karena ShortPixel tidak bisa compress tanpa itu. Formatnya tidak harus WebP.
 4. Saat mengganti gambar dengan versi compress, alt dan field yang memakainya jangan sampai berubah.
 
 ### 3.3 SEO
@@ -313,23 +313,28 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
    2. Plugin yang tidak dipakai sudah dihapus (izin dulu). Theme bawaan WordPress dibiarkan.
    3. Maintenance mode SeedProd dalam keadaan mati, kecuali user meminta tetap aktif.
    4. URL site lokal dicatat di `docs/project.md` (`wp option get siteurl`).
-4. Buat dua file di root project, yaitu folder yang berisi `wp-config.php`. `wp-config.php` lokal tidak ikut karena server memakai config sendiri. Folder `docs/` dan folder panduan agent (`wordpress/` dan `skills/`) juga tidak ikut, agar tidak terbuka di server:
+4. Buat dua file di root project, yaitu folder yang berisi `wp-config.php`. `wp-config.php` lokal tidak ikut karena server memakai config sendiri. Folder `docs/`, `.git`, dan semua file panduan agent juga tidak ikut, agar tidak bisa dibuka orang lewat domain:
    ```bash
     wp db export database.sql
-    tar -czf project.tar.gz --exclude=./wp-config.php --exclude=./database.sql --exclude=./project.tar.gz --exclude=./docs --exclude=./wordpress --exclude=./skills .
+    tar -czf project.tar.gz \
+      --exclude=./wp-config.php --exclude=./database.sql --exclude=./project.tar.gz \
+      --exclude=./docs --exclude=./.git --exclude=./.claude \
+      --exclude=./AGENT.md --exclude=./RULES.md --exclude=./PLAN.md --exclude=./RUNCLOUD.md --exclude=./SUNRICE.md \
+      --exclude=./wordpress --exclude=./laravel --exclude=./runcloud --exclude=./skills .
    ```
-5. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
+5. Pastikan kedua file berhasil dibuat dan ukurannya wajar. Cek isi arsip tidak memuat file panduan: `tar -tzf project.tar.gz | grep -E '^\./(AGENT|RULES|PLAN|RUNCLOUD)\.md|^\./(docs|skills|wordpress)/'` harus kosong.
 
 ### 5.2 Akses server lewat SSH
 
-1. Minta data akses SSH ke user: host, port, username, dan folder tujuan (document root domain). Kalau folder tujuan belum ada di server, agent yang membuatnya di tahap 5.3. Login pakai SSH key atau password dari user.
-2. Data akses dan password tidak ditulis di repo, `docs/project.md`, atau file lain.
-3. Tes koneksi (izin dulu):
+1. Kalau server dikelola RunCloud, baca `RUNCLOUD.md` dulu untuk menyiapkan web app, database, dan akses SSH. Folder tujuannya adalah `rootPath` dari RunCloud.
+2. Minta data akses SSH ke user: host, port, username, dan folder tujuan (document root domain). Kalau folder tujuan belum ada di server, agent yang membuatnya di tahap 5.3. Login pakai SSH key atau password dari user.
+3. Data akses dan password tidak ditulis di repo, `docs/project.md`, atau file lain.
+4. Tes koneksi (izin dulu):
    ```bash
     ssh -p {port} {user}@{host} "pwd && wp --info"
    ```
-4. Kalau SSH gagal (ditolak, timeout, atau user tidak punya akses), berhenti dan laporkan ke user: host dan user yang dicoba, serta pesan error-nya. Jangan mencoba cara lain seperti FTP atau panel hosting tanpa arahan user.
-5. Kalau SSH berhasil tapi WP-CLI tidak tersedia di server, laporkan juga ke user sebelum lanjut.
+5. Kalau SSH gagal (ditolak, timeout, atau user tidak punya akses), berhenti dan laporkan ke user: host dan user yang dicoba, serta pesan error-nya. Jangan mencoba cara lain seperti FTP atau panel hosting tanpa arahan user.
+6. Kalau SSH berhasil tapi WP-CLI tidak tersedia di server, laporkan juga ke user sebelum lanjut.
 
 ### 5.3 Upload dan setup di server
 
@@ -350,13 +355,19 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
     wp db import ~/database.sql
    ```
    Kalau prefix tabel di lokal bukan `wp_`, tambahkan `--dbprefix={prefix}` saat `wp config create`.
-5. Ganti URL lokal ke domain asli: `wp search-replace '{url lokal}' '{url domain}' --all-tables`.
+5. Ganti URL lokal ke domain asli. Jalankan dulu dengan `--dry-run` untuk melihat jumlah perubahan, lalu tanpa `--dry-run`:
+   ```bash
+    wp search-replace '{url lokal}' '{url domain}' --all-tables --skip-columns=guid --dry-run
+    wp search-replace '{url lokal}' '{url domain}' --all-tables --skip-columns=guid
+   ```
+   URL domain memakai `https://` kalau SSL sudah terpasang.
 6. Pastikan `WP_DEBUG` bernilai `false`, lalu jalankan `wp rewrite flush`.
 7. Izinkan mesin pencari (izin dulu): `wp option update blog_public 1`, lalu cek `/robots.txt` sesuai `RULES.md`.
 8. Password user `imajiner` di server diatur manual oleh user. Agent tidak mengubahnya.
 9. Aktifkan plugin cache seperti LiteSpeed Cache kalau servernya mendukung (izin dulu).
 10. Hapus `project.tar.gz` dan `database.sql` dari server dan dari root project lokal.
-11. Buka semua halaman di domain asli untuk memastikan tidak ada yang rusak, lalu laporkan hasilnya ke user beserta daftar plugin yang aktif.
+11. Pastikan file panduan tidak bisa dibuka dari domain: `{url domain}/AGENT.md`, `/RULES.md`, `/PLAN.md`, dan `/docs/project.md` harus 404.
+12. Buka semua halaman di domain asli untuk memastikan tidak ada yang rusak, lalu laporkan hasilnya ke user beserta daftar plugin yang aktif.
 
 ## Halaman dianggap selesai
 

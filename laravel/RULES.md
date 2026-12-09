@@ -23,6 +23,7 @@ Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pem
 1. Tanda `-` tidak boleh dipakai di nama function dan variabel PHP, karena dibaca sebagai tanda kurang.
 2. Nama field CMS tidak memakai prefix project, tetapi kode halaman (lihat Penamaan field).
 3. Class dan Blade component bawaan project (misalnya `<x-button>`, `section`, `btn`) tidak perlu prefix, karena tidak berisiko bentrok.
+4. Contoh code di file ini memakai prefix `np` dan variabel `$values`. Ganti prefix dengan milik project, dan sesuaikan nama variabel dengan cara CMS mengirim data ke template.
 
 ## Susunan file
 
@@ -122,9 +123,10 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 4. Collection dan taxonomy dibuat lewat CMS, bukan dengan model dan migration sendiri.
 5. Rename field lewat cara resmi CMS supaya nilainya ikut pindah.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
-7. Output di-escape dengan `{{ }}`. Rich text sudah dibersihkan saat disimpan, jadi dicetak dengan `{!! !!}`. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
+7. Output di-escape dengan `{{ }}`. Rich text dicetak dengan `{!! !!}` hanya kalau CMS sudah membersihkannya saat disimpan (cek di dokumentasinya). Kalau tidak, bersihkan dulu. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
 8. Halaman 404, maintenance, search, dan konten global juga punya field sendiri.
 9. Tipe dan format tiap field mengikuti dokumentasi CMS yang dipakai.
+10. Video tidak diupload ke media library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video berisi link-nya.
 
 ### Tampil dan sembunyi
 
@@ -135,13 +137,13 @@ Berlaku di semua halaman, collection, dan konten global.
 1. Setiap section punya satu field toggle bertipe boolean, dengan default aktif.
 2. Toggle aktif berarti section tampil. Toggle nonaktif berarti section tidak dirender sama sekali di frontend, termasuk pembungkusnya.
 3. Nama field toggle memakai pola `{kode halaman}_tampil_{section}`, misalnya `hm_tampil_komunitas`.
-4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
+4. Toggle ditaruh di bawah semua field isi section itu, dengan label "Show". Jangan ditaruh di atas field. Urutan grup field section: field isi, toggle "Show", lalu "Section ID".
 5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
 
 **ID section**
 
 1. Setiap section punya satu field teks untuk ID, default kosong.
-2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
 4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
 5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
@@ -187,7 +189,7 @@ Contoh:
     </section>
 @endif
 
-{{-- Paling bawah template halaman --}}
+{{-- Teks tambahan --}}
 <x-section-text :text="$values['hm_teks_tambahan'] ?? null" />
 ```
 
@@ -321,20 +323,56 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 | `<ul>` `<ol>` | List dan grid item |
 | `<div>` | Pembungkus layout yang tidak punya makna |
 
-1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
+1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
 3. Semua gambar punya alt. Semua input form punya `<label>`.
 4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di layout utama.
 
+### Hierarki heading
+
+Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya, di setiap halaman termasuk listing, detail, 404, search, dan maintenance.
+
+| Level | Dipakai untuk |
+|---|---|
+| `<h1>` | Judul utama halaman, satu kali per halaman. Biasanya judul hero atau judul entry |
+| `<h2>` | Judul tiap section |
+| `<h3>` | Judul di dalam section, misalnya judul card, item FAQ, atau sub bagian |
+| `<h4>` sampai `<h6>` | Sub bagian di bawahnya, kalau memang ada |
+
+1. Urutan heading tidak boleh loncat, misalnya dari `<h2>` langsung ke `<h4>`.
+2. Level heading ditentukan oleh struktur konten, bukan ukuran visual di design. Kalau ukurannya berbeda dari level heading, levelnya tetap dan ukurannya diatur dengan class ukuran, misalnya `<h2 class="text-h3">`.
+3. Teks kecil di atas judul (eyebrow, label, kategori) bukan heading. Pakai `<p>` atau `<span>`.
+4. Komponen yang punya judul (card, accordion) menerima prop level heading, agar levelnya sesuai tempat komponen itu dipakai.
+5. Header, footer, dan menu tidak memakai heading, kecuali memang judul.
+
 ## Penulisan code
 
 1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
-2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
-3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
+2. Komentar di dalam code hanya 2 sampai 3 kata sebagai penanda bagian, pakai bahasa Indonesia, misalnya `// Slider testimoni`. Aturan lengkapnya ada di bagian Komentar di code.
+3. Jangan menulis blok penjelasan atau "Catatan:" di akhir file. Penjelasan cara kerja, cara memanggil komponen, atau alasan sebuah keputusan ditulis di `docs/project.md`, bukan di file code.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
 5. Styling ditulis dengan class utility Tailwind langsung di Blade (lihat bagian Tailwind CSS). Class custom hanya untuk `@utility` dan penanda kondisi, dengan format kebab-case.
 6. JavaScript pakai vanilla JS, kecuali memang butuh library.
 7. Logic tidak ditulis di template. Template hanya menampilkan data, pengolahan data ada di controller, helper, atau view composer.
+
+### Komentar di code
+
+Komentar hanya penanda bagian, 2 sampai 3 kata. Jangan menulis komentar bergaya AI (AI slop).
+
+| Jangan | Contoh yang dilarang |
+|---|---|
+| Menjelaskan ulang apa yang sudah jelas dari code | `// Loop setiap item lalu tampilkan` |
+| Kalimat panjang atau lebih dari satu baris | `// Fungsi ini bertanggung jawab untuk mengambil data dan ...` |
+| Menceritakan proses atau perubahan | `// Diperbaiki sesuai permintaan`, `// Sekarang pakai flex`, `// Ditambahkan untuk fix bug` |
+| Catatan untuk user atau untuk diri sendiri | `// Catatan: pastikan field sudah diisi`, `// TODO: rapikan nanti` |
+| Hiasan | Emoji, garis pemisah `=====` atau `-----`, huruf kapital semua, banner ASCII |
+| Docblock otomatis di setiap function | `@param` dan `@return` yang hanya mengulang nama variabel |
+| Komentar penutup tag | `<!-- end hero -->`, `// end if` |
+
+1. Satu komentar untuk satu blok. Jangan beri komentar di setiap baris.
+2. Kalau nama function, variabel, atau class sudah menjelaskan isinya, tidak perlu komentar sama sekali.
+3. Tidak ada blok komentar penjelasan di awal maupun di akhir file, termasuk di Blade component dan section.
+4. Komentar bawaan dari code Figma MCP, file HTML sumber, atau boilerplate dihapus, tidak disalin.
 
 Contoh:
 
@@ -345,12 +383,6 @@ Contoh:
         <h1 class="text-h1 text-heading">{{ $values['hm_hero_judul'] }}</h1>
     </div>
 </section>
-
-{{--
-Catatan:
-Background hero diambil dari field hm_hero_video.
-Kalau video kosong, pakai hm_hero_gambar.
---}}
 ```
 
 ## Tailwind CSS
@@ -362,7 +394,7 @@ Semua styling memakai Tailwind CSS v4. Tidak ada file CSS per halaman atau per k
 3. Responsive ditulis dengan varian project: `max-tablet:` dan `max-mobile:`. Desktop jadi gaya dasar, lalu tablet dan mobile menimpanya.
 4. Pola yang berulang dibuat jadi Blade component, misalnya `<x-button>` dan `<x-card>`, agar deretan class tidak disalin ke banyak file.
 5. `@utility` di `app.css` hanya untuk pola dasar yang dipakai di hampir semua section: `section`, `container`, dan `btn`.
-6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di komentar.
+6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di `docs/project.md`.
 7. Kondisi dari JavaScript ditulis dengan class `is-*` dan varian Tailwind, misalnya `class="hidden [&.is-open]:block"`, atau atribut `data-*` dengan varian `data-[state=open]:`.
 
 ### Penamaan class custom
@@ -490,7 +522,9 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Setiap gambar punya atribut `width` dan `height` agar layout tidak bergeser saat dimuat.
 3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
-4. Video yang tidak langsung terlihat saat halaman dibuka pakai `preload="none"`.
+4. Video tidak diupload ke media library. User mengupload video ke YouTube, Vimeo, atau platform lain, lalu agent hanya memasang embed dari link di field CMS.
+5. Embed video (`<iframe>`) yang tidak langsung terlihat saat halaman dibuka pakai `loading="lazy"`. Sumber embed didaftarkan di CSP (`frame-src`).
+6. Kalau link video belum ada, tanyakan ke user. Jangan memakai file video lokal sebagai pengganti.
 
 ## Fitur dan library
 

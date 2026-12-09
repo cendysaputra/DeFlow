@@ -68,3 +68,4 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
 1. Di server, setelah `composer install`, jalankan juga `php artisan sunrice:assets`.
 2. Pastikan `docs/structure.json` sudah sama dengan struktur CMS terakhir.
 3. User admin di server dibuat atau diatur sendiri oleh user dengan `php artisan sunrice:make-admin`.
+4. Selama development, sembunyikan website dari mesin pencari dengan `SUNRICE_NOINDEX=true` di `.env`. Di production nilainya `false` atau dihapus.

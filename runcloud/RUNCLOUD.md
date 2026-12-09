@@ -86,9 +86,10 @@ Urutan ini menyiapkan server sebelum file project di-upload. Setiap langkah yang
 3. **Cek web app.** Panggil `GET /servers/{serverId}/webapps` dan pastikan belum ada web app dengan nama atau domain yang sama. Kalau sudah ada, berhenti dan tanyakan ke user.
 4. **Buat web app.** Untuk project yang dibuat di lokal, pakai web app custom (`POST .../webapps/custom`), bukan installer WordPress, karena file dan database dibawa dari lokal.
    - Field wajib: `name` dan `domainName`.
-   - Isi juga `user` (id system user dari langkah 2) dan `phpVersion` (pilih dari `GET .../php/version`, format seperti `php83rc`).
+   - Isi juga `user` (id system user dari langkah 2) dan `phpVersion` (pilih dari `GET .../php/version`, format seperti `php83rc`). Pilih versi yang sesuai syarat stack, misalnya PHP 8.4 untuk Laravel.
+   - Untuk Laravel, folder publik web app harus `public/`. Cek nama field-nya di docs `api-8617092` sebelum mengisi.
    - Simpan `id` dan `rootPath` dari response. Folder tujuan project otomatis dibuat RunCloud di `rootPath`, biasanya `/home/{system user}/webapps/{nama web app}`.
-5. **Buat database.** Nama database dan user database memakai format `nameProject` (camelCase diawali huruf kecil).
+5. **Buat database.** Langkah ini hanya untuk project yang memakai MySQL, misalnya WordPress. Project Laravel dengan SQLite melewatinya. Nama database dan user database memakai format `nameProject` (camelCase diawali huruf kecil).
    1. Cek dulu di `GET .../databases` bahwa nama itu belum dipakai.
    2. `POST .../databases` dengan `name`. Simpan `id` dari response.
    3. `POST .../databaseusers` dengan `username` dan `password`. Simpan `id` dari response.

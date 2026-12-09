@@ -18,6 +18,8 @@ Tentukan stack dari isi root project, jangan tanya user:
 4. Folder `skills/` hanya dibuka saat `PLAN.md` memanggil skill-nya, bukan di awal.
 5. `runcloud/RUNCLOUD.md` hanya dibuka saat deploy ke server yang dikelola RunCloud.
 6. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
+7. Kalau panduan dipasang dengan installer mode `wp` atau `laravel`, file stack (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` ada langsung di root project, tanpa folder `wordpress/`, `laravel/`, atau `runcloud/`. Path di panduan dibaca relatif ke lokasi file itu.
+8. Folder `skills/` dipasang terpisah. Kalau `PLAN.md` memanggil skill yang belum ada, minta user menjalankan `npx github:cendysaputra/deflow skills`.
 7. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
 
 | Skill | Stack | Dibuka saat |
@@ -48,8 +50,9 @@ Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ik
 1. Clean code: nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
 2. HTML5 semantik, satu `<h1>` per halaman, dan urutan heading tidak loncat.
 3. Class dan id pakai format kebab-case.
-4. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
-5. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
+4. Komentar di code hanya 2 sampai 3 kata sebagai penanda bagian. Jangan menulis komentar bergaya AI (AI slop): tidak menjelaskan ulang code, tidak menceritakan perubahan, tanpa emoji dan garis hiasan.
+5. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
+6. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
 
 **Izin dan keamanan**
 
