@@ -18,7 +18,7 @@ Di project hanya ada `docs/project.md`, berisi catatan dan progress project itu.
 
 1. Siapkan project lokal: LocalWP untuk WordPress, Laravel Herd untuk Laravel.
 2. Jalankan agent dari root project (folder berisi `wp-config.php` atau `artisan`).
-3. Panggil `/imj-core`. Skill menentukan stack sendiri dan hanya membuka panduan stack itu.
+3. Panggil skill sesuai stack: `/imj-core-wp` untuk WordPress atau `/imj-core-laravel` untuk Laravel.
 4. Berikan link Figma atau lokasi file HTML saat diminta.
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress dicatat di `docs/project.md`.
@@ -26,22 +26,21 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress d
 ## Isi repo
 
 ```
-skills/imj-core/            Skill utama, dipanggil dengan /imj-core
-  SKILL.md                  Titik awal: menentukan stack dan aturan umum
-  wordpress/                AGENT.md, RULES.md, PLAN.md untuk stack WordPress
-  laravel/                  Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
-  runcloud/                 RUNCLOUD.md, panduan RunCloud API v3 saat deploy
-skills/imj-scan-unused/     Skill WordPress untuk mencari dan menghapus code tidak terpakai
-bin/deflow.js               Installer
+skills/
+  imj-core-wp/         /imj-core-wp       SKILL.md, RULES.md, PLAN.md untuk WordPress
+  imj-core-laravel/    /imj-core-laravel  Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
+  imj-core-runcloud/   /imj-core-runcloud Panduan RunCloud API v3 saat deploy
+  imj-core-unused/     /imj-core-unused   Cari dan hapus code tidak terpakai (WordPress dan Laravel)
+bin/deflow.js                             Installer
 ```
 
-Di setiap stack, `AGENT.md` berisi peran dan cara kerja agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap.
+Di skill stack, `SKILL.md` berisi peran, cara kerja, dan aturan umum agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap. RunCloud dan scan code tidak terpakai juga dipanggil otomatis dari `PLAN.md` di tahap yang membutuhkan.
 
 ## Stack
 
-**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `skills/imj-core/wordpress/RULES.md`.
+**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `skills/imj-core-wp/RULES.md`.
 
-**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `skills/imj-core/laravel/SUNRICE.md`.
+**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `skills/imj-core-laravel/SUNRICE.md`.
 
 Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggle "Show".
 

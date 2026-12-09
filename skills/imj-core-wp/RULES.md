@@ -414,7 +414,7 @@ Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya
 
 ## Penulisan code
 
-1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai. Code yang tidak terpakai dicari dengan skill `imj-scan-unused` (lihat bagian Scan code tidak terpakai).
+1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai. Code yang tidak terpakai dicari dengan skill `imj-core-unused` (lihat bagian Scan code tidak terpakai).
 2. Komentar di dalam code hanya 2 sampai 3 kata sebagai penanda bagian, pakai bahasa Indonesia, misalnya `// Slider testimoni`. Aturan lengkapnya ada di bagian Komentar di code.
 3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
@@ -461,7 +461,7 @@ Kalau video kosong, pakai hm_hero_gambar.
 
 ## Scan code tidak terpakai
 
-CSS, JS, PHP, HTML, gambar dekorasi, dan variabel yang tidak dipakai lagi tidak boleh tertinggal di child theme. Pencariannya memakai skill `imj-scan-unused`.
+CSS, JS, PHP, HTML, gambar dekorasi, dan variabel yang tidak dipakai lagi tidak boleh tertinggal di child theme. Pencariannya memakai skill `imj-core-unused`.
 
 1. Scan dijalankan setiap satu halaman selesai (`PLAN.md` tahap 2.7) dan sekali lagi untuk seluruh theme di tahap Pengecekan (`PLAN.md` tahap 3.1).
 2. Hasil scan dilaporkan dulu ke user dalam bentuk tabel. Yang dihapus hanya item yang disetujui.

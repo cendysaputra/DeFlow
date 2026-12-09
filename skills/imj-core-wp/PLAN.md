@@ -239,7 +239,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
 9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
 10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-11. Jalankan skill `imj-scan-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
+11. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
 12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
@@ -253,7 +253,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
 4. Cek error PHP di `wp-content/debug.log` dan error di console browser.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
-6. Jalankan skill `imj-scan-unused` untuk seluruh child theme, lalu hapus code dan file sisa yang disetujui user. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
+6. Jalankan skill `imj-core-unused` untuk seluruh child theme, lalu hapus code dan file sisa yang disetujui user. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
 7. Cek maintenance mode SeedProd (izin dulu sebelum dinyalakan): nyalakan, buka website di browser yang tidak login (harus tampil halaman maintenance), lalu matikan lagi.
 8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
 9. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
@@ -324,7 +324,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 ### 5.2 Akses server lewat SSH
 
-1. Kalau server dikelola RunCloud, baca `../runcloud/RUNCLOUD.md` dulu untuk menyiapkan web app, database, dan akses SSH. Folder tujuannya adalah `rootPath` dari RunCloud.
+1. Kalau server dikelola RunCloud, jalankan skill `imj-core-runcloud` dulu untuk menyiapkan web app, database, dan akses SSH. Folder tujuannya adalah `rootPath` dari RunCloud.
 2. Minta data akses SSH ke user: host, port, username, dan folder tujuan (document root domain). Kalau folder tujuan belum ada di server, agent yang membuatnya di tahap 5.3. Login pakai SSH key atau password dari user.
 3. Data akses dan password tidak ditulis di repo, `docs/project.md`, atau file lain.
 4. Tes koneksi (izin dulu):
@@ -364,7 +364,7 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 8. Password user `imajiner` di server diatur manual oleh user. Agent tidak mengubahnya.
 9. Aktifkan plugin cache seperti LiteSpeed Cache kalau servernya mendukung (izin dulu).
 10. Hapus `project.tar.gz` dan `database.sql` dari server dan dari root project lokal.
-11. Pastikan file panduan tidak bisa dibuka dari domain: `{url domain}/AGENT.md`, `/RULES.md`, `/PLAN.md`, dan `/docs/project.md` harus 404.
+11. Pastikan catatan project tidak bisa dibuka dari domain: `{url domain}/docs/project.md` harus 404.
 12. Buka semua halaman di domain asli untuk memastikan tidak ada yang rusak, lalu laporkan hasilnya ke user beserta daftar plugin yang aktif.
 
 ## Halaman dianggap selesai
@@ -376,7 +376,7 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 5. Setiap section punya toggle "Show" dan field "Section ID", dan field kosong tidak menampilkan elemennya.
 6. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 7. Class dan id pakai format kebab-case.
-8. Tidak ada code, file, atau HTML yang tidak terpakai (sudah di-scan dengan `imj-scan-unused`).
+8. Tidak ada code, file, atau HTML yang tidak terpakai (sudah di-scan dengan `imj-core-unused`).
 9. Semua nilai pakai variabel CSS. Warna dari `var(--ast-global-color-N)`, font dan button dari Customizer Astra, tidak ada yang di-hardcode.
 10. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
 11. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.

@@ -15,7 +15,7 @@ function printHelp() {
     '  npx github:cendysaputra/deflow [opsi]',
     '',
     'Skill DeFlow dipasang ke ' + DEFAULT_TARGET + ', bukan ke project.',
-    'Setelah terpasang, panggil /imj-core dari root project.',
+    'Setelah terpasang, panggil /imj-core-wp atau /imj-core-laravel dari root project.',
     '',
     'Perintah yang sama dipakai untuk memperbarui. File yang sudah dihapus',
     'dari DeFlow ikut dihapus dari folder skill yang terpasang.',
@@ -56,7 +56,7 @@ if (dirIndex !== -1) {
 const positional = args.filter((arg, i) => !arg.startsWith('-') && i !== dirIndex + 1);
 
 if (positional.length > 0) {
-  console.warn('info     mode "' + positional[0] + '" tidak dipakai lagi. Semua stack ada di skill imj-core.');
+  console.warn('info     mode "' + positional[0] + '" tidak dipakai lagi. Semua skill DeFlow dipasang sekaligus.');
   console.warn('');
 }
 
@@ -165,5 +165,5 @@ console.log(
 );
 
 if (!flags.dryRun) {
-  console.log('Panggil /imj-core dari root project untuk mulai.');
+  console.log('Panggil /imj-core-wp atau /imj-core-laravel dari root project untuk mulai.');
 }

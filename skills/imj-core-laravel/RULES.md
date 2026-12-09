@@ -349,7 +349,7 @@ Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya
 
 ## Penulisan code
 
-1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai. Code yang tidak terpakai dicari dengan skill `imj-core-unused`.
 2. Komentar di dalam code hanya 2 sampai 3 kata sebagai penanda bagian, pakai bahasa Indonesia, misalnya `// Slider testimoni`. Aturan lengkapnya ada di bagian Komentar di code.
 3. Jangan menulis blok penjelasan atau "Catatan:" di akhir file. Penjelasan cara kerja, cara memanggil komponen, atau alasan sebuah keputusan ditulis di `docs/project.md`, bukan di file code.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.

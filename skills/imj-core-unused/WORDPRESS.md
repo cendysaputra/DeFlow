@@ -1,18 +1,12 @@
----
-name: imj-scan-unused
-description: Scan child theme Astra (Imajiner Core) untuk mencari CSS, JS, PHP, HTML, gambar, dan variabel yang tidak terpakai, lalu menghapusnya setelah user setuju. Pakai saat satu halaman selesai dibuat (PLAN.md tahap 2.7), di tahap Pengecekan (PLAN.md tahap 3.1), atau saat user minta "scan code tidak terpakai", "bersihkan code", atau "imj-scan-unused".
----
+# WORDPRESS.md
 
-# Scan code tidak terpakai
-
-Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke user, lalu menghapusnya setelah disetujui. Skill ini untuk stack WordPress. Aturan `wordpress/AGENT.md` dan `wordpress/RULES.md` di skill `imj-core` tetap berlaku.
+Scan code tidak terpakai di child theme Astra (Imajiner Core). Aturan di skill `imj-core-wp` tetap berlaku.
 
 ## Batas
 
 1. Yang di-scan hanya folder child theme: `wp-content/themes/imajiner-core/`.
 2. Jangan menyentuh core WordPress, plugin, theme Astra, dan isi database.
 3. Code di WPCode, Additional CSS, dan Astra Custom Layout hanya dicocokkan dengan catatan di `docs/project.md`. Yang tidak tercatat dilaporkan, tidak dihapus.
-4. Menghapus apa pun wajib izin user dulu (lihat `wordpress/AGENT.md` di skill `imj-core`, bagian Wajib izin dulu).
 
 ## Langkah
 
@@ -96,26 +90,6 @@ Hasil scan di atas hanya kandidat. Sebelum masuk laporan, cek lagi pengecualian 
 4. Class dari WordPress, Astra, dan plugin, misalnya `.current-menu-item`, `.sub-menu`, `.ast-*` (termasuk `ast-button`), `.swiper-*`, dan `.wpcf7-*` dari Contact Form 7.
 5. Variabel di `variables.css` yang dipakai lewat `calc()` atau variabel lain.
 6. `page-{slug}.php` yang slug halamannya ada di Pages, walaupun file itu tidak dipanggil code lain.
-
-Kalau ragu, masukkan ke laporan dengan status "perlu dicek", jangan dihapus.
-
-## Laporan
-
-Kirim laporan ini ke user, lalu berhenti dan tunggu persetujuan:
-
-```md
-## Scan code tidak terpakai
-
-| No | File | Yang tidak terpakai | Alasan | Status |
-|---|---|---|---|---|
-| 1 | assets/css/about.css | `.about-old-card` | Tidak ada di PHP dan JS | Aman dihapus |
-| 2 | inc/helpers.php | `np_format_date()` | Tidak dipanggil di mana pun | Aman dihapus |
-| 3 | assets/js/main.js | `data-tab` | Template tab belum dibuat | Perlu dicek |
-
-Hapus yang berstatus "Aman dihapus"?
-```
-
-Kalau tidak ada yang ditemukan, laporkan "Tidak ada code tidak terpakai" dan lanjut ke tahap berikutnya.
 
 ## Setelah disetujui
 
