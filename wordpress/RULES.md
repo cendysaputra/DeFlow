@@ -415,11 +415,30 @@ Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya
 ## Penulisan code
 
 1. Pakai clean code. Nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai. Code yang tidak terpakai dicari dengan skill `scan-unused` (lihat bagian Scan code tidak terpakai).
-2. Komentar di dalam code cukup 2 sampai 3 kata sebagai penanda, pakai bahasa Indonesia.
+2. Komentar di dalam code hanya 2 sampai 3 kata sebagai penanda bagian, pakai bahasa Indonesia, misalnya `// Slider testimoni`. Aturan lengkapnya ada di bagian Komentar di code.
 3. Kalau perlu penjelasan lebih, taruh di paling bawah file dengan kalimat pendek.
 4. Code ditulis rapi dan tidak bertumpuk. Beri satu baris kosong antar blok agar mudah dibaca.
 5. Class dan id pakai format kebab-case (lihat bagian Penamaan class).
 6. JavaScript pakai vanilla JS, kecuali memang butuh library.
+
+### Komentar di code
+
+Komentar hanya penanda bagian, 2 sampai 3 kata. Jangan menulis komentar bergaya AI (AI slop).
+
+| Jangan | Contoh yang dilarang |
+|---|---|
+| Menjelaskan ulang apa yang sudah jelas dari code | `// Loop setiap item lalu tampilkan` |
+| Kalimat panjang atau lebih dari satu baris | `// Fungsi ini bertanggung jawab untuk mengambil data dan ...` |
+| Menceritakan proses atau perubahan | `// Diperbaiki sesuai permintaan`, `// Sekarang pakai flex`, `// Ditambahkan untuk fix bug` |
+| Catatan untuk user atau untuk diri sendiri | `// Catatan: pastikan field sudah diisi`, `// TODO: rapikan nanti` |
+| Hiasan | Emoji, garis pemisah `=====` atau `-----`, huruf kapital semua, banner ASCII |
+| Docblock otomatis di setiap function | `@param` dan `@return` yang hanya mengulang nama variabel |
+| Komentar penutup tag | `<!-- end hero -->`, `// end if` |
+
+1. Satu komentar untuk satu blok. Jangan beri komentar di setiap baris.
+2. Kalau nama function, variabel, atau class sudah menjelaskan isinya, tidak perlu komentar sama sekali.
+3. Pengecualian: header file yang diwajibkan sistem, misalnya header `style.css` theme dan `Template Name`, serta alasan pengecualian aturan yang memang diminta ditulis di komentar.
+4. Komentar bawaan dari code Figma MCP, file HTML sumber, atau boilerplate dihapus, tidak disalin.
 
 Contoh:
 

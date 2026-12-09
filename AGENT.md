@@ -50,8 +50,9 @@ Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ik
 1. Clean code: nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
 2. HTML5 semantik, satu `<h1>` per halaman, dan urutan heading tidak loncat.
 3. Class dan id pakai format kebab-case.
-4. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
-5. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
+4. Komentar di code hanya 2 sampai 3 kata sebagai penanda bagian. Jangan menulis komentar bergaya AI (AI slop): tidak menjelaskan ulang code, tidak menceritakan perubahan, tanpa emoji dan garis hiasan.
+5. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
+6. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
 
 **Izin dan keamanan**
 
