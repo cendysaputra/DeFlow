@@ -22,6 +22,7 @@ Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pem
 1. Tanda `-` tidak boleh dipakai di nama function dan variabel PHP, karena dibaca sebagai tanda kurang.
 2. Nama field ACF tidak memakai prefix project, tetapi kode halaman (lihat Penamaan field).
 3. Text Domain tidak memakai prefix project, tetapi tetap `imajiner-core`.
+4. Contoh code di file ini memakai prefix `np`. Ganti dengan prefix project yang tercatat di `docs/project.md`.
 
 Header `style.css` child theme:
 
@@ -159,7 +160,7 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 5. Field group disimpan sebagai JSON di folder `acf-json/` dalam child theme.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
 7. Semua output di-escape pakai `esc_html()`, `esc_attr()`, `esc_url()`, atau `wp_kses_post()`.
-8. Halaman 404, halaman search, dan konten global juga punya field sendiri.
+8. Halaman 404, halaman search, dan konten global juga punya field sendiri. Ketiganya bukan post, jadi field-nya disimpan di Options Page dan dibaca dengan parameter `'option'`, misalnya `get_field( 'nf_judul', 'option' )`, `np_show( 'nf_tampil_pesan', 'option' )`, dan `np_section_id( 'nf_id_pesan', 'pesan', 'option' )`.
 9. Field gambar memakai return format ID. Field tombol dan link memakai tipe Link.
 10. Video tidak diupload ke Media Library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video memakai tipe oEmbed atau URL.
 
@@ -310,7 +311,7 @@ Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupu
 | Search | `search.php` dan `searchform.php` di child theme | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
 
 1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
-2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari field ACF, tidak di-hardcode. Kalau tidak ada di design, tanyakan ke user.
+2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari field ACF di Options Page, tidak di-hardcode. Kalau tidak ada di design, tanyakan ke user.
 3. Halaman search:
    1. Kata kunci dicetak dengan `esc_html( get_search_query() )`.
    2. Hasil memakai card yang sama dengan listing, dan dibatasi dengan pagination.
@@ -574,7 +575,7 @@ Ada dua lapis pembungkus:
 
 1. Semua gambar pakai lazyload, kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Gambar dirender pakai `wp_get_attachment_image()` agar lazyload dan ukuran responsifnya otomatis.
-3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
+3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px pakai ShortPixel Image Optimizer. ShortPixel baru bisa bekerja setelah user mengisi API key-nya. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
 4. Video tidak diupload ke Media Library. User mengupload video ke YouTube, Vimeo, atau platform lain, lalu agent hanya memasang link embed-nya dari field ACF.
 5. Embed video (`<iframe>`) yang tidak langsung terlihat saat halaman dibuka pakai `loading="lazy"`. Video latar dari embed memakai parameter autoplay, mute, loop, dan tanpa kontrol sesuai platformnya.
 6. Kalau link video belum ada, tanyakan ke user. Jangan memakai file video lokal sebagai pengganti.

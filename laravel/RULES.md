@@ -23,6 +23,7 @@ Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pem
 1. Tanda `-` tidak boleh dipakai di nama function dan variabel PHP, karena dibaca sebagai tanda kurang.
 2. Nama field CMS tidak memakai prefix project, tetapi kode halaman (lihat Penamaan field).
 3. Class dan Blade component bawaan project (misalnya `<x-button>`, `section`, `btn`) tidak perlu prefix, karena tidak berisiko bentrok.
+4. Contoh code di file ini memakai prefix `np` dan variabel `$values`. Ganti prefix dengan milik project, dan sesuaikan nama variabel dengan cara CMS mengirim data ke template.
 
 ## Susunan file
 
@@ -122,9 +123,10 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 4. Collection dan taxonomy dibuat lewat CMS, bukan dengan model dan migration sendiri.
 5. Rename field lewat cara resmi CMS supaya nilainya ikut pindah.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
-7. Output di-escape dengan `{{ }}`. Rich text sudah dibersihkan saat disimpan, jadi dicetak dengan `{!! !!}`. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
+7. Output di-escape dengan `{{ }}`. Rich text dicetak dengan `{!! !!}` hanya kalau CMS sudah membersihkannya saat disimpan (cek di dokumentasinya). Kalau tidak, bersihkan dulu. Field bertipe code tidak dibersihkan, jangan dicetak mentah.
 8. Halaman 404, maintenance, search, dan konten global juga punya field sendiri.
 9. Tipe dan format tiap field mengikuti dokumentasi CMS yang dipakai.
+10. Video tidak diupload ke media library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video berisi link-nya.
 
 ### Tampil dan sembunyi
 
@@ -321,10 +323,27 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 | `<ul>` `<ol>` | List dan grid item |
 | `<div>` | Pembungkus layout yang tidak punya makna |
 
-1. Satu `<h1>` per halaman, dan urutan heading tidak loncat.
+1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
 3. Semua gambar punya alt. Semua input form punya `<label>`.
 4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di layout utama.
+
+### Hierarki heading
+
+Heading selalu mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, `<h4>`, dan seterusnya, di setiap halaman termasuk listing, detail, 404, search, dan maintenance.
+
+| Level | Dipakai untuk |
+|---|---|
+| `<h1>` | Judul utama halaman, satu kali per halaman. Biasanya judul hero atau judul entry |
+| `<h2>` | Judul tiap section |
+| `<h3>` | Judul di dalam section, misalnya judul card, item FAQ, atau sub bagian |
+| `<h4>` sampai `<h6>` | Sub bagian di bawahnya, kalau memang ada |
+
+1. Urutan heading tidak boleh loncat, misalnya dari `<h2>` langsung ke `<h4>`.
+2. Level heading ditentukan oleh struktur konten, bukan ukuran visual di design. Kalau ukurannya berbeda dari level heading, levelnya tetap dan ukurannya diatur dengan class ukuran, misalnya `<h2 class="text-h3">`.
+3. Teks kecil di atas judul (eyebrow, label, kategori) bukan heading. Pakai `<p>` atau `<span>`.
+4. Komponen yang punya judul (card, accordion) menerima prop level heading, agar levelnya sesuai tempat komponen itu dipakai.
+5. Header, footer, dan menu tidak memakai heading, kecuali memang judul.
 
 ## Penulisan code
 
@@ -490,7 +509,9 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
 2. Setiap gambar punya atribut `width` dan `height` agar layout tidak bergeser saat dimuat.
 3. Gambar di atas 200KB di-compress dengan lebar maksimal 1920px. Formatnya bebas (JPG, PNG, WebP, atau SVG), tidak harus WebP.
-4. Video yang tidak langsung terlihat saat halaman dibuka pakai `preload="none"`.
+4. Video tidak diupload ke media library. User mengupload video ke YouTube, Vimeo, atau platform lain, lalu agent hanya memasang embed dari link di field CMS.
+5. Embed video (`<iframe>`) yang tidak langsung terlihat saat halaman dibuka pakai `loading="lazy"`. Sumber embed didaftarkan di CSP (`frame-src`).
+6. Kalau link video belum ada, tanyakan ke user. Jangan memakai file video lokal sebagai pengganti.
 
 ## Fitur dan library
 

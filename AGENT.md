@@ -18,6 +18,8 @@ Tentukan stack dari isi root project, jangan tanya user:
 4. Folder `skills/` hanya dibuka saat `PLAN.md` memanggil skill-nya, bukan di awal.
 5. `runcloud/RUNCLOUD.md` hanya dibuka saat deploy ke server yang dikelola RunCloud.
 6. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
+7. Kalau panduan dipasang dengan installer mode `wp` atau `laravel`, file stack (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` ada langsung di root project, tanpa folder `wordpress/`, `laravel/`, atau `runcloud/`. Path di panduan dibaca relatif ke lokasi file itu.
+8. Folder `skills/` dipasang terpisah. Kalau `PLAN.md` memanggil skill yang belum ada, minta user menjalankan `npx github:cendysaputra/deflow skills`.
 7. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
 
 | Skill | Stack | Dibuka saat |

@@ -75,7 +75,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi collection, sisanya jadi halaman statis.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
-4. Tandai slider (Swiper.js), form, dan produk (collection produk).
+4. Tandai slider (Swiper.js), form, video (embed), dan produk (collection produk).
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, maintenance, search, dan konten global.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
@@ -203,24 +203,26 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 
 ### 2.6 Isi konten
 
-1. Export gambar dan video dari design, lalu upload ke media library CMS dengan alt yang terisi. Gambar harus sudah ada sebelum import konten.
+1. Export gambar dari design, lalu upload ke media library CMS dengan alt yang terisi. Gambar harus sudah ada sebelum import konten.
 2. Isi field halaman itu sesuai design, lewat admin CMS atau `docs/structure.json` kalau CMS mendukung import. Teksnya harus sama persis.
 3. Kalau lewat import, jalankan `--dry-run` dulu. Isi yang sudah ada tidak boleh tertimpa tanpa izin.
+4. Video tidak diupload ke media library. Minta user mengupload video ke YouTube atau platform lain, lalu isi field video dengan link-nya.
 
 ### 2.7 Cek dengan design
 
 Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 
 1. Bandingkan hasil di desktop dengan screenshot design.
-2. Cek tampilan di lebar 1440, 1200, 1024, 921, 768, 544, dan 375.
+2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
 4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.
-8. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
-9. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-10. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
+9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
+10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+11. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -242,7 +244,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 ### 3.2 Optimasi gambar
 
 1. Semua gambar pakai lazyload (`loading="lazy"`), kecuali gambar yang langsung terlihat saat halaman dibuka seperti hero.
-2. Video yang tidak langsung terlihat pakai `preload="none"`.
+2. Video tampil lewat embed, bukan file di media library. Embed yang tidak langsung terlihat pakai `loading="lazy"`.
 3. Compress gambar yang lebih dari 200KB dengan lebar maksimal 1920px. Formatnya tidak harus WebP.
 4. Saat mengganti gambar dengan versi compress, alt dan field yang memakainya jangan sampai berubah.
 
@@ -253,8 +255,8 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Atur judul situs dan format judul halaman di layout.
 4. Isi meta title dan meta description tiap halaman.
 5. Pastikan sitemap bisa dibuka di `/sitemap.xml` dan tidak memuat halaman yang tidak ingin diindeks. Kalau CMS belum menyediakannya, pakai `spatie/laravel-sitemap` (izin dulu).
-6. Pastikan `robots.txt` tidak memblokir halaman publik.
-7. Pastikan tiap halaman hanya punya satu `<h1>`.
+6. Selama development, website disembunyikan dari mesin pencari lewat pengaturan CMS (di Sunrice: `SUNRICE_NOINDEX=true`). Di production pengaturan itu dimatikan, dan `robots.txt` tidak boleh memblokir halaman publik.
+7. Pastikan tiap halaman hanya punya satu `<h1>`, dan urutan heading tidak loncat.
 
 ## Step 4, Testing
 
@@ -292,11 +294,24 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
 
 1. Tanyakan ke user: **"Siapkan file untuk tahap deployment?"**
 2. Kalau jawabannya tidak, berhenti di sini.
-3. Kalau jawabannya ya, pastikan dulu empat hal ini:
+3. Kalau jawabannya ya, pastikan dulu enam hal ini:
    1. `docs/structure.json` (kalau dipakai) sudah sama dengan struktur CMS terakhir.
    2. Package yang tidak dipakai sudah dihapus (izin dulu).
    3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
+   5. Semua perubahan sudah di-commit, karena `git archive` hanya membawa file yang sudah di-commit. Kalau belum, minta izin user untuk commit.
+   6. File panduan agent tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
+      ```
+      AGENT.md export-ignore
+      RULES.md export-ignore
+      PLAN.md export-ignore
+      SUNRICE.md export-ignore
+      RUNCLOUD.md export-ignore
+      docs export-ignore
+      skills export-ignore
+      laravel export-ignore
+      wordpress export-ignore
+      ```
 4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
    ```bash
    cp database/database.sqlite database.sqlite
@@ -306,18 +321,17 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
 6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
 7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
-Yang dikerjakan di server production setelah file di-upload:
+Yang dikerjakan di server production setelah file di-upload. Kalau server dikelola RunCloud, baca `RUNCLOUD.md` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project.
 
-1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`.
+1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`. `APP_KEY` diisi user dengan nilai yang sama seperti di lokal, supaya data yang dienkripsi tetap bisa dibaca. Agent tidak menulis `APP_KEY` di file lain atau di laporan.
 2. Install package dan siapkan aplikasi:
    ```bash
    composer install --no-dev --optimize-autoloader
-   php artisan key:generate
    php artisan storage:link
    php artisan optimize
    ```
    Tambahkan perintah setup dari CMS kalau ada (di Sunrice: `php artisan sunrice:assets`).
-3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Pastikan file dan folder `database/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
+3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Pastikan file dan folder `database/`, `storage/`, dan `bootstrap/cache/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
 4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah resmi CMS. Agent tidak membuat atau mengubah password admin.
 5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
 
@@ -329,11 +343,11 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Semua konten dari CMS, tidak ada yang hardcode. Bagian yang berulang memakai Blade component.
 4. Setiap section punya toggle "Show" dan field "Section ID", setiap halaman statis punya field "Teks tambahan", dan field kosong tidak menampilkan elemennya.
-5. Sudah pakai HTML5 semantik.
+5. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.
 7. Semua nilai pakai variabel, tidak ada nilai langsung.
 8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
-9. Gambar pakai lazyload dan sudah di-compress.
+9. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 10. Meta SEO sudah terisi.
 11. Form memakai fitur form CMS (atau form sendiri yang aman), dan CSP tidak menyebabkan error.
 12. Tidak ada error Laravel, JavaScript, dan console.
