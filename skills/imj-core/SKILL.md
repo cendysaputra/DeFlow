@@ -31,15 +31,6 @@ Tentukan stack dari isi root project, jangan tanya user:
 
 Kalau skill yang dipanggil `PLAN.md` belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow`.
 
-## Panduan lama di project
-
-Versi lama DeFlow menyalin file panduan ke dalam project. Sekarang semuanya ada di skill ini, jadi salinan di project tidak dipakai lagi dan bisa membuat aturan tercampur dengan versi lama.
-
-1. Saat mulai, cek root project: `AGENT.md`, `RULES.md`, `PLAN.md`, `SUNRICE.md`, `RUNCLOUD.md`, serta folder `wordpress/`, `laravel/`, `runcloud/`, dan `skills/scan-unused/`.
-2. Kalau ada dan isinya panduan DeFlow, jangan dibaca. Beri tahu user dan minta izin untuk menghapusnya.
-3. Kalau project memakai `.gitattributes` berisi baris `export-ignore` untuk file-file itu, barisnya ikut dihapus setelah filenya dihapus. Baris `docs export-ignore` tetap.
-4. `docs/project.md` tidak ikut dihapus.
-
 ## Aturan umum
 
 Berlaku di semua stack. Kalau ada aturan di folder stack yang lebih spesifik, ikuti aturan stack.

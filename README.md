@@ -23,8 +23,6 @@ Di project hanya ada `docs/project.md`, berisi catatan dan progress project itu.
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress dicatat di `docs/project.md`.
 
-Project yang dulu memakai installer lama masih punya salinan `AGENT.md`, `RULES.md`, dan file panduan lain di root. Saat `/imj-core` dipanggil, agent menawarkan untuk menghapusnya.
-
 ## Isi repo
 
 ```
