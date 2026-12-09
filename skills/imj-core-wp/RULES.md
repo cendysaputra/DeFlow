@@ -82,9 +82,9 @@ Plugin utama, dipasang di setiap project:
 
 | Plugin                                                       | Slug                         | Download                                                                                             | Fungsi                                                                  |
 | ------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Advanced Custom Fields Pro                                   | `advanced-custom-fields-pro` | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Field konten, custom post, Repeater, dan Options Page                   |
-| Astra Pro                                                    | `astra-addon`                | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Fitur tambahan Astra, termasuk Custom Layout                            |
-| Perfmatters                                                  | `perfmatters`                | [Google Drive](https://drive.google.com/drive/folders/1X2oPMSV367iI7Sm6eMUIUmfldTjVKGbp?usp=sharing) | Optimasi performa: matikan script yang tidak dipakai, lazyload, preload |
+| Advanced Custom Fields Pro                                   | `advanced-custom-fields-pro` | Dari user                                                                                            | Field konten, custom post, Repeater, dan Options Page                   |
+| Astra Pro                                                    | `astra-addon`                | Dari user                                                                                            | Fitur tambahan Astra, termasuk Custom Layout                            |
+| Perfmatters                                                  | `perfmatters`                | Dari user                                                                                            | Optimasi performa: matikan script yang tidak dipakai, lazyload, preload |
 | Classic Editor                                               | `classic-editor`             | [Download](https://downloads.wordpress.org/plugin/classic-editor.latest-stable.zip)                  | Editor halaman yang ringkas karena konten diisi lewat ACF               |
 | Disable Admin Notices Individually                           | `disable-admin-notices`      | [Download](https://downloads.wordpress.org/plugin/disable-admin-notices.latest-stable.zip)           | Menyembunyikan notifikasi plugin di dashboard                           |
 | SeedProd (Coming Soon Page, Maintenance Mode, Landing Pages) | `coming-soon`                | [Download](https://downloads.wordpress.org/plugin/coming-soon.latest-stable.zip)                     | Halaman coming soon atau maintenance                                    |
@@ -108,29 +108,32 @@ Plugin opsional, dipasang sesuai kebutuhan project:
 | LiteSpeed Cache | `litespeed-cache`            | [Download](https://downloads.wordpress.org/plugin/litespeed-cache.latest-stable.zip)            | Cache, dipasang di server yang mendukung                                  |
 
 
-1. Semua plugin di-install oleh agent. Plugin utama gratis dari WordPress.org (link resmi di tabel) langsung di-install tanpa izin user. Plugin berbayar dari Google Drive tetap minta izin dulu.
+1. Semua plugin di-install oleh agent. Plugin utama gratis dari WordPress.org (link resmi di tabel) langsung di-install tanpa izin user. Plugin berbayar tetap minta izin dulu.
 2. Plugin gratis diambil dari WordPress.org. Link download di tabel adalah versi stabil terbaru, dan WP-CLI mengunduh dari sumber yang sama:
    ```bash
     wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
    ```
-3. Plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diambil dari folder Google Drive, lihat bagian Plugin berbayar dari Google Drive.
+3. File plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diberikan user, lihat bagian Plugin berbayar.
 4. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
 5. Cek keamanan setiap plugin sebelum install (lihat bagian Cek keamanan sebelum install), termasuk plugin yang di-install tanpa izin. Kalau ada indikasi kerentanan, plugin itu jangan di-install dan laporkan ke user.
 6. Maintenance mode dan coming soon memakai SeedProd (lihat bagian Maintenance mode). Mode-nya tidak diaktifkan tanpa izin user.
 7. ShortPixel Image Optimizer dipasang versi gratis dari WordPress.org, hanya dari link di tabel (slug `shortpixel-image-optimiser`, ejaan "optimiser" dengan huruf s). Jangan pakai versi lain. API key atau lisensinya diinput sendiri oleh user di Settings, ShortPixel.
 8. Setting plugin yang butuh data dari user (license key plugin berbayar, akun SMTP, API key ShortPixel, nomor WhatsApp, logo White Label) ditanyakan ke user, jangan dikarang.
 
-### Plugin berbayar dari Google Drive
+### Plugin berbayar
 
-1. Agent mengakses folder Google Drive dari kolom Download di tabel Plugin, lewat connector Google Drive. Agent harus sudah terhubung ke Google Drive sebelum tahap setup plugin.
-2. Kalau connector Google Drive belum terhubung, berhenti dan minta user menghubungkannya dulu. Jangan mencari file plugin dari sumber lain.
+1. Tanyakan ke user: **"File plugin pro (ACF Pro, Astra Pro, Perfmatters) diambil dari mana?"** User menjawab sendiri, misalnya:
+   1. **Link Google Drive.** User membagikan link folder atau file-nya. Agent mengambil file lewat connector Google Drive. Kalau connector belum terhubung, berhenti dan minta user menghubungkannya dulu, lalu lanjut setelah terhubung.
+   2. **File zip di komputer.** User memberi lokasi file-nya.
+   3. **Di-install sendiri oleh user.** Agent menunggu, lalu cek dengan `wp plugin is-active`.
+2. Jangan mencari file plugin dari sumber lain selain yang diberikan user, dan jangan menyimpan link Drive di file yang masuk Git.
 3. Pilih file zip sesuai nama plugin, misalnya `advanced-custom-fields-pro-*.zip`, `astra-addon-plugin-*.zip`, dan `perfmatters*.zip`. Kalau ada beberapa versi, ambil versi terbaru.
-4. Simpan zip di folder sementara di luar project, bukan di `wp-content` atau root WordPress.
-5. Install dari file zip, lalu hapus zip-nya:
+4. File yang diunduh dari Drive disimpan di folder sementara di luar project, bukan di `wp-content` atau root WordPress.
+5. Install dari file zip, lalu hapus zip yang diunduh dari Drive:
    ```bash
     wp plugin install {lokasi}/advanced-custom-fields-pro-*.zip {lokasi}/astra-addon-plugin-*.zip {lokasi}/perfmatters*.zip --activate
    ```
-6. Cek versi yang terpasang (`wp plugin list`). Versi di Drive bisa tertinggal dari versi resmi. Kalau ada versi lebih baru atau ada catatan kerentanan, laporkan ke user.
+6. Cek versi yang terpasang (`wp plugin list`). Versi file dari user bisa tertinggal dari versi resmi. Kalau ada versi lebih baru atau ada catatan kerentanan, laporkan ke user.
 7. License key tiap plugin berbayar ditanyakan ke user dan dimasukkan oleh user di admin.
 
 ## Tempat code opsional
@@ -155,7 +158,7 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 
 1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
 2. Semua konten dibuat jadi field ACF, kecuali menu navigasi yang memakai menu bawaan WordPress. Field dibuat sesuai isi masing-masing halaman.
-3. Pakai ACF Pro. File plugin diambil dari folder Google Drive (lihat bagian Plugin berbayar dari Google Drive).
+3. Pakai ACF Pro. File plugin diberikan user (lihat bagian Plugin berbayar).
 4. Custom post type dan taxonomy dibuat lewat ACF, bukan lewat code `register_post_type()`.
 5. Field group disimpan sebagai JSON di folder `acf-json/` dalam child theme.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.

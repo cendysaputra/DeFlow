@@ -68,7 +68,7 @@ Minta izin ke user sebelum:
 7. Membuat file deployment (`database.sql` dan `project.tar.gz`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
 8. Mengakses server lewat SSH, mengupload file, dan menjalankan perintah di server. Kalau SSH gagal, laporkan ke user (lihat `PLAN.md` Step 5).
 
-Semua plugin utama di-install agent sesuai daftar di `RULES.md` bagian Plugin. Plugin gratis dari WordPress.org. Plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diunduh dari folder Google Drive lewat connector Google Drive, jadi client agent harus sudah terhubung ke Google Drive. Kalau belum, minta user menghubungkannya sebelum lanjut.
+Semua plugin utama di-install agent sesuai daftar di `RULES.md` bagian Plugin. Plugin gratis dari WordPress.org. Untuk plugin berbayar (ACF Pro, Astra Pro, Perfmatters), agent menanyakan ke user dari mana filenya diambil. Kalau user membagikan link Google Drive, agent mengambilnya lewat connector Google Drive. Kalau connector belum terhubung, minta user menghubungkannya dulu sebelum lanjut.
 
 ## Aturan umum
 

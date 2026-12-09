@@ -38,7 +38,7 @@ Di skill stack, `SKILL.md` berisi peran, cara kerja, dan aturan umum agent, `RUL
 
 ## Stack
 
-**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `skills/imj-core-wp/RULES.md`.
+**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. File plugin berbayar diberikan user, misalnya lewat link Google Drive. Daftar plugin lengkap ada di `skills/imj-core-wp/RULES.md`.
 
 **Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `skills/imj-core-laravel/SUNRICE.md`.
 
@@ -55,7 +55,7 @@ Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggl
 ## Yang disiapkan user
 
 - Link Figma (dengan Figma MCP) atau file HTML
-- Connector Google Drive untuk plugin berbayar (WordPress)
+- File plugin berbayar (WordPress), misalnya link Google Drive. Kalau lewat Drive, connector Google Drive harus terhubung
 - License key plugin berbayar, API key ShortPixel, dan akun SMTP
 - Link video di YouTube atau platform lain
 - Akses SSH server untuk deploy (WordPress)
