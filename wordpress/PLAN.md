@@ -191,7 +191,7 @@ imajiner-core/
    ```
    Kalau ada halaman berita atau artikel, atur juga halaman Posts: `wp option update page_for_posts {id halaman berita}`.
 2. Buat custom post type dan taxonomy lewat ACF sesuai hasil tahap 1.4 dan aturan custom post di `RULES.md`. Berita dan artikel memakai Posts bawaan WordPress. Setelah itu jalankan `wp rewrite flush`.
-3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di paling atas, dan field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
 5. Buat form di Contact Form 7 sesuai design, lalu sediakan field ACF Post Object untuk memilih form-nya.
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.

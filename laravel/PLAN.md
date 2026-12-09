@@ -173,7 +173,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 ### 2.3 Struktur dan field CMS
 
 1. Buat halaman statis, collection, taxonomy, konten global, dan menu di CMS, sesuai daftar di tahap 1.4.
-2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif di paling atas, dan field teks "Section ID" di paling bawah grup field section. Setiap halaman statis juga punya field rich text "Teks tambahan" di paling bawah daftar field, sesuai `RULES.md` bagian Tampil dan sembunyi.
+2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field teks "Section ID" di paling bawah grup field section. Setiap halaman statis juga punya field rich text "Teks tambahan" di paling bawah daftar field, sesuai `RULES.md` bagian Tampil dan sembunyi.
 3. Buat konten global untuk logo, link toko, media sosial, footer, dan call to action, ditambah satu untuk masing-masing halaman 404, maintenance, dan search.
 4. Buat menu navigasi di menu CMS.
 5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.

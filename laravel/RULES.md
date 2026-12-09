@@ -137,13 +137,13 @@ Berlaku di semua halaman, collection, dan konten global.
 1. Setiap section punya satu field toggle bertipe boolean, dengan default aktif.
 2. Toggle aktif berarti section tampil. Toggle nonaktif berarti section tidak dirender sama sekali di frontend, termasuk pembungkusnya.
 3. Nama field toggle memakai pola `{kode halaman}_tampil_{section}`, misalnya `hm_tampil_komunitas`.
-4. Toggle ditaruh paling atas di grup field section itu, dengan label "Show".
+4. Toggle ditaruh di bawah semua field isi section itu, dengan label "Show". Jangan ditaruh di atas field. Urutan grup field section: field isi, toggle "Show", lalu "Section ID".
 5. Halaman yang belum pernah disimpan dianggap aktif. Section hanya disembunyikan kalau toggle memang dimatikan.
 
 **ID section**
 
 1. Setiap section punya satu field teks untuk ID, default kosong.
-2. Field ID ditaruh paling bawah di grup field section itu, dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
 4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
 5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
