@@ -41,7 +41,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    php artisan route:list
    ```
 2. Syaratnya PHP 8.4 dan Laravel 13. Kalau tidak cocok, berhenti dan laporkan ke user.
-3. Cek CMS yang terpasang dari daftar package. Kalau `sunrice/cms` terpasang, baca juga `SUNRICE.md`. Kalau belum ada CMS sama sekali, usulkan Sunrice CMS ke user dan tunggu jawabannya.
+3. Cek CMS yang terpasang dari daftar package. Kalau `sunrice/cms` terpasang, baca juga `SUNRICE.md` dan cek versi minimalnya di sana. Kalau belum ada CMS sama sekali, usulkan Sunrice CMS ke user dan tunggu jawabannya.
 4. Pastikan `.env` sudah memakai SQLite (`DB_CONNECTION=sqlite`), file `database/database.sqlite` ada, dan koneksinya jalan (`php artisan db:show`), karena user admin disimpan di database. Kalau file belum ada, jalankan `php artisan migrate` (Laravel akan menawarkan membuatnya).
 5. Kalau CMS yang disetujui belum terpasang, install dulu (izin dulu) dan ikuti langkah setup di dokumentasinya.
 6. Cek apakah user admin sudah ada. Kalau belum, minta user membuatnya sendiri dengan perintah resmi CMS (di Sunrice: `php artisan sunrice:make-admin`). Agent hanya memberi tahu perintahnya, lalu menunggu sampai user selesai.
@@ -86,7 +86,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Baca dokumentasi CMS yang dipakai, terutama cara membuat template, field, konten global, dan menu. Untuk Sunrice, lihat `SUNRICE.md`.
 2. Hapus route welcome (`Route::get('/', ...)`) di `routes/web.php` kalau CMS yang menangani halaman depan.
 3. Siapkan asset, config, dan template awal dari CMS (publish) sesuai dokumentasinya.
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, salin dulu `database/database.sqlite` sebagai cadangan, lalu ganti dengan cara resmi CMS sebelum membuat konten apa pun.
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, ganti dengan cara resmi CMS sebelum membuat konten apa pun. Cadangan database hanya perlu kalau sudah ada konten (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 5. Ganti CSS bawaan CMS di layout utama dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena layout hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
    1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.

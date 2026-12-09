@@ -11,15 +11,31 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
    1. Utamakan `vendor/sunrice/cms/docs/`, karena isinya sesuai versi yang terpasang. Panduan utamanya `building-a-site.md`. Perintah panel admin ada di `vendor/sunrice/admin/docs/commands.md`.
    2. Kalau `vendor/` belum ada, baca di repo resmi: https://github.com/Digital-Citra-Kreatif/sunrice-cms/tree/main/docs
 
+## Versi
+
+1. `sunrice/admin` dan `sunrice/cms` minimal versi 0.8.12, dengan constraint `^0.8.12` di `composer.json`. Cek dengan `composer show sunrice/admin sunrice/cms`.
+2. Versi di bawah 0.8.12 punya bug di Windows: `sunrice:install` dan `sunrice:assets` gagal dengan error "published to ... outside public/", karena pemisah path `\` dan `/` tercampur. Bug ini sudah diperbaiki di 0.8.12.
+3. Kalau versinya lebih lama, update dulu (izin dulu), jangan membuat override:
+   ```bash
+   composer require sunrice/admin:^0.8.12 sunrice/cms:^0.8.12
+   composer audit
+   php artisan migrate
+   php artisan sunrice:assets
+   ```
+   Kalau database sudah berisi konten, salin `database/database.sqlite` sebagai cadangan sebelum update.
+4. Kalau project masih punya override lama untuk bug ini (`app/Foundation/Application.php` dan barisnya di `bootstrap/app.php`), hapus setelah update, lalu pastikan `php artisan sunrice:assets` berhasil tanpa override.
+5. Setiap selesai install atau update Sunrice, jalankan `php artisan sunrice:assets`. Perintah ini mengganti isi `public/vendor/sunrice-admin` dan `public/vendor/sunrice-cms`, jadi banyak file berubah di `git status`. Itu wajar, bukan hasil edit manual. Kalau folder itu sudah masuk Git, commit perubahannya.
+
 ## Setup
 
 | Hal | Cara di Sunrice |
 |---|---|
+| Install awal | `php artisan sunrice:install`. Agent tidak membuat user admin lewat perintah ini. Cek pilihan untuk melewati pembuatan user di `php artisan sunrice:install --help` |
 | Asset dan template awal | `php artisan sunrice:assets` lalu `php artisan vendor:publish --tag=sunrice-cms-templates` |
 | Config | `php artisan vendor:publish --tag=sunrice-cms-config`, hasilnya `config/sunrice-cms.php` |
 | Layout utama | `resources/views/cms/layout.blade.php` hasil publish. Ganti `site.css` bawaan dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Template ini milik project, jadi tidak perlu izin |
 | User admin | Dibuat sendiri oleh user dengan `php artisan sunrice:make-admin`. Agent hanya memberi tahu perintahnya |
-| Bahasa utama CMS | Harus `id`. Kalau masih `en`, salin dulu `database/database.sqlite` sebagai cadangan, jalankan `php artisan sunrice:switch-main-language id --dry-run`, lalu tanpa `--dry-run`. Lakukan sebelum ada konten |
+| Bahasa utama CMS | Harus `id`. Kalau masih `en`, jalankan `php artisan sunrice:switch-main-language id --dry-run`, lalu tanpa `--dry-run`. Lakukan sebelum ada konten, jadi tidak perlu cadangan database. Kalau konten sudah ada, salin dulu `database/database.sqlite` |
 | Halaman depan | Dipilih di admin (Settings → Site) dari entry Pages. Selama belum dipilih, `/` tampil 404 |
 
 ## Struktur dan konten
