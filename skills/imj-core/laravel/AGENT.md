@@ -10,9 +10,9 @@ Sebelum mulai, baca dulu file ini:
 | `RULES.md` | Aturan Laravel, CMS, penulisan code, dan style |
 | `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
 | `SUNRICE.md` | Aturan tambahan khusus project yang memakai Sunrice CMS. Dibaca hanya kalau `sunrice/cms` terpasang |
-| `RUNCLOUD.md` | Panduan RunCloud API. Dibaca hanya saat deploy ke server yang dikelola RunCloud |
+| `../runcloud/RUNCLOUD.md` | Panduan RunCloud API. Dibaca hanya saat deploy ke server yang dikelola RunCloud |
 
-File-file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+File-file ini ada di folder skill `imj-core` dan berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
 
 ## Peran agent
 

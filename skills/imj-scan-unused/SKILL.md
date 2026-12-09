@@ -1,18 +1,18 @@
 ---
-name: scan-unused
-description: Scan child theme Astra (Imajiner Core) untuk mencari CSS, JS, PHP, HTML, gambar, dan variabel yang tidak terpakai, lalu menghapusnya setelah user setuju. Pakai saat satu halaman selesai dibuat (PLAN.md tahap 2.7), di tahap Pengecekan (PLAN.md tahap 3.1), atau saat user minta "scan code tidak terpakai", "bersihkan code", atau "scan-unused".
+name: imj-scan-unused
+description: Scan child theme Astra (Imajiner Core) untuk mencari CSS, JS, PHP, HTML, gambar, dan variabel yang tidak terpakai, lalu menghapusnya setelah user setuju. Pakai saat satu halaman selesai dibuat (PLAN.md tahap 2.7), di tahap Pengecekan (PLAN.md tahap 3.1), atau saat user minta "scan code tidak terpakai", "bersihkan code", atau "imj-scan-unused".
 ---
 
 # Scan code tidak terpakai
 
-Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke user, lalu menghapusnya setelah disetujui. Skill ini untuk stack WordPress. Aturan `AGENT.md` dan `RULES.md` stack WordPress tetap berlaku.
+Mencari code dan file di child theme yang tidak dipakai lagi, melaporkannya ke user, lalu menghapusnya setelah disetujui. Skill ini untuk stack WordPress. Aturan `wordpress/AGENT.md` dan `wordpress/RULES.md` di skill `imj-core` tetap berlaku.
 
 ## Batas
 
 1. Yang di-scan hanya folder child theme: `wp-content/themes/imajiner-core/`.
 2. Jangan menyentuh core WordPress, plugin, theme Astra, dan isi database.
 3. Code di WPCode, Additional CSS, dan Astra Custom Layout hanya dicocokkan dengan catatan di `docs/project.md`. Yang tidak tercatat dilaporkan, tidak dihapus.
-4. Menghapus apa pun wajib izin user dulu (lihat `AGENT.md` bagian Wajib izin dulu).
+4. Menghapus apa pun wajib izin user dulu (lihat `wordpress/AGENT.md` di skill `imj-core`, bagian Wajib izin dulu).
 
 ## Langkah
 

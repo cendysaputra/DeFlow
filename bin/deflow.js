@@ -2,63 +2,26 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-// Sumber dan tujuan
-const ROOT = path.resolve(__dirname, '..');
-const TARGET = process.cwd();
-
-// Mode instalasi
-// flat: isi folder disalin langsung ke root project
-// folder: folder disalin utuh dengan namanya
-const MODES = {
-  wp: {
-    label: 'wordpress',
-    sources: [
-      { dir: 'wordpress', layout: 'flat', stack: true },
-      { dir: 'runcloud', layout: 'flat' },
-    ],
-  },
-  laravel: {
-    label: 'laravel',
-    sources: [
-      { dir: 'laravel', layout: 'flat', stack: true },
-      { dir: 'runcloud', layout: 'flat' },
-    ],
-  },
-  skills: {
-    label: 'skills',
-    sources: [
-      { dir: 'skills', layout: 'folder' },
-    ],
-  },
-  all: {
-    label: 'wordpress dan laravel',
-    sources: [
-      { dir: 'wordpress', layout: 'folder', stack: true },
-      { dir: 'laravel', layout: 'folder', stack: true },
-      { dir: 'runcloud', layout: 'flat' },
-    ],
-  },
-};
-
-const ALIASES = { wordpress: 'wp' };
+// Sumber skill
+const SOURCE = path.resolve(__dirname, '..', 'skills');
+const DEFAULT_TARGET = path.join(os.homedir(), '.claude', 'skills');
 
 function printHelp() {
   console.log([
     'Cara pakai:',
-    '  npx github:cendysaputra/deflow [mode] [opsi]',
+    '  npx github:cendysaputra/deflow [opsi]',
     '',
-    'Mode:',
-    '  (tanpa mode)    wordpress/ dan laravel/ sebagai folder, isi runcloud/ ke root project',
-    '  wp, wordpress   Isi wordpress/ dan runcloud/ disalin ke root project',
-    '  laravel         Isi laravel/ dan runcloud/ disalin ke root project',
-    '  skills          Folder skills/ disalin ke root project',
+    'Skill DeFlow dipasang ke ' + DEFAULT_TARGET + ', bukan ke project.',
+    'Setelah terpasang, panggil /imj-core dari root project.',
     '',
-    'File yang sudah ada di project diperbarui ke versi terbaru.',
-    'File yang isinya sudah sama tidak ditulis ulang.',
+    'Perintah yang sama dipakai untuk memperbarui. File yang sudah dihapus',
+    'dari DeFlow ikut dihapus dari folder skill yang terpasang.',
     '',
     'Opsi:',
+    '  --dir <path>    Pasang ke folder skill lain',
     '  --dry-run       Tampilkan yang akan dipasang tanpa menulis file',
     '  -h, --help      Tampilkan cara pakai',
   ].join('\n'));
@@ -66,109 +29,141 @@ function printHelp() {
 
 // Baca argumen
 const args = process.argv.slice(2);
-// --force dan -f masih diterima supaya perintah lama tidak error,
-// tapi tidak berpengaruh karena file yang ada selalu diperbarui.
 const flags = {
   dryRun: args.includes('--dry-run'),
   help: args.includes('--help') || args.includes('-h'),
 };
-const positional = args.filter((arg) => !arg.startsWith('-'));
 
 if (flags.help) {
   printHelp();
   process.exit(0);
 }
 
-// Tanpa mode berarti semua stack
-const modeArg = positional.length === 0 ? 'all' : positional[0].toLowerCase();
-const mode = MODES[ALIASES[modeArg] || modeArg];
+const dirIndex = args.indexOf('--dir');
+let target = DEFAULT_TARGET;
 
-if (!mode) {
-  console.error('Error: mode "' + positional[0] + '" tidak dikenal. Pakai "wp", "laravel", "skills", atau tanpa mode.');
-  console.error('');
-  printHelp();
-  process.exit(1);
+if (dirIndex !== -1) {
+  const value = args[dirIndex + 1];
+
+  if (!value || value.startsWith('-')) {
+    console.error('Error: --dir butuh path folder.');
+    process.exit(1);
+  }
+
+  target = path.resolve(value.replace(/^~(?=$|[\\/])/, os.homedir()));
 }
 
-// Daftar file sumber dalam satu folder
-function listFiles(dir) {
+const positional = args.filter((arg, i) => !arg.startsWith('-') && i !== dirIndex + 1);
+
+if (positional.length > 0) {
+  console.warn('info     mode "' + positional[0] + '" tidak dipakai lagi. Semua stack ada di skill imj-core.');
+  console.warn('');
+}
+
+// Daftar file dalam satu folder, relatif ke folder itu
+function listFiles(dir, base) {
   const result = [];
+  base = base || dir;
+
+  if (!fs.existsSync(dir)) {
+    return result;
+  }
 
   fs.readdirSync(dir).sort().forEach((name) => {
     const full = path.join(dir, name);
 
     if (fs.statSync(full).isDirectory()) {
-      listFiles(full).forEach((file) => result.push(file));
+      listFiles(full, base).forEach((file) => result.push(file));
     } else {
-      result.push(full);
+      result.push(path.relative(base, full));
     }
   });
 
   return result;
 }
 
-// Petakan tujuan ke sumber
-const plan = new Map();
-
-mode.sources.forEach((source) => {
-  const srcDir = path.join(ROOT, source.dir);
-
-  if (!fs.existsSync(srcDir)) {
-    console.warn('warning  ' + source.dir + '/ tidak ditemukan di sumber, dilewati');
+// Hapus folder kosong setelah file lama dihapus
+function removeEmptyDirs(dir) {
+  if (!fs.existsSync(dir)) {
     return;
   }
 
-  listFiles(srcDir).forEach((file) => {
-    const rel = path.relative(srcDir, file);
-    const destRel = source.layout === 'flat' ? rel : path.join(source.dir, rel);
-    const key = destRel.toLowerCase();
-    const existing = plan.get(key);
+  fs.readdirSync(dir).forEach((name) => {
+    const full = path.join(dir, name);
 
-    if (existing) {
-      const keep = existing.stack || !source.stack ? existing : { src: file, destRel: destRel, stack: source.stack };
-      const drop = keep === existing ? file : existing.src;
+    if (fs.statSync(full).isDirectory()) {
+      removeEmptyDirs(full);
 
-      console.warn('conflict ' + destRel + ': dipakai ' + path.relative(ROOT, keep.src) + ', dilewati ' + path.relative(ROOT, drop));
-      plan.set(key, keep);
-      return;
+      if (fs.readdirSync(full).length === 0) {
+        fs.rmdirSync(full);
+      }
     }
-
-    plan.set(key, { src: file, destRel: destRel, stack: Boolean(source.stack) });
   });
-});
+}
 
-// Pasang file: baru disalin, berbeda diperbarui, sama dilewati
-const stats = { added: 0, updated: 0, same: 0 };
+const skills = fs.readdirSync(SOURCE).filter((name) => fs.statSync(path.join(SOURCE, name)).isDirectory()).sort();
+const stats = { added: 0, updated: 0, same: 0, removed: 0 };
 const suffix = flags.dryRun ? ' (dry-run)' : '';
 
-console.log('DeFlow: memasang ' + mode.label + ' ke ' + TARGET + suffix);
+console.log('DeFlow: memasang skill ke ' + target + suffix);
 console.log('');
 
-Array.from(plan.values())
-  .sort((a, b) => a.destRel.localeCompare(b.destRel))
-  .forEach((item) => {
-    const dest = path.join(TARGET, item.destRel);
+skills.forEach((skill) => {
+  const srcDir = path.join(SOURCE, skill);
+  const destDir = path.join(target, skill);
+  const srcFiles = listFiles(srcDir);
+  const srcSet = new Set(srcFiles);
+
+  // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
+  srcFiles.forEach((rel) => {
+    const src = path.join(srcDir, rel);
+    const dest = path.join(destDir, rel);
+    const shown = path.join(skill, rel);
     const exists = fs.existsSync(dest);
 
-    if (exists && fs.readFileSync(dest).equals(fs.readFileSync(item.src))) {
-      console.log('sama     ' + item.destRel);
+    if (exists && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
+      console.log('sama     ' + shown);
       stats.same += 1;
       return;
     }
 
     if (!flags.dryRun) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(item.src, dest);
+      fs.copyFileSync(src, dest);
     }
 
-    console.log((exists ? 'update   ' : 'baru     ') + item.destRel + suffix);
+    console.log((exists ? 'update   ' : 'baru     ') + shown + suffix);
     stats[exists ? 'updated' : 'added'] += 1;
   });
+
+  // File lama yang sudah tidak ada di DeFlow
+  listFiles(destDir).forEach((rel) => {
+    if (srcSet.has(rel)) {
+      return;
+    }
+
+    if (!flags.dryRun) {
+      fs.unlinkSync(path.join(destDir, rel));
+    }
+
+    console.log('hapus    ' + path.join(skill, rel) + suffix);
+    stats.removed += 1;
+  });
+
+  if (!flags.dryRun) {
+    removeEmptyDirs(destDir);
+  }
+});
 
 console.log('');
 console.log(
   (flags.dryRun ? 'Akan dipasang. ' : 'Selesai. ') +
   'Baru: ' + stats.added + ' file. ' +
   'Diperbarui: ' + stats.updated + ' file. ' +
+  'Dihapus: ' + stats.removed + ' file. ' +
   'Sudah sama: ' + stats.same + ' file.'
 );
+
+if (!flags.dryRun) {
+  console.log('Panggil /imj-core dari root project untuk mulai.');
+}

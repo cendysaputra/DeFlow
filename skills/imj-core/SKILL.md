@@ -1,6 +1,13 @@
-# AGENT.md
+---
+name: imj-core
+description: Workflow DeFlow untuk membangun website WordPress (child theme Astra Imajiner Core, ACF) atau Laravel (CMS, Sunrice) dari design Figma atau HTML, dari tahap Design sampai Deploy. Pakai saat user memanggil /imj-core, mulai atau melanjutkan project website WordPress atau Laravel, atau menyebut DeFlow.
+---
+
+# imj-core
 
 Titik awal untuk agent yang pakai DeFlow. File ini berisi aturan umum dan petunjuk folder mana yang perlu dibuka. Detail tiap stack ada di folder stack masing-masing.
+
+Semua file panduan ada di folder skill ini, bukan di project. Path seperti `wordpress/`, `laravel/`, dan `runcloud/` dibaca relatif ke folder skill ini. Di dalam project hanya ada catatan project di `docs/project.md`.
 
 ## Folder yang dibuka
 
@@ -15,16 +22,23 @@ Tentukan stack dari isi root project, jangan tanya user:
 1. Buka hanya folder stack yang dipakai. Jangan membuka atau membaca folder stack lain, agar konteks agent tidak penuh dengan aturan yang tidak berlaku dan tidak tercampur.
 2. Urutan baca di folder stack: `AGENT.md`, lalu `RULES.md`, lalu `PLAN.md`.
 3. Jangan membaca seluruh file sekaligus kalau tidak perlu. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
-4. Folder `skills/` hanya dibuka saat `PLAN.md` memanggil skill-nya, bukan di awal.
-5. `runcloud/RUNCLOUD.md` hanya dibuka saat deploy ke server yang dikelola RunCloud.
-6. `README.md` dan `LICENSE` untuk manusia, tidak perlu dibaca agent.
-7. Kalau panduan dipasang dengan installer mode `wp` atau `laravel`, file stack (`AGENT.md`, `RULES.md`, `PLAN.md`) dan `RUNCLOUD.md` ada langsung di root project, tanpa folder `wordpress/`, `laravel/`, atau `runcloud/`. Path di panduan dibaca relatif ke lokasi file itu.
-8. Folder `skills/` dipasang terpisah. Kalau `PLAN.md` memanggil skill yang belum ada, minta user menjalankan `npx github:cendysaputra/deflow skills`.
-7. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
+4. `runcloud/RUNCLOUD.md` hanya dibuka saat deploy ke server yang dikelola RunCloud.
+5. Di project, cukup baca `docs/project.md` untuk mengetahui progress terakhir. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
 
-| Skill | Stack | Dibuka saat |
+| Skill | Stack | Dipanggil saat |
 |---|---|---|
-| `skills/scan-unused/SKILL.md` | WordPress | Tahap 2.7 (setiap halaman selesai) dan tahap 3.1 (seluruh theme) |
+| `imj-scan-unused` | WordPress | Tahap 2.7 (setiap halaman selesai) dan tahap 3.1 (seluruh theme) |
+
+Kalau skill yang dipanggil `PLAN.md` belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow`.
+
+## Panduan lama di project
+
+Versi lama DeFlow menyalin file panduan ke dalam project. Sekarang semuanya ada di skill ini, jadi salinan di project tidak dipakai lagi dan bisa membuat aturan tercampur dengan versi lama.
+
+1. Saat mulai, cek root project: `AGENT.md`, `RULES.md`, `PLAN.md`, `SUNRICE.md`, `RUNCLOUD.md`, serta folder `wordpress/`, `laravel/`, `runcloud/`, dan `skills/scan-unused/`.
+2. Kalau ada dan isinya panduan DeFlow, jangan dibaca. Beri tahu user dan minta izin untuk menghapusnya.
+3. Kalau project memakai `.gitattributes` berisi baris `export-ignore` untuk file-file itu, barisnya ikut dihapus setelah filenya dihapus. Baris `docs export-ignore` tetap.
+4. `docs/project.md` tidak ikut dihapus.
 
 ## Aturan umum
 

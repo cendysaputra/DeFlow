@@ -300,17 +300,9 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
    3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
    5. Semua perubahan sudah di-commit, karena `git archive` hanya membawa file yang sudah di-commit. Kalau belum, minta izin user untuk commit.
-   6. File panduan agent tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
+   6. Folder `docs/` tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
       ```
-      AGENT.md export-ignore
-      RULES.md export-ignore
-      PLAN.md export-ignore
-      SUNRICE.md export-ignore
-      RUNCLOUD.md export-ignore
       docs export-ignore
-      skills export-ignore
-      laravel export-ignore
-      wordpress export-ignore
       ```
 4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
    ```bash
@@ -321,7 +313,7 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
 6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
 7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
-Yang dikerjakan di server production setelah file di-upload. Kalau server dikelola RunCloud, baca `RUNCLOUD.md` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project.
+Yang dikerjakan di server production setelah file di-upload. Kalau server dikelola RunCloud, baca `../runcloud/RUNCLOUD.md` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project.
 
 1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`. `APP_KEY` diisi user dengan nilai yang sama seperti di lokal, supaya data yang dienkripsi tetap bisa dibaca. Agent tidak menulis `APP_KEY` di file lain atau di laporan.
 2. Install package dan siapkan aplikasi:

@@ -6,44 +6,44 @@ Aturan, alur kerja, dan skill untuk agent AI (Claude Code, Codex, Cursor, atau l
 
 Syarat: Node.js 14 ke atas dan npx (ikut terpasang bersama Node.js). Cek dengan `node -v` dan `npx -v`.
 
-Jalankan dari root project (folder berisi `wp-config.php` atau `artisan`).
-
 ```bash
-npx github:cendysaputra/deflow wp        # WordPress
-npx github:cendysaputra/deflow laravel   # Laravel
-npx github:cendysaputra/deflow           # WordPress dan Laravel
-npx github:cendysaputra/deflow skills    # Skill agent
+npx github:cendysaputra/deflow
 ```
 
-Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati. Karena itu, catatan khusus project ditulis di `docs/project.md`, bukan di file DeFlow. Pakai `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
+Skill dipasang sekali di device, ke `~/.claude/skills/`, bukan ke project. Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati, dan file yang sudah dihapus dari DeFlow ikut dihapus. Pakai `--dir <path>` untuk folder skill lain, `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
+
+Di project hanya ada `docs/project.md`, berisi catatan dan progress project itu.
 
 ## Cara pakai
 
 1. Siapkan project lokal: LocalWP untuk WordPress, Laravel Herd untuk Laravel.
-2. Pasang DeFlow dengan perintah di atas.
-3. Jalankan agent dari root project dan minta agent membaca `AGENT.md`.
+2. Jalankan agent dari root project (folder berisi `wp-config.php` atau `artisan`).
+3. Panggil `/imj-core`. Skill menentukan stack sendiri dan hanya membuka panduan stack itu.
 4. Berikan link Figma atau lokasi file HTML saat diminta.
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress dicatat di `docs/project.md`.
 
+Project yang dulu memakai installer lama masih punya salinan `AGENT.md`, `RULES.md`, dan file panduan lain di root. Saat `/imj-core` dipanggil, agent menawarkan untuk menghapusnya.
+
 ## Isi repo
 
 ```
-AGENT.md            Titik awal agent: menentukan stack dan file yang dibaca
-wordpress/          AGENT.md, RULES.md, PLAN.md untuk stack WordPress
-laravel/            Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
-runcloud/           RUNCLOUD.md, panduan RunCloud API v3 saat deploy
-skills/scan-unused/ Skill WordPress untuk mencari dan menghapus code tidak terpakai
-bin/deflow.js       Installer
+skills/imj-core/            Skill utama, dipanggil dengan /imj-core
+  SKILL.md                  Titik awal: menentukan stack dan aturan umum
+  wordpress/                AGENT.md, RULES.md, PLAN.md untuk stack WordPress
+  laravel/                  Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
+  runcloud/                 RUNCLOUD.md, panduan RunCloud API v3 saat deploy
+skills/imj-scan-unused/     Skill WordPress untuk mencari dan menghapus code tidak terpakai
+bin/deflow.js               Installer
 ```
 
 Di setiap stack, `AGENT.md` berisi peran dan cara kerja agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap.
 
 ## Stack
 
-**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `wordpress/RULES.md`.
+**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `skills/imj-core/wordpress/RULES.md`.
 
-**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `laravel/SUNRICE.md`.
+**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `skills/imj-core/laravel/SUNRICE.md`.
 
 Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggle "Show".
 
