@@ -195,6 +195,7 @@ imajiner-core/
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
 5. Buat form di Contact Form 7 sesuai design, lalu sediakan field ACF Post Object untuk memilih form-nya.
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
+7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan tab, urutan, lebar, label, dan Instructions sudah rapi.
 
 ### 2.4 Komponen global
 

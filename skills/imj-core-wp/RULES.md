@@ -262,7 +262,24 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 2. Isi berulang yang sedikit dan jarang berubah, seperti slide hero dan FAQ, pakai Repeater. Isi berulang yang banyak dan dikelola user, seperti testimonial, jadi custom post (lihat bagian Konten yang berpotensi jadi custom post).
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai Options Page.
 4. Menu navigasi pakai menu bawaan WordPress (Appearance, Menus), bukan field ACF.
-5. Setiap field ACF wajib diisi Instructions (deskripsi di bawah label) 2 sampai 3 kata yang menjelaskan isinya bagi user, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field Repeater, toggle "Show", dan field "Section ID". Tidak mengulang label dan tidak berupa kalimat panjang.
+
+### Kerapian field ACF
+
+Field dipakai user untuk mengubah konten sendiri, jadi harus mudah dicari dan diisi, bukan sekadar ada.
+
+1. Satu field group untuk satu halaman atau satu custom post, dengan judul yang jelas, misalnya "Beranda" atau "Testimonial". Location rule hanya mengarah ke halaman atau post type itu.
+2. Setiap section dipisah dengan field Tab (placement Top) berlabel nama section, misalnya "Hero" atau "Tentang Kami". Urutan tab sama dengan urutan section di frontend dari atas ke bawah.
+3. Urutan field di dalam tab mengikuti urutan tampil di frontend, misalnya judul, deskripsi, gambar, lalu button. Toggle "Show" dan field "Section ID" selalu paling bawah.
+4. Label memakai bahasa Indonesia yang singkat dan mudah dipahami user awam, misalnya "Judul" atau "Gambar latar". Label tidak memakai nama field (`hm_hero_judul`) dan tidak mengulang nama section, karena sudah terlihat dari tab.
+5. Setiap field wajib diisi Instructions (deskripsi di bawah label) 2 sampai 3 kata yang menjelaskan isinya, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field Repeater, toggle "Show", dan field "Section ID". Instructions tidak mengulang label dan tidak berupa kalimat panjang.
+6. Field yang berpasangan disusun berdampingan lewat Wrapper Width, misalnya gambar desktop dan mobile 50% dan 50%, atau judul dan subjudul 50% dan 50%. Textarea, WYSIWYG, Repeater, dan Gallery tetap 100%.
+7. Tipe field sesuai isinya: Image untuk gambar (return format Array agar alt ikut), Link untuk button (bukan dua field teks terpisah), Textarea untuk teks beberapa baris, WYSIWYG hanya kalau butuh format, URL untuk link embed video, dan True / False dengan Stylized UI untuk toggle.
+8. Repeater memakai layout Block atau Row, Collapsed diarahkan ke sub field yang paling mudah dikenali (judul atau nama), dan Button Label sesuai isinya, misalnya "Tambah slide". Isi Minimum dan Maximum Rows kalau design membatasi jumlahnya.
+9. Placeholder diisi contoh isi kalau membantu user, misalnya contoh format nomor telepon.
+10. Field yang hanya berlaku di kondisi tertentu memakai Conditional Logic, misalnya field URL video hanya muncul kalau jenis media "Video".
+11. Field section tidak dibuat Required, karena field kosong memang menyembunyikan elemennya. Required hanya untuk isi wajib custom post, misalnya nama di testimonial.
+12. Tidak ada field yang tidak dipakai di template, field kembar, atau field uji coba.
+13. Setelah field group selesai, buka halamannya di admin dan cek: tab urut, lebar field rapi, serta label dan Instructions jelas.
 
 ## Pages dan custom post
 

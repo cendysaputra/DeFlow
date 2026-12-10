@@ -51,11 +51,18 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
 4. Field dibuat di **Blueprint** (Structure → Blueprints), satu blueprint untuk tiap jenis konten: halaman, collection, taxonomy, global, atau form. Field yang hanya dipakai satu halaman cukup di blueprint halaman itu.
 5. **Fieldset** (Structure → Fieldsets) hanya untuk grup field yang dipakai di lebih dari satu blueprint, misalnya section CTA yang muncul di beberapa halaman, atau jenis block di field `flexible`. Fieldset dimasukkan ke blueprint lewat field bertipe `fieldset`. Kalau tidak ada field yang dipakai ulang, daftar Fieldsets memang kosong.
 6. Section yang dibuat sebagai komponen dan dipakai di beberapa halaman, fieldnya dibuat sebagai fieldset, supaya field dan komponennya sama-sama satu sumber.
-4. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
-5. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang Sunrice.
-6. Konten global dibaca lewat `Cms::global('{handle}')`, menu lewat `Cms::menu('{handle}')`.
-7. Field halaman 404, maintenance, dan search dibuat sebagai global set, satu per halaman, di tahap 2.3.
-8. Data CMS dihapus lewat admin atau perintah Sunrice, bukan langsung dari tabel database.
+7. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
+8. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang Sunrice.
+9. Konten global dibaca lewat `Cms::global('{handle}')`, menu lewat `Cms::menu('{handle}')`.
+10. Field halaman 404, maintenance, dan search dibuat sebagai global set, satu per halaman, di tahap 2.3.
+11. Data CMS dihapus lewat admin atau perintah Sunrice, bukan langsung dari tabel database.
+12. Kerapian field (`RULES.md` bagian Kerapian field) di blueprint Sunrice:
+   - Field tiap section dibungkus field bertipe `group` berlabel nama section.
+   - Lebar field diatur dengan `width` (`25`, `33`, `50`, `66`, `75`, atau `100`).
+   - Instruksi 2 sampai 3 kata diisi di `instructions`. `hint` hanya untuk catatan singkat di samping label kalau benar-benar perlu.
+   - Contoh isi di `placeholder`, satuan di `prefix` atau `suffix`, misalnya `Rp` atau `m²`.
+   - Field kondisional memakai `condition` (Visibility, Add condition di builder).
+   - Button memakai field bertipe `link`.
 
 ## Template
 

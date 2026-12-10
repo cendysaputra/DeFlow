@@ -179,6 +179,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 4. Buat menu navigasi di menu CMS.
 5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.
 6. Perintah import yang bisa menghapus field (misalnya `--force`) hanya dipakai dengan izin user.
+7. Susun semua field sesuai `RULES.md` bagian Kerapian field, lalu buka tiap halaman di admin CMS dan pastikan grup, urutan, lebar, label, dan instruksi sudah rapi.
 
 ### 2.4 Komponen global
 

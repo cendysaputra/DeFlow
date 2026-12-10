@@ -237,6 +237,22 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai konten global CMS.
 4. Menu navigasi pakai menu CMS.
 
+### Kerapian field
+
+Field dipakai user untuk mengubah konten sendiri, jadi harus mudah dicari dan diisi, bukan sekadar ada. Cara teknisnya mengikuti CMS yang dipakai. Untuk Sunrice lihat `SUNRICE.md` bagian Struktur dan konten.
+
+1. Field tiap section dikelompokkan dalam satu grup (tab, group, atau section, sesuai fitur CMS) berlabel nama section, misalnya "Hero" atau "Tentang Kami". Urutan grup sama dengan urutan section di frontend dari atas ke bawah.
+2. Urutan field di dalam grup mengikuti urutan tampil di frontend, misalnya judul, deskripsi, gambar, lalu button. Toggle "Show" dan field "Section ID" selalu paling bawah grup. Field "Teks tambahan" paling bawah halaman.
+3. Label memakai bahasa Indonesia yang singkat dan mudah dipahami user awam, misalnya "Judul" atau "Gambar latar". Label tidak memakai nama field (`hm_hero_judul`) dan tidak mengulang nama section.
+4. Setiap field wajib diisi instruksi (teks bantuan di bawah field) 2 sampai 3 kata yang menjelaskan isinya, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field berulang, toggle "Show", dan field "Section ID". Instruksi tidak mengulang label dan tidak berupa kalimat panjang.
+5. Field yang berpasangan disusun berdampingan lewat lebar field, misalnya gambar desktop dan mobile 50% dan 50%. Teks panjang, rich text, dan field berulang tetap 100%.
+6. Tipe field sesuai isinya: field gambar untuk gambar, field link untuk button (bukan dua field teks terpisah), textarea untuk teks beberapa baris, rich text hanya kalau butuh format, dan toggle untuk tampil atau sembunyi.
+7. Placeholder diisi contoh isi kalau membantu user.
+8. Field yang hanya berlaku di kondisi tertentu ditampilkan dengan kondisi, misalnya field URL video hanya muncul kalau jenis media "Video".
+9. Field section tidak dibuat wajib diisi, karena field kosong memang menyembunyikan elemennya. Wajib diisi hanya untuk isi utama collection, misalnya nama di testimonial.
+10. Tidak ada field yang tidak dipakai di template, field kembar, atau field uji coba.
+11. Setelah field selesai dibuat, buka halamannya di admin CMS dan cek: grup urut, lebar field rapi, serta label dan instruksi jelas.
+
 ## Halaman dan collection
 
 Lihat nama canvas di Figma untuk menentukan jenis halamannya:
