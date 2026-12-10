@@ -22,7 +22,6 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
    php artisan migrate
    php artisan sunrice:assets
    ```
-   Kalau database sudah berisi konten, salin `database/database.sqlite` sebagai cadangan sebelum update.
 4. Kalau project masih punya override lama untuk bug ini (`app/Foundation/Application.php` dan barisnya di `bootstrap/app.php`), hapus setelah update, lalu pastikan `php artisan sunrice:assets` berhasil tanpa override.
 5. Setiap selesai install atau update Sunrice, jalankan `php artisan sunrice:assets`. Perintah ini mengganti isi `public/vendor/sunrice-admin` dan `public/vendor/sunrice-cms`, jadi banyak file berubah di `git status`. Itu wajar, bukan hasil edit manual. Kalau folder itu sudah masuk Git, commit perubahannya.
 
@@ -35,7 +34,7 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
 | Config | `php artisan vendor:publish --tag=sunrice-cms-config`, hasilnya `config/sunrice-cms.php` |
 | Layout utama | `resources/views/cms/layout.blade.php` hasil publish. Ganti `site.css` bawaan dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Template ini milik project, jadi tidak perlu izin |
 | User admin | Dibuat sendiri oleh user dengan `php artisan sunrice:make-admin`. Agent hanya memberi tahu perintahnya |
-| Bahasa utama CMS | Harus `id`. Kalau masih `en`, jalankan `php artisan sunrice:switch-main-language id --dry-run`, lalu tanpa `--dry-run`. Lakukan sebelum ada konten, jadi tidak perlu cadangan database. Kalau konten sudah ada, salin dulu `database/database.sqlite` |
+| Bahasa utama CMS | Harus `id`. Kalau masih `en`, jalankan `php artisan sunrice:switch-main-language id --dry-run`, lalu tanpa `--dry-run`. Sebaiknya dilakukan sebelum ada konten |
 | Halaman depan | Dipilih di admin (Settings → Site) dari entry Pages. Selama belum dipilih, `/` tampil 404 |
 
 ## Struktur dan konten

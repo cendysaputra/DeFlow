@@ -63,7 +63,7 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 | Bug di package (termasuk CMS) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package. Override ini sementara: begitu package merilis perbaikannya, update package, hapus override beserta pendaftarannya, lalu tes ulang tanpa override |
 | Fitur bawaan CMS | Kalau CMS sudah menyediakan fitur (template halaman, search, form, SEO, sitemap, CSP, header keamanan), fitur itu yang dipakai. Dibuat sendiri hanya kalau CMS tidak menyediakannya |
 | CMS tertentu | Kalau project memakai CMS yang punya aturan sendiri, cara teknisnya mengikuti CMS itu. Untuk Sunrice, ikuti `SUNRICE.md` |
-| Cadangan database | Tidak dibuat rutin. Di awal project, sebelum ada konten, tidak perlu cadangan. Cadangan `database/database.sqlite` hanya dibuat sebelum perintah yang bisa mengubah atau menghapus data yang sudah berisi konten (ganti bahasa utama, import dengan `--force`, update CMS). Simpan satu cadangan terbaru saja, hapus yang lama tanpa bertanya, dan jangan masukkan ke Git |
+| Cadangan database | Tidak dibuat. Perintah yang mengubah data (ganti bahasa utama, import, update CMS) langsung dijalankan tanpa menyalin `database/database.sqlite` dulu |
 | Asset hasil publish di `public/vendor/` | Tidak diedit manual. Perubahan yang muncul setelah perintah resmi CMS (misalnya publish asset setelah update) itu wajar. Kalau folder ini sudah masuk Git, perubahannya ikut di-commit |
 | Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
 | Field halaman 404, maintenance, dan search | Dibuat sebagai konten global CMS, satu per halaman, pada tahap 2.3. Tidak dibuat sebelum tahap 2.3 |
@@ -501,13 +501,14 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 
 | | Desktop, 1200px ke atas | Di bawah 1200px | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
 |---|---|---|---|---|
-| Lebar canvas | 1200px | Mengikuti layar | Mengikuti layar | Mengikuti layar |
-| Padding kanan dan kiri | Tidak ada | 24px | 24px | 16px |
+| Lebar canvas | Maksimal 1440px | Mengikuti layar | Mengikuti layar | Mengikuti layar |
+| Padding kanan dan kiri | Mengikuti margin di design, misalnya 64px | 24px | 24px | 16px |
 
-1. Di layar 1200px ke atas, konten memakai lebar penuh 1200px tanpa padding kanan dan kiri, dan posisinya di tengah.
-2. Di layar yang lebih kecil dari 1200px, konten diberi padding kanan dan kiri agar tidak menempel ke tepi layar.
-3. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
-4. Nilai di atas disimpan sebagai variabel.
+1. Canvas mengikuti frame Figma 1440px. Lebar maksimal `container` 1440px sudah termasuk padding kanan dan kiri, dan posisinya di tengah. Contoh: dengan margin design 64px, lebar konten di layar 1440px adalah 1312px.
+2. Di layar lebih lebar dari 1440px, canvas tetap 1440px di tengah. Di layar 1200px sampai 1439px, padding tetap sama dan lebar konten ikut menyempit, jadi section dibuat dengan lebar fleksibel, bukan lebar `px` tetap dari Figma.
+3. Di layar yang lebih kecil dari 1200px, padding kanan dan kiri jadi 24px, dan 16px di mobile.
+4. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
+5. Nilai di atas disimpan sebagai variabel.
 
 ## Style CSS
 

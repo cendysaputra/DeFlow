@@ -87,7 +87,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Baca dokumentasi CMS yang dipakai, terutama cara membuat template, field, konten global, dan menu. Untuk Sunrice, lihat `SUNRICE.md`.
 2. Hapus route welcome (`Route::get('/', ...)`) di `routes/web.php` kalau CMS yang menangani halaman depan.
 3. Siapkan asset, config, dan template awal dari CMS (publish) sesuai dokumentasinya.
-4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, ganti dengan cara resmi CMS sebelum membuat konten apa pun. Cadangan database hanya perlu kalau sudah ada konten (lihat `RULES.md` bagian Keputusan yang sudah tetap).
+4. Atur `.env` sesuai `RULES.md`: `APP_NAME`, `APP_URL`, `APP_LOCALE=id`, dan database SQLite. Atur zona waktu di `config/app.php` jadi `Asia/Jakarta`. Pastikan bahasa utama CMS `id`. Kalau masih `en`, ganti dengan cara resmi CMS sebelum membuat konten apa pun.
 5. Ganti CSS bawaan CMS di layout utama dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])`. Langkah ini tidak perlu izin, karena layout hasil publish milik project (lihat `RULES.md` bagian Keputusan yang sudah tetap).
 6. Install Tailwind CSS v4 (izin dulu). Styling project wajib pakai Tailwind:
    1. Cek `package.json`. Skeleton Laravel 13 biasanya sudah mencantumkan `tailwindcss` dan `@tailwindcss/vite`, tapi belum ter-install sebelum `npm install`.
@@ -166,7 +166,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design. Ukuran font dari design yang masih `px` diubah ke `rem` (`px ÷ 16`), sesuai `RULES.md` bagian Ukuran font dalam rem.
 2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dengan `--{namespace}-*: initial`.
 3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` dengan `@custom-variant`.
-4. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
+4. Atur lebar maksimal canvas 1440px (termasuk padding), padding kanan dan kiri mengikuti margin di design di layar 1200px ke atas, lalu 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md` bagian Layout.
 5. Atur ukuran font tablet dan mobile dengan menimpa token `--text-*` di media query, sesuai tabel di `RULES.md`.
 6. Buat `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
 7. Jalankan `npm run build`, lalu pastikan class dari token (misalnya `text-h1` dan `bg-primary`) muncul di hasil build.
@@ -216,7 +216,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 1. Bandingkan hasil di desktop dengan screenshot design.
 2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
-4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
+4. Pastikan ukuran font di tablet dan mobile, serta lebar canvas 1440px dan padding kanan dan kiri di tiap ukuran layar, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.
