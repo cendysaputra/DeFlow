@@ -1,4 +1,9 @@
-# RUNCLOUD.md
+---
+name: imj-core-runcloud
+description: Panduan RunCloud API v3 untuk menyiapkan web app, database, dan akses SSH sebelum deploy project WordPress atau Laravel. Pakai saat user memanggil /imj-core-runcloud, atau saat PLAN.md dari imj-core-wp atau imj-core-laravel sampai di tahap deploy dan servernya dikelola RunCloud.
+---
+
+# imj-core-runcloud
 
 Panduan agent untuk mengelola server lewat RunCloud API v3. Dipakai saat server project dikelola RunCloud, misalnya untuk membuat web app, database, dan akses SSH sebelum deploy.
 
@@ -96,7 +101,7 @@ Urutan ini menyiapkan server sebelum file project di-upload. Setiap langkah yang
    4. `POST .../databases/{databaseId}/grant` dengan `id` user database.
    5. Password database tidak ditulis di file mana pun, termasuk `docs/project.md`.
 6. **Siapkan akses SSH.** Kalau agent belum bisa SSH ke server, tambahkan public key user lewat `POST .../ssh/credentials` dengan `label`, `username` (system user dari langkah 2), dan `publicKey`. Pakai `temporary: true` agar akses terhapus otomatis setelah 7 jam, kecuali user meminta permanen. Jangan pernah mengirim atau meminta private key.
-7. **Upload dan setup.** Lanjutkan upload file, import database, dan ganti URL lewat SSH sesuai `PLAN.md` Step 5 stack yang dipakai. Folder tujuannya adalah `rootPath` dari langkah 4.
+7. **Upload dan setup.** Lanjutkan upload file, import database, dan ganti URL lewat SSH sesuai `PLAN.md` Step 5 di skill stack yang dipakai (`imj-core-wp` atau `imj-core-laravel`). Folder tujuannya adalah `rootPath` dari langkah 4.
 8. **Perbaiki kepemilikan file.** Setelah upload, panggil `POST .../webapps/{webappId}/fixowner` agar file dimiliki system user web app.
 9. **Pasang SSL.** Pastikan dulu DNS domain sudah mengarah ke IP server. Lalu panggil `POST .../webapps/{webappId}/ssl` dengan `provider: "letsencrypt"`, `authorizationMethod: "http-01"`, `environment: "live"`, `enableHttp`, dan `enableHsts`. Cek arti `enableHttp` dan `enableHsts` di docs `api-8813615` sebelum mengisinya. Kalau SSL gagal karena DNS belum mengarah, laporkan ke user.
 10. **Laporkan** ke user: nama web app, `rootPath`, domain, nama database, nama user database, dan status SSL. Jangan sertakan password atau token.

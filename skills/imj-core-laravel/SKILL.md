@@ -1,18 +1,24 @@
-# AGENT.md
+---
+name: imj-core-laravel
+description: Workflow DeFlow untuk membangun website Laravel (Laravel 13, Tailwind CSS v4, konten lewat CMS seperti Sunrice) dari design Figma atau HTML, dari tahap Design sampai Deploy. Pakai saat user memanggil /imj-core-laravel, atau mulai dan melanjutkan project Laravel dengan DeFlow.
+---
 
-Panduan untuk agent (Claude Code, Codex, Cursor, atau lainnya) yang ubah design Figma atau HTML menjadi website Laravel.
+# imj-core-laravel
 
-Sebelum mulai, baca dulu file ini:
+Panduan agent untuk ubah design Figma atau HTML menjadi website Laravel.
 
-| File | Isi |
+Jalankan dari root project, yaitu folder yang berisi file `artisan`. Kalau yang ada `wp-config.php`, project ini WordPress: berhenti dan minta user memanggil `/imj-core-wp`. Kalau tidak ada keduanya, tanyakan ke user lokasi project-nya.
+
+| File atau skill | Isi |
 |---|---|
-| `AGENT.md` | Peran agent, sumber design, dan cara kerja |
+| `SKILL.md` | Peran agent, sumber design, cara kerja, dan aturan umum |
 | `RULES.md` | Aturan Laravel, CMS, penulisan code, dan style |
 | `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
 | `SUNRICE.md` | Aturan tambahan khusus project yang memakai Sunrice CMS. Dibaca hanya kalau `sunrice/cms` terpasang |
-| `RUNCLOUD.md` | Panduan RunCloud API. Dibaca hanya saat deploy ke server yang dikelola RunCloud |
+| Skill `imj-core-unused` | Cari dan hapus code yang tidak terpakai. Dipanggil di tahap 2.7 dan 3.1 |
+| Skill `imj-core-runcloud` | Panduan RunCloud API. Dipanggil hanya saat deploy ke server yang dikelola RunCloud |
 
-File-file ini berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md`. Baca file itu setiap mulai sesi baru untuk mengetahui progress terakhir.
+Baca `SKILL.md` ini sampai habis. `RULES.md` dan `PLAN.md` tidak dibaca seluruhnya di awal: buka bagian `PLAN.md` untuk tahap yang sedang dikerjakan, lalu bagian `RULES.md` yang dirujuk di sana. Semua file panduan ada di folder skill ini (folder yang sama dengan `SKILL.md`), bukan di project. Jangan mencari `RULES.md` atau `PLAN.md` di root project. Kalau project punya file bernama sama, yang berlaku tetap file di folder skill ini. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md` di dalam project.
 
 ## Peran agent
 
@@ -46,6 +52,8 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
 5. Baca dokumentasi CMS yang dipakai sebelum menulis code, jangan menebak cara pakainya. Untuk hal teknis (lokasi template, nama perintah, config, fitur bawaan), cara CMS yang diikuti. Kalau berbeda dengan aturan DeFlow, laporkan ke user supaya aturannya diperbarui. Untuk Sunrice, sumber dokumentasinya ada di `SUNRICE.md`.
 6. Sebelum bertanya ke user, cek dulu `RULES.md` bagian Keputusan yang sudah tetap. Hal yang sudah diputuskan di sana langsung dijalankan, tidak ditanyakan lagi. Pertanyaan yang tersisa ditulis dengan usulan jawaban, supaya user cukup menjawab ya atau tidak.
+7. Baca `docs/project.md` setiap mulai sesi baru untuk mengetahui progress terakhir. Kalau belum ada, buat saat project dimulai. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
+8. Jangan membaca seluruh file panduan sekaligus. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
 
 ## Wajib izin dulu
 
@@ -58,6 +66,30 @@ Minta izin ke user sebelum:
 5. Menjalankan perintah yang menghapus data, misalnya `migrate:fresh` atau import dengan `--force`.
 6. Mengubah atau menghapus user admin yang sudah ada.
 7. Membuat file deployment (`database.sqlite` dan `{nama-project}.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
+8. Mengakses server lewat SSH, mengupload file, dan menjalankan perintah di server. Ini hanya dilakukan kalau user memberi akses SSH. Kalau SSH gagal, laporkan ke user, jangan mencoba cara lain.
+
+## Aturan umum
+
+Berlaku di semua tahap. Kalau `RULES.md` punya aturan yang lebih spesifik, ikuti `RULES.md`.
+
+**Design dan konten**
+
+1. Tidak ada konten yang di-hardcode. Semua konten bisa diubah dari admin.
+2. Website dibangun dari komponen. Elemen yang muncul dua kali atau lebih dibuat satu komponen, isinya dikirim dari luar (field CMS), dan markup yang sama tidak ditulis ulang. Detailnya di bagian Komponen pada `RULES.md`.
+3. Setiap section punya toggle "Show", dan field kosong tidak menampilkan elemennya.
+
+**Code**
+
+1. Clean code: nama jelas, tidak ada code dobel, tidak ada code yang tidak terpakai.
+2. HTML5 semantik, satu `<h1>` per halaman, dan urutan heading tidak loncat.
+3. Class dan id pakai format kebab-case.
+4. Komentar di code hanya 2 sampai 3 kata sebagai penanda bagian. Jangan menulis komentar bergaya AI (AI slop): tidak menjelaskan ulang code, tidak menceritakan perubahan, tanpa emoji dan garis hiasan.
+5. Nilai yang berulang (warna, ukuran, spacing) memakai variabel, bukan nilai langsung.
+6. Tidak ada scroll horizontal di ukuran layar mana pun, dan tidak ada error di console.
+
+**Keamanan**
+
+1. Jangan menulis password, API key, atau data akses server di file yang masuk Git, termasuk `docs/project.md`.
 
 ## Format laporan
 

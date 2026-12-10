@@ -2,7 +2,7 @@
   "name": "deflow",
   "version": "1.0.0",
   "private": true,
-  "description": "Installer workflow DeFlow untuk stack WordPress dan Laravel",
+  "description": "Installer skill DeFlow (imj-core) untuk stack WordPress dan Laravel",
   "bin": {
     "deflow": "bin/deflow.js"
   },

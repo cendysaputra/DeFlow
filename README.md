@@ -6,22 +6,19 @@ Aturan, alur kerja, dan skill untuk agent AI (Claude Code, Codex, Cursor, atau l
 
 Syarat: Node.js 14 ke atas dan npx (ikut terpasang bersama Node.js). Cek dengan `node -v` dan `npx -v`.
 
-Jalankan dari root project (folder berisi `wp-config.php` atau `artisan`).
-
 ```bash
-npx github:cendysaputra/deflow wp        # WordPress
-npx github:cendysaputra/deflow laravel   # Laravel
-npx github:cendysaputra/deflow           # WordPress dan Laravel
-npx github:cendysaputra/deflow skills    # Skill agent
+npx github:cendysaputra/deflow
 ```
 
-Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati. Karena itu, catatan khusus project ditulis di `docs/project.md`, bukan di file DeFlow. Pakai `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
+Skill dipasang sekali di device, ke `~/.claude/skills/`, bukan ke project. Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati, dan file yang sudah dihapus dari DeFlow ikut dihapus. Pakai `--dir <path>` untuk folder skill lain, `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
+
+Di project hanya ada `docs/project.md`, berisi catatan dan progress project itu.
 
 ## Cara pakai
 
 1. Siapkan project lokal: LocalWP untuk WordPress, Laravel Herd untuk Laravel.
-2. Pasang DeFlow dengan perintah di atas.
-3. Jalankan agent dari root project dan minta agent membaca `AGENT.md`.
+2. Jalankan agent dari root project (folder berisi `wp-config.php` atau `artisan`).
+3. Panggil skill sesuai stack: `/imj-core-wp` untuk WordPress atau `/imj-core-laravel` untuk Laravel.
 4. Berikan link Figma atau lokasi file HTML saat diminta.
 
 Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress dicatat di `docs/project.md`.
@@ -29,21 +26,21 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress d
 ## Isi repo
 
 ```
-AGENT.md            Titik awal agent: menentukan stack dan file yang dibaca
-wordpress/          AGENT.md, RULES.md, PLAN.md untuk stack WordPress
-laravel/            Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
-runcloud/           RUNCLOUD.md, panduan RunCloud API v3 saat deploy
-skills/scan-unused/ Skill WordPress untuk mencari dan menghapus code tidak terpakai
-bin/deflow.js       Installer
+skills/
+  imj-core-wp/         /imj-core-wp       SKILL.md, RULES.md, PLAN.md untuk WordPress
+  imj-core-laravel/    /imj-core-laravel  Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS
+  imj-core-runcloud/   /imj-core-runcloud Panduan RunCloud API v3 saat deploy
+  imj-core-unused/     /imj-core-unused   Cari dan hapus code tidak terpakai (WordPress dan Laravel)
+bin/deflow.js                             Installer
 ```
 
-Di setiap stack, `AGENT.md` berisi peran dan cara kerja agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap.
+Di skill stack, `SKILL.md` berisi peran, cara kerja, dan aturan umum agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap. RunCloud dan scan code tidak terpakai juga dipanggil otomatis dari `PLAN.md` di tahap yang membutuhkan.
 
 ## Stack
 
-**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. Plugin berbayar diunduh dari Google Drive. Daftar plugin lengkap ada di `wordpress/RULES.md`.
+**WordPress:** child theme Astra Imajiner Core, konten lewat ACF Pro, style global dari Customizer Astra, form Contact Form 7. File plugin berbayar diberikan user, misalnya lewat link Google Drive. Daftar plugin lengkap ada di `skills/imj-core-wp/RULES.md`.
 
-**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `laravel/SUNRICE.md`.
+**Laravel:** Laravel 13, PHP 8.4, Tailwind CSS v4 lewat Vite, konten lewat CMS. Aturan khusus Sunrice CMS ada di `skills/imj-core-laravel/SUNRICE.md`.
 
 Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggle "Show".
 
@@ -58,10 +55,10 @@ Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggl
 ## Yang disiapkan user
 
 - Link Figma (dengan Figma MCP) atau file HTML
-- Connector Google Drive untuk plugin berbayar (WordPress)
+- File plugin berbayar (WordPress), misalnya link Google Drive. Kalau lewat Drive, connector Google Drive harus terhubung
 - License key plugin berbayar, API key ShortPixel, dan akun SMTP
 - Link video di YouTube atau platform lain
-- Akses SSH server untuk deploy (WordPress)
+- Akses SSH server untuk deploy (WordPress, dan Laravel kalau agent yang mengerjakan setup di server)
 - User admin CMS, dibuat dengan perintah artisan (Laravel)
 
 ## Lisensi

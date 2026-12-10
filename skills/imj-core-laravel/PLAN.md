@@ -26,6 +26,7 @@ Langkah di sini umum untuk CMS apa pun. Kalau project memakai Sunrice CMS, perin
 | 4 Testing | 4.2 Content Security Policy | Belum |
 | 4 Testing | 4.3 Test akhir | Belum |
 | 5 Deploy | 5.1 Siapkan file deployment | Belum |
+| 5 Deploy | 5.2 Setup di server | Belum |
 
 Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana jadi `Proses` atau `Selesai`, bukan di file ini.
 
@@ -222,7 +223,8 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
 9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
 10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-11. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+11. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
+12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
 
 ## Step 3, Pengecekan
 
@@ -235,7 +237,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 3. Pastikan tidak ada link rusak atau yang mengarah ke halaman 404.
 4. Cek error di `storage/logs/laravel.log` dan error di console browser.
 5. Matikan toggle section dan kosongkan field di semua halaman. Section dan elemennya harus hilang tanpa merusak layout dan tanpa error di console.
-6. Hapus code yang tidak terpakai, route yang tidak dipakai, dan file sisa percobaan seperti `docs/contoh.json`. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak ikut dihapus.
+6. Jalankan skill `imj-core-unused` untuk seluruh project, lalu hapus code, route, dan file sisa percobaan (misalnya `docs/contoh.json`) yang disetujui user. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak ikut dihapus.
 7. Pastikan `npm run build` selesai tanpa error.
 8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
 9. Cek maintenance (izin dulu): jalankan `php artisan down --render="errors::503"`, buka website (harus tampil halaman maintenance), lalu `php artisan up`.
@@ -300,17 +302,9 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
    3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
    5. Semua perubahan sudah di-commit, karena `git archive` hanya membawa file yang sudah di-commit. Kalau belum, minta izin user untuk commit.
-   6. File panduan agent tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
+   6. Folder `docs/` tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
       ```
-      AGENT.md export-ignore
-      RULES.md export-ignore
-      PLAN.md export-ignore
-      SUNRICE.md export-ignore
-      RUNCLOUD.md export-ignore
       docs export-ignore
-      skills export-ignore
-      laravel export-ignore
-      wordpress export-ignore
       ```
 4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
    ```bash
@@ -321,7 +315,14 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
 6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
 7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
-Yang dikerjakan di server production setelah file di-upload. Kalau server dikelola RunCloud, baca `RUNCLOUD.md` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project.
+### 5.2 Setup di server
+
+Tanyakan ke user siapa yang mengerjakan langkah di server:
+
+1. **User sendiri.** Agent berhenti setelah tahap 5.1 dan memberikan daftar langkah di bawah untuk dijalankan user.
+2. **Agent lewat SSH.** User memberi host, port, dan username SSH. Data akses tidak ditulis di file mana pun. Tes koneksi dulu (izin dulu). Kalau SSH gagal, berhenti dan laporkan pesan error-nya ke user.
+
+Kalau server dikelola RunCloud, jalankan skill `imj-core-runcloud` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project. Kedua file deployment di-upload ke folder home di server, bukan ke folder publik.
 
 1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`. `APP_KEY` diisi user dengan nilai yang sama seperti di lokal, supaya data yang dienkripsi tetap bisa dibaca. Agent tidak menulis `APP_KEY` di file lain atau di laporan.
 2. Install package dan siapkan aplikasi:
@@ -351,3 +352,4 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 10. Meta SEO sudah terisi.
 11. Form memakai fitur form CMS (atau form sendiri yang aman), dan CSP tidak menyebabkan error.
 12. Tidak ada error Laravel, JavaScript, dan console.
+13. Tidak ada code, file, atau route yang tidak terpakai (sudah di-scan dengan `imj-core-unused`).
