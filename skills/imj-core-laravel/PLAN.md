@@ -163,7 +163,7 @@ Struktur project. Lokasi layout dan template di bawah memakai contoh Sunrice. Un
 
 Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti contoh di `RULES.md` bagian Sistem variabel.
 
-1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design.
+1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design. Ukuran font dari design yang masih `px` diubah ke `rem` (`px ÷ 16`), sesuai `RULES.md` bagian Ukuran font dalam rem.
 2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dengan `--{namespace}-*: initial`.
 3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` dengan `@custom-variant`.
 4. Atur lebar canvas 1200px tanpa padding di layar 1200px ke atas, lalu padding kanan dan kiri 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md`.
@@ -216,7 +216,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 1. Bandingkan hasil di desktop dengan screenshot design.
 2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
-4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
+4. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.

@@ -421,6 +421,7 @@ Class custom (nama `@utility`, class `is-*`) dan id ditulis dengan format kebab-
 3. Warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dimatikan. Yang tersedia hanya token project.
 4. Jangan pakai nilai langsung seperti `w-[123px]` atau `text-[#333]`. Kalau nilainya belum ada, tambahkan tokennya dulu. Inline style juga tidak dipakai.
 5. Ukuran font tablet dan mobile diatur sekali di `app.css` dengan menimpa token di media query, jadi `text-h1` otomatis mengecil tanpa menulis `max-tablet:` di setiap elemen.
+6. Ukuran font ditulis dalam `rem`, bukan `px`. Lihat bagian Ukuran font dalam rem.
 
 Contoh `resources/css/app.css`:
 
@@ -451,8 +452,8 @@ Contoh `resources/css/app.css`:
   --font-body: 'Inter', sans-serif;
 
   /* Ukuran font */
-  --text-h1: 56px;
-  --text-body: 16px;
+  --text-h1: 3.5rem;
+  --text-body: 1rem;
 
   /* Spacing */
   --spacing-section: 120px;
@@ -461,15 +462,15 @@ Contoh `resources/css/app.css`:
 /* Font tablet */
 @media (max-width: 921px) {
   :root {
-    --text-h1: 40px;
-    --text-body: 14px;
+    --text-h1: 2.5rem;
+    --text-body: 0.875rem;
   }
 }
 
 /* Font mobile */
 @media (max-width: 544px) {
   :root {
-    --text-h1: 32px;
+    --text-h1: 2rem;
   }
 }
 
@@ -481,12 +482,20 @@ Contoh `resources/css/app.css`:
 
 Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari design.
 
+## Ukuran font dalam rem
+
+1. Semua ukuran font ditulis dalam `rem`, termasuk token `--text-*` di desktop, tablet, dan mobile.
+2. Kalau design memakai `px`, agent wajib mengubahnya ke `rem` dengan rumus `px ÷ 16`. Contoh: 56px jadi `3.5rem`, 18px jadi `1.125rem`, 14px jadi `0.875rem`.
+3. Hasil pembagian ditulis apa adanya, maksimal 4 angka di belakang koma, tanpa dibulatkan ke ukuran lain. Contoh: 15px jadi `0.9375rem`.
+4. Font size di `html` tidak diubah, tetap bawaan browser 16px. Jangan pakai trik `html { font-size: 62.5%; }`.
+5. Nilai `px` dari design boleh dicatat di `docs/project.md` sebagai referensi, tapi di code hanya `rem`.
+
 ## Ukuran
 
 1. Desktop mengikuti ukuran di Figma atau HTML.
 2. Di tablet dan mobile, spacing dan ukuran elemen (padding, margin, gap, lebar, tinggi) pakai kelipatan 8, misalnya 8, 16, 24, 32, 40, 48.
 3. Border jadi pengecualian, boleh 1px atau 2px.
-4. Ukuran font tidak wajib kelipatan 8. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+4. Ukuran font tidak wajib kelipatan 8, dan ditulis dalam `rem`. Tablet dan mobile mengikuti tabel di bagian Style CSS.
 
 ## Layout
 
@@ -503,21 +512,23 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
-2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
+2. Ukuran font desktop mengikuti design, diubah ke `rem`. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
 3. Breakpoint ditulis sebagai varian Tailwind yang dibuat dengan `@custom-variant`: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
 4. Breakpoint bawaan Tailwind (`sm:`, `md:`, `lg:`) dimatikan dan tidak dipakai.
 5. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
 
 | Elemen | Tablet | Mobile |
 |---|---|---|
-| H1 | 40px | 32px |
-| H2 | 32px | 24px |
-| H3 | 24px | 20px |
-| H4 | 20px | 18px |
-| H5 | 16px | 16px |
-| H6 | 14px | 14px |
-| Body | 14px | 14px |
-| Label button | 14px | 14px |
+| H1 | 2.5rem (40px) | 2rem (32px) |
+| H2 | 2rem (32px) | 1.5rem (24px) |
+| H3 | 1.5rem (24px) | 1.25rem (20px) |
+| H4 | 1.25rem (20px) | 1.125rem (18px) |
+| H5 | 1rem (16px) | 1rem (16px) |
+| H6 | 0.875rem (14px) | 0.875rem (14px) |
+| Body | 0.875rem (14px) | 0.875rem (14px) |
+| Label button | 0.875rem (14px) | 0.875rem (14px) |
+
+Nilai `px` di dalam kurung hanya referensi. Di code ditulis `rem`.
 
 ## Gambar dan video
 
