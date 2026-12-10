@@ -262,6 +262,7 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 2. Isi berulang yang sedikit dan jarang berubah, seperti slide hero dan FAQ, pakai Repeater. Isi berulang yang banyak dan dikelola user, seperti testimonial, jadi custom post (lihat bagian Konten yang berpotensi jadi custom post).
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai Options Page.
 4. Menu navigasi pakai menu bawaan WordPress (Appearance, Menus), bukan field ACF.
+5. Setiap field ACF wajib diisi Instructions (deskripsi di bawah label) 2 sampai 3 kata yang menjelaskan isinya bagi user, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field Repeater, toggle "Show", dan field "Section ID". Tidak mengulang label dan tidak berupa kalimat panjang.
 
 ## Pages dan custom post
 
