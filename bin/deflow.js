@@ -21,7 +21,6 @@ const GLYPHS = {
 };
 
 function printBanner() {
-  const color = process.stdout.isTTY && !process.env.NO_COLOR;
   const word = 'IMAJINER'.split('');
 
   console.log('');
@@ -34,13 +33,9 @@ function printBanner() {
   }
 
   for (let row = 0; row < 6; row += 1) {
-    const line = word.map((letter) => {
-      const part = GLYPHS[letter][row];
+    const line = word.map((letter) => GLYPHS[letter][row]).join('');
 
-      return color && letter === 'A' ? '\x1b[36m' + part + '\x1b[0m' : part;
-    }).join('');
-
-    console.log(color ? line : line.replace(/\s+$/, ''));
+    console.log(line.replace(/\s+$/, ''));
   }
 
   console.log('');
