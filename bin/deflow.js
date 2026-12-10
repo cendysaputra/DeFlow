@@ -9,6 +9,43 @@ const path = require('path');
 const SOURCE = path.resolve(__dirname, '..', 'skills');
 const DEFAULT_TARGET = path.join(os.homedir(), '.claude', 'skills');
 
+// Label Imajiner
+const GLYPHS = {
+  I: ['8888888', '  888  ', '  888  ', '  888  ', '  888  ', '  888  ', '  888  ', '8888888'],
+  M: ['888b     d888', '8888b   d8888', '88888b.d88888', '888Y88888P888', '888 Y888P 888', '888  Y8P  888', '888   "   888', '888       888'],
+  A: ['       d8888', '      d88888', '     d88P888', '    d88P 888', '   d88P  888', '  d88P   888', ' d8888888888', 'd88P     888'],
+  J: ['   8888888', '      "88b', '       888', '       888', '       888', '       888', 'Y88b  d88P', ' "Y8888P" '],
+  N: ['888b    888', '8888b   888', '88888b  888', '888Y88b 888', '888 Y88b888', '888  Y88888', '888   Y8888', '888    Y888'],
+  E: ['8888888888', '888       ', '888       ', '8888888   ', '888       ', '888       ', '888       ', '8888888888'],
+  R: ['8888888b. ', '888   Y88b', '888    888', '888   d88P', '8888888P" ', '888 T88b  ', '888  T88b ', '888   T88b'],
+};
+
+function printBanner() {
+  const color = process.stdout.isTTY && !process.env.NO_COLOR;
+  const word = 'IMAJINER'.split('');
+
+  console.log('');
+
+  // Terminal sempit
+  if (process.stdout.columns && process.stdout.columns < 96) {
+    console.log('IMAJINER');
+    console.log('');
+    return;
+  }
+
+  for (let row = 0; row < 8; row += 1) {
+    const line = word.map((letter) => {
+      const part = GLYPHS[letter][row];
+
+      return color && letter === 'A' ? '\x1b[36m' + part + '\x1b[0m' : part;
+    }).join('  ');
+
+    console.log(color ? line : line.replace(/\s+$/, ''));
+  }
+
+  console.log('');
+}
+
 function printHelp() {
   console.log([
     'Cara pakai:',
@@ -33,6 +70,8 @@ const flags = {
   dryRun: args.includes('--dry-run'),
   help: args.includes('--help') || args.includes('-h'),
 };
+
+printBanner();
 
 if (flags.help) {
   printHelp();
