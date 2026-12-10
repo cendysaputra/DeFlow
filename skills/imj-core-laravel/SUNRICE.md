@@ -48,6 +48,9 @@ Aturan tambahan kalau project Laravel memakai Sunrice CMS (`sunrice/admin` dan `
    Perintah pertama hanya untuk melihat contoh format. Flag `--force` menghapus field, jadi hanya dipakai dengan izin user.
 2. `docs/structure.json` tidak pernah dihapus, dan harus sama dengan struktur CMS terakhir sebelum deploy.
 3. Rename field hanya lewat `php artisan sunrice:rename-field`, agar nilainya ikut pindah.
+4. Field dibuat di **Blueprint** (Structure → Blueprints), satu blueprint untuk tiap jenis konten: halaman, collection, taxonomy, global, atau form. Field yang hanya dipakai satu halaman cukup di blueprint halaman itu.
+5. **Fieldset** (Structure → Fieldsets) hanya untuk grup field yang dipakai di lebih dari satu blueprint, misalnya section CTA yang muncul di beberapa halaman, atau jenis block di field `flexible`. Fieldset dimasukkan ke blueprint lewat field bertipe `fieldset`. Kalau tidak ada field yang dipakai ulang, daftar Fieldsets memang kosong.
+6. Section yang dibuat sebagai komponen dan dipakai di beberapa halaman, fieldnya dibuat sebagai fieldset, supaya field dan komponennya sama-sama satu sumber.
 4. Tipe dan format tiap field mengikuti `vendor/sunrice/cms/docs/fields.md`.
 5. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang Sunrice.
 6. Konten global dibaca lewat `Cms::global('{handle}')`, menu lewat `Cms::menu('{handle}')`.
