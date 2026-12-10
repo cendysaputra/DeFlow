@@ -155,6 +155,33 @@ skills.forEach((skill) => {
   }
 });
 
+// Skill DeFlow versi lama
+['imj-core'].forEach((skill) => {
+  const destDir = path.join(target, skill);
+  const marker = path.join(destDir, 'SKILL.md');
+
+  if (!fs.existsSync(marker) || !/^name:\s*imj-core\s*$/m.test(fs.readFileSync(marker, 'utf8'))) {
+    return;
+  }
+
+  listFiles(destDir).forEach((rel) => {
+    if (!flags.dryRun) {
+      fs.unlinkSync(path.join(destDir, rel));
+    }
+
+    console.log('hapus    ' + path.join(skill, rel) + suffix);
+    stats.removed += 1;
+  });
+
+  if (!flags.dryRun) {
+    removeEmptyDirs(destDir);
+
+    if (fs.readdirSync(destDir).length === 0) {
+      fs.rmdirSync(destDir);
+    }
+  }
+});
+
 console.log('');
 console.log(
   (flags.dryRun ? 'Akan dipasang. ' : 'Selesai. ') +

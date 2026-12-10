@@ -10,7 +10,7 @@ Scan code tidak terpakai di child theme Astra (Imajiner Core). Aturan di skill `
 
 ## Langkah
 
-Jalankan dari folder child theme. Ganti `np` dengan prefix project dari `docs/project.md`.
+Jalankan dari folder child theme. Ganti `np` dengan prefix project dari `docs/project.md`. File `docs/project.md` ada di root WordPress (folder berisi `wp-config.php`), bukan di folder child theme.
 
 ```bash
 cd wp-content/themes/imajiner-core

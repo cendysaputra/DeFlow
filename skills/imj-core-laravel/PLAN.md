@@ -26,6 +26,7 @@ Langkah di sini umum untuk CMS apa pun. Kalau project memakai Sunrice CMS, perin
 | 4 Testing | 4.2 Content Security Policy | Belum |
 | 4 Testing | 4.3 Test akhir | Belum |
 | 5 Deploy | 5.1 Siapkan file deployment | Belum |
+| 5 Deploy | 5.2 Setup di server | Belum |
 
 Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana jadi `Proses` atau `Selesai`, bukan di file ini.
 
@@ -314,7 +315,14 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
 6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
 7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
-Yang dikerjakan di server production setelah file di-upload. Kalau server dikelola RunCloud, jalankan skill `imj-core-runcloud` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project.
+### 5.2 Setup di server
+
+Tanyakan ke user siapa yang mengerjakan langkah di server:
+
+1. **User sendiri.** Agent berhenti setelah tahap 5.1 dan memberikan daftar langkah di bawah untuk dijalankan user.
+2. **Agent lewat SSH.** User memberi host, port, dan username SSH. Data akses tidak ditulis di file mana pun. Tes koneksi dulu (izin dulu). Kalau SSH gagal, berhenti dan laporkan pesan error-nya ke user.
+
+Kalau server dikelola RunCloud, jalankan skill `imj-core-runcloud` dulu. Document root web app harus mengarah ke folder `public/`, bukan root project. Kedua file deployment di-upload ke folder home di server, bukan ke folder publik.
 
 1. Buat file `.env` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` domain asli, dan `DB_CONNECTION=sqlite`. `APP_KEY` diisi user dengan nilai yang sama seperti di lokal, supaya data yang dienkripsi tetap bisa dibaca. Agent tidak menulis `APP_KEY` di file lain atau di laporan.
 2. Install package dan siapkan aplikasi:

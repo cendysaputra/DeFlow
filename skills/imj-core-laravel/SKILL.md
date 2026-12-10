@@ -18,7 +18,7 @@ Jalankan dari root project, yaitu folder yang berisi file `artisan`. Kalau yang 
 | Skill `imj-core-unused` | Cari dan hapus code yang tidak terpakai. Dipanggil di tahap 2.7 dan 3.1 |
 | Skill `imj-core-runcloud` | Panduan RunCloud API. Dipanggil hanya saat deploy ke server yang dikelola RunCloud |
 
-Urutan baca: `SKILL.md`, lalu `RULES.md`, lalu `PLAN.md`. File-file ini ada di folder skill ini dan berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md` di dalam project.
+Baca `SKILL.md` ini sampai habis. `RULES.md` dan `PLAN.md` tidak dibaca seluruhnya di awal: buka bagian `PLAN.md` untuk tahap yang sedang dikerjakan, lalu bagian `RULES.md` yang dirujuk di sana. Semua file panduan ada di folder skill ini (folder yang sama dengan `SKILL.md`), bukan di project. Jangan mencari `RULES.md` atau `PLAN.md` di root project. Kalau project punya file bernama sama, yang berlaku tetap file di folder skill ini. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md` di dalam project.
 
 ## Peran agent
 
@@ -66,6 +66,7 @@ Minta izin ke user sebelum:
 5. Menjalankan perintah yang menghapus data, misalnya `migrate:fresh` atau import dengan `--force`.
 6. Mengubah atau menghapus user admin yang sudah ada.
 7. Membuat file deployment (`database.sqlite` dan `{nama-project}.zip`). Gunakan kalimat ini: "Siapkan file untuk tahap deployment?"
+8. Mengakses server lewat SSH, mengupload file, dan menjalankan perintah di server. Ini hanya dilakukan kalau user memberi akses SSH. Kalau SSH gagal, laporkan ke user, jangan mencoba cara lain.
 
 ## Aturan umum
 

@@ -17,7 +17,7 @@ Jalankan dari root WordPress, yaitu folder yang berisi `wp-config.php`. Kalau ya
 | Skill `imj-core-unused` | Cari dan hapus code yang tidak terpakai. Dipanggil di tahap 2.7 dan 3.1 |
 | Skill `imj-core-runcloud` | Panduan RunCloud API. Dipanggil hanya saat deploy ke server yang dikelola RunCloud |
 
-Urutan baca: `SKILL.md`, lalu `RULES.md`, lalu `PLAN.md`. Ketiganya ada di folder skill ini dan berlaku untuk semua project. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md` di dalam project.
+Baca `SKILL.md` ini sampai habis. `RULES.md` dan `PLAN.md` tidak dibaca seluruhnya di awal: buka bagian `PLAN.md` untuk tahap yang sedang dikerjakan, lalu bagian `RULES.md` yang dirujuk di sana. Semua file panduan ada di folder skill ini (folder yang sama dengan `SKILL.md`), bukan di project. Jangan mencari `RULES.md` atau `PLAN.md` di root project. Kalau project punya file bernama sama, yang berlaku tetap file di folder skill ini. Catatan khusus tiap project, termasuk progress, ada di `docs/project.md` di dalam project.
 
 ## Peran agent
 

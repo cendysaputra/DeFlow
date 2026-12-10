@@ -58,7 +58,7 @@ Di kedua stack, tidak ada konten yang di-hardcode dan setiap section punya toggl
 - File plugin berbayar (WordPress), misalnya link Google Drive. Kalau lewat Drive, connector Google Drive harus terhubung
 - License key plugin berbayar, API key ShortPixel, dan akun SMTP
 - Link video di YouTube atau platform lain
-- Akses SSH server untuk deploy (WordPress)
+- Akses SSH server untuk deploy (WordPress, dan Laravel kalau agent yang mengerjakan setup di server)
 - User admin CMS, dibuat dengan perintah artisan (Laravel)
 
 ## Lisensi
