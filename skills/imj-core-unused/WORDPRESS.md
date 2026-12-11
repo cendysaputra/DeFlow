@@ -87,7 +87,7 @@ Hasil scan di atas hanya kandidat. Sebelum masuk laporan, cek lagi pengecualian 
 1. File yang dipanggil otomatis oleh template hierarchy: `front-page.php`, `page-{slug}.php`, `archive-*.php`, `single-*.php`, `home.php`, `single.php`, `404.php`, `search.php`, `searchform.php`, `functions.php`, `style.css`, `screenshot.png`, dan isi `woocommerce/`.
 2. Function yang dipasang ke hook atau filter (`add_action`, `add_filter`, `add_shortcode`), atau dipanggil dari ACF dan plugin.
 3. Class yang ditambahkan lewat JS (`is-open`, `is-active`) atau dirakit dari string, misalnya `'btn-' . $variant`.
-4. Class dari WordPress, Astra, dan plugin, misalnya `.current-menu-item`, `.sub-menu`, `.ast-*` (termasuk `ast-button`), `.swiper-*`, dan `.wpcf7-*` dari Contact Form 7.
+4. Class dari WordPress, Astra, dan plugin, misalnya `.current-menu-item`, `.sub-menu`, `.ast-*` (termasuk `ast-button`), `.swiper-*`, dan class dari plugin form.
 5. Variabel di `variables.css` yang dipakai lewat `calc()` atau variabel lain.
 6. `page-{slug}.php` yang slug halamannya ada di Pages, walaupun file itu tidak dipanggil code lain.
 

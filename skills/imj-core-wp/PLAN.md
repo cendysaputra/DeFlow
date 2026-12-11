@@ -71,7 +71,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi custom post, sisanya jadi Pages. Pengecualian: berita atau artikel memakai Posts bawaan WordPress, dan produk memakai WooCommerce. Cocokkan juga dengan tabel konten yang berpotensi jadi custom post di `RULES.md` (Testimonial, Berita, Product, Projects, Portfolio, Gallery, Management, Type, Unit, Cluster), lalu konfirmasi ke user.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
-4. Tandai slider (Swiper.js), form (Contact Form 7), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
+4. Tandai slider (Swiper.js), form (plugin form ditanyakan ke user), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, halaman search, dan konten global. Catat juga teks halaman maintenance (judul dan deskripsi) untuk SeedProd.
 6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
@@ -96,11 +96,14 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    ```
 6. Install plugin gratis dari WordPress.org sesuai daftar di `RULES.md` bagian Plugin. Langsung jalankan tanpa izin, setelah cek keamanan:
    ```bash
-    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
+    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot wp-mail-smtp --activate
    ```
 7. Cek semua plugin sudah aktif: `wp plugin list --status=active`. Tanyakan license key plugin berbayar ke user (agar user bisa input manual).
 8. Install plugin opsional kalau dibutuhkan (izin dulu): WooCommerce untuk produk, WPCode untuk code opsional.
-9. Hapus konten bawaan yang tidak dipakai seperti "Hello world!" dan "Sample Page" (izin dulu). Theme bawaan WordPress dibiarkan, jangan dihapus.
+9. Hapus konten bawaan yang tidak dipakai seperti "Hello world!" dan "Sample Page", serta theme bawaan WordPress (Twenty Twenty-Five dan lainnya), izin dulu. Astra dan `Imajiner Core` tidak dihapus:
+   ```bash
+    wp theme list --field=name | grep '^twenty' | xargs -r wp theme delete
+   ```
 10. Atur zona waktu, bahasa, pendaftaran user, dan sembunyikan dari mesin pencari selama development:
     ```bash
     wp option update timezone_string Asia/Jakarta
@@ -193,7 +196,7 @@ imajiner-core/
 2. Buat custom post type dan taxonomy lewat ACF sesuai hasil tahap 1.4 dan aturan custom post di `RULES.md`. Berita dan artikel memakai Posts bawaan WordPress. Setelah itu jalankan `wp rewrite flush`.
 3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
-5. Buat form di Contact Form 7 sesuai design, lalu sediakan field ACF Post Object untuk memilih form-nya.
+5. Kalau ada form, tanyakan ke user plugin form yang dipakai (lihat `RULES.md` bagian Form). Setelah dijawab, buat form-nya sesuai design dan sediakan field ACF untuk memilih form-nya.
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
 7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan tab, urutan, lebar, label, dan Instructions sudah rapi.
 
@@ -218,7 +221,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 7. Setiap section dibungkus pengecekan toggle, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`.
 8. Setiap section memakai `id` dari `np_section_id()` dengan ID bawaan yang ditentukan agent, sesuai aturan ID section di `RULES.md`.
 9. Heading mengikuti hierarki `<h1>` sampai `<h6>` sesuai `RULES.md`: satu `<h1>`, judul section `<h2>`, judul di dalam section `<h3>`, tanpa loncat level.
-10. Form memakai Contact Form 7, tidak ditulis manual dengan HTML.
+10. Form memakai plugin form yang ditentukan user, tidak ditulis manual dengan HTML.
 
 ### 2.6 Isi konten
 
@@ -280,12 +283,12 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 
 ### 4.1 Keamanan form
 
-1. Pastikan semua form memakai Contact Form 7, tidak ada form HTML manual.
-2. Pastikan WP Armour aktif dan melindungi semua form Contact Form 7.
+1. Pastikan semua form memakai plugin form yang ditentukan user, tidak ada form HTML manual.
+2. Pastikan WP Armour aktif dan melindungi semua form.
 3. Kirim tes dari setiap form. Email harus sampai lewat WP Mail SMTP ke alamat yang diberikan user.
 4. Coba isi form dengan input berbahaya, misalnya `' OR 1=1 --` dan `<script>alert(1)</script>`. Form harus menolaknya atau mengirimnya sebagai teks biasa.
 5. Coba juga input kosong dan format yang salah. Pesan error harus jelas dan dalam Bahasa Indonesia.
-6. Kalau ada pemrosesan input custom (hook Contact Form 7, AJAX, atau REST), pastikan pakai nonce, input di-sanitize, output di-escape, dan query database pakai `$wpdb->prepare()`.
+6. Kalau ada pemrosesan input custom (hook plugin form, AJAX, atau REST), pastikan pakai nonce, input di-sanitize, output di-escape, dan query database pakai `$wpdb->prepare()`.
 
 ### 4.2 Content Security Policy
 
@@ -311,7 +314,7 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 2. Kalau jawabannya tidak, berhenti di sini.
 3. Kalau jawabannya ya, pastikan dulu empat hal ini:
    1. Semua field group sudah tersimpan di `acf-json/`.
-   2. Plugin yang tidak dipakai sudah dihapus (izin dulu). Theme bawaan WordPress dibiarkan.
+   2. Plugin yang tidak dipakai sudah dihapus (izin dulu). Theme bawaan WordPress sudah dihapus.
    3. Maintenance mode SeedProd dalam keadaan mati, kecuali user meminta tetap aktif.
    4. URL site lokal dicatat di `docs/project.md` (`wp option get siteurl`).
 4. Buat dua file di root project, yaitu folder yang berisi `wp-config.php`. `wp-config.php` lokal tidak ikut karena server memakai config sendiri. Folder `docs/`, `.git`, dan `.claude` juga tidak ikut, agar tidak bisa dibuka orang lewat domain:
@@ -382,5 +385,5 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 10. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
 11. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 12. Meta SEO sudah terisi.
-13. Form memakai Contact Form 7, aman, dan CSP tidak menyebabkan error.
+13. Form memakai plugin form yang ditentukan user, aman, dan CSP tidak menyebabkan error.
 14. Tidak ada error PHP, JavaScript, dan console.
