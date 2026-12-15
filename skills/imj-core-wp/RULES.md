@@ -70,7 +70,7 @@ Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
 1. Halaman depan memakai halaman statis (Settings, Reading).
 2. Permalink memakai `/%postname%/`.
-3. Hapus konten bawaan yang tidak dipakai: post "Hello world!" dan "Sample Page" (izin dulu). Theme bawaan WordPress (Twenty Twenty-Five dan lainnya) dibiarkan, jangan dihapus.
+3. Hapus konten bawaan yang tidak dipakai: post "Hello world!" dan "Sample Page" (izin dulu). Theme bawaan WordPress (Twenty Twenty-Five dan lainnya) juga dihapus setelah child theme `Imajiner Core` aktif (izin dulu). Astra dan `Imajiner Core` tidak ikut dihapus.
 4. Zona waktu `Asia/Jakarta` dan bahasa situs Bahasa Indonesia (`id_ID`).
 5. Pendaftaran user baru dimatikan.
 6. Kalau memakai WooCommerce, mata uang Rupiah (`IDR`) dan negara toko Indonesia.
@@ -93,8 +93,8 @@ Plugin utama, dipasang di setiap project:
 | The SEO Framework                                            | `autodescription`            | [Download](https://downloads.wordpress.org/plugin/autodescription.latest-stable.zip)                 | SEO                                                                     |
 | User Role Editor                                             | `user-role-editor`           | [Download](https://downloads.wordpress.org/plugin/user-role-editor.latest-stable.zip)                | Atur hak akses role user                                                |
 | White Label CMS                                              | `white-label-cms`            | [Download](https://downloads.wordpress.org/plugin/white-label-cms.latest-stable.zip)                 | Branding halaman login dan dashboard admin                              |
+| Fluent Forms | `fluentform` | [Download](https://downloads.wordpress.org/plugin/fluentform.latest-stable.zip) | Semua form di website. Submission tersimpan di admin dan dikirim ke email |
 | WP Armour - Honeypot Anti Spam                               | `honeypot`                   | [Download](https://downloads.wordpress.org/plugin/honeypot.latest-stable.zip)                        | Anti spam di form                                                       |
-| Contact Form 7 | `contact-form-7` | [Download](https://downloads.wordpress.org/plugin/contact-form-7.latest-stable.zip) | Semua form di website |
 | WP Mail SMTP                                                 | `wp-mail-smtp`               | [Download](https://downloads.wordpress.org/plugin/wp-mail-smtp.latest-stable.zip)                    | Pengiriman email lewat SMTP                                             |
 
 
@@ -111,7 +111,7 @@ Plugin opsional, dipasang sesuai kebutuhan project:
 1. Semua plugin di-install oleh agent. Plugin utama gratis dari WordPress.org (link resmi di tabel) langsung di-install tanpa izin user. Plugin berbayar tetap minta izin dulu.
 2. Plugin gratis diambil dari WordPress.org. Link download di tabel adalah versi stabil terbaru, dan WP-CLI mengunduh dari sumber yang sama:
    ```bash
-    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms honeypot contact-form-7 wp-mail-smtp --activate
+    wp plugin install classic-editor disable-admin-notices coming-soon creame-whatsapp-me shortpixel-image-optimiser autodescription user-role-editor white-label-cms fluentform honeypot wp-mail-smtp --activate
    ```
 3. File plugin berbayar (ACF Pro, Astra Pro, Perfmatters) diberikan user, lihat bagian Plugin berbayar.
 4. Plugin opsional dan plugin di luar daftar ini harus izin dulu sebelum di-install.
@@ -412,7 +412,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
 1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
-3. Semua gambar punya alt. Semua input form punya `<label>`. Form dibuat dengan Contact Form 7 (lihat bagian Form).
+3. Semua gambar punya alt. Semua input form punya `<label>`. Form dibuat dengan Fluent Forms (lihat bagian Form).
 4. `<header>` dan `<footer>` situs hanya boleh ada satu. Bawaan Astra diganti dengan `template-parts/global/header.php` dan `footer.php` lewat `inc/layout.php`, jadi tidak dobel.
 5. `<main>` ditulis di file halaman, misalnya `front-page.php` dan `page-{slug}.php`.
 
@@ -622,12 +622,16 @@ Ada dua lapis pembungkus:
 
 ## Form
 
-1. Semua form di website dibuat dengan Contact Form 7. Jangan menulis form manual dengan HTML.
-2. Form dibuat di menu Contact, lalu dipilih lewat field ACF (Post Object ke `wpcf7_contact_form`, return format ID), dan dirender dengan `do_shortcode( '[contact-form-7 id="{id}"]' )`. Shortcode tidak ditulis langsung di template.
-3. Tampilan form disesuaikan dengan design lewat CSS di `components.css`, memakai class bawaan Contact Form 7 (`.wpcf7`, `.wpcf7-form-control`, dan lainnya).
+Semua form memakai Fluent Forms (fluentforms.com), versi gratis dari WordPress.org. Contact Form 7 tidak dipakai lagi.
+
+1. Jangan menulis form manual dengan HTML, dan jangan memakai plugin form lain tanpa izin user.
+2. Form dibuat di menu Fluent Forms, lalu dipilih lewat field ACF Select berisi daftar form Fluent Forms (ID form sebagai value, judul form sebagai label, diisi lewat filter `acf/load_field`). Form dirender dengan `do_shortcode( '[fluentform id="{id}"]' )`. Shortcode tidak ditulis langsung di template.
+3. Tampilan form disesuaikan dengan design lewat CSS di `components.css`, memakai class bawaan Fluent Forms (`.fluentform`, `.ff-el-group`, `.ff-el-form-control`, `.ff-btn-submit`, dan lainnya). Style bawaan Fluent Forms boleh dimatikan di Global Settings kalau bertabrakan dengan design.
 4. Setiap input punya label. Pesan validasi dan pesan terkirim memakai Bahasa Indonesia.
-5. Anti spam memakai WP Armour (honeypot), dan email dikirim lewat WP Mail SMTP.
-6. Penerima email, subjek, dan isi email diatur di tab Mail Contact Form 7. Alamat penerima ditanyakan ke user.
+5. Setiap submission tersimpan di Fluent Forms, Entries, dan dikirim ke email lewat Email Notifications. Pastikan penyimpanan entries tidak dimatikan di pengaturan form.
+6. Penerima email, subjek, dan isi email diatur di Settings & Integrations, Email Notifications pada tiap form. Alamat penerima ditanyakan ke user. Email dikirim lewat WP Mail SMTP.
+7. Anti spam memakai WP Armour (honeypot). Honeypot bawaan Fluent Forms tidak perlu diaktifkan bersamaan.
+8. Data submission bisa di-export per form dari halaman Entries (CSV, Excel, ODS, atau JSON). File dari field upload tersimpan di `wp-content/uploads/fluentform/`.
 
 ## SEO dan robots.txt
 
@@ -660,7 +664,7 @@ Berlaku untuk setiap library atau plugin baru, termasuk yang diminta langsung ol
 
 ## Keamanan
 
-1. Form memakai Contact Form 7 dan WP Armour. Kalau ada pemrosesan input custom (hook Contact Form 7, AJAX, atau REST), wajib pakai nonce dan semua input di-sanitize.
+1. Form memakai Fluent Forms dan WP Armour. Kalau ada pemrosesan input custom (hook Fluent Forms, AJAX, atau REST), wajib pakai nonce dan semua input di-sanitize.
 2. Query database custom wajib pakai `$wpdb->prepare()`.
 3. Header Content Security Policy dipasang lewat child theme dan dites dulu dalam mode Report-Only.
 4. CSP tidak boleh membuat fitur, admin, atau plugin berhenti jalan.
