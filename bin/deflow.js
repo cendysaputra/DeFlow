@@ -86,7 +86,7 @@ if (dirIndex !== -1) {
   target = path.resolve(value.replace(/^~(?=$|[\\/])/, os.homedir()));
 }
 
-const positional = args.filter((arg, i) => !arg.startsWith('-') && i !== dirIndex + 1);
+const positional = args.filter((arg, i) => !arg.startsWith('-') && (dirIndex === -1 || i !== dirIndex + 1));
 
 if (positional.length > 0) {
   console.warn('info     mode "' + positional[0] + '" tidak dipakai lagi. Semua skill DeFlow dipasang sekaligus.');
