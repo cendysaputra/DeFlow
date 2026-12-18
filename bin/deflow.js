@@ -105,7 +105,8 @@ function listFiles(dir, base) {
   fs.readdirSync(dir).sort().forEach((name) => {
     const full = path.join(dir, name);
 
-    if (fs.statSync(full).isDirectory()) {
+    // Symlink dihitung sebagai file, tidak diikuti, supaya isi di luar folder skill tidak tersentuh
+    if (fs.lstatSync(full).isDirectory()) {
       listFiles(full, base).forEach((file) => result.push(file));
     } else {
       result.push(path.relative(base, full));
@@ -113,6 +114,19 @@ function listFiles(dir, base) {
   });
 
   return result;
+}
+
+// Info file tanpa mengikuti symlink, null kalau tidak ada
+function lstatOrNull(file) {
+  try {
+    return fs.lstatSync(file);
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 // Hapus folder kosong setelah file lama dihapus
@@ -124,7 +138,7 @@ function removeEmptyDirs(dir) {
   fs.readdirSync(dir).forEach((name) => {
     const full = path.join(dir, name);
 
-    if (fs.statSync(full).isDirectory()) {
+    if (fs.lstatSync(full).isDirectory()) {
       removeEmptyDirs(full);
 
       if (fs.readdirSync(full).length === 0) {
@@ -152,9 +166,11 @@ skills.forEach((skill) => {
     const src = path.join(srcDir, rel);
     const dest = path.join(destDir, rel);
     const shown = path.join(skill, rel);
-    const exists = fs.existsSync(dest);
+    const destStat = lstatOrNull(dest);
+    const exists = destStat !== null;
+    const isLink = exists && destStat.isSymbolicLink();
 
-    if (exists && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
+    if (exists && !isLink && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
       console.log('sama     ' + shown);
       stats.same += 1;
       return;
@@ -162,6 +178,12 @@ skills.forEach((skill) => {
 
     if (!flags.dryRun) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
+
+      // Symlink diganti file, supaya file tujuan link di luar folder skill tidak ditimpa
+      if (isLink) {
+        fs.unlinkSync(dest);
+      }
+
       fs.copyFileSync(src, dest);
     }
 
