@@ -180,6 +180,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.
 6. Perintah import yang bisa menghapus field (misalnya `--force`) hanya dipakai dengan izin user.
 7. Susun semua field sesuai `RULES.md` bagian Kerapian field, lalu buka tiap halaman di admin CMS dan pastikan grup, urutan, lebar, label, dan instruksi sudah rapi.
+8. Semua field yang dibuat di tahap ini nantinya diisi dengan konten dari design Figma atau HTML (teks, gambar, link, dan video) di tahap 2.6. Jangan hardcode konten itu di template Blade, termasuk sebagai teks contoh atau fallback. Template hanya memanggil field CMS.
 
 ### 2.4 Komponen global
 
@@ -206,7 +207,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 ### 2.6 Isi konten
 
 1. Export gambar dari design, lalu upload ke media library CMS dengan alt yang terisi. Gambar harus sudah ada sebelum import konten.
-2. Isi field halaman itu sesuai design, lewat admin CMS atau `docs/structure.json` kalau CMS mendukung import. Teksnya harus sama persis.
+2. Isi semua field halaman itu, termasuk field yang dibuat di tahap 2.3, dengan konten dari design Figma atau HTML, lewat admin CMS atau `docs/structure.json` kalau CMS mendukung import. Teksnya harus sama persis. Konten masuk lewat field CMS, bukan ditulis langsung di template.
 3. Kalau lewat import, jalankan `--dry-run` dulu. Isi yang sudah ada tidak boleh tertimpa tanpa izin.
 4. Video tidak diupload ke media library. Minta user mengupload video ke YouTube atau platform lain, lalu isi field video dengan link-nya.
 
