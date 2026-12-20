@@ -279,7 +279,8 @@ Field dipakai user untuk mengubah konten sendiri, jadi harus mudah dicari dan di
 10. Field yang hanya berlaku di kondisi tertentu memakai Conditional Logic, misalnya field URL video hanya muncul kalau jenis media "Video".
 11. Field section tidak dibuat Required, karena field kosong memang menyembunyikan elemennya. Required hanya untuk isi wajib custom post, misalnya nama di testimonial.
 12. Tidak ada field yang tidak dipakai di template, field kembar, atau field uji coba.
-13. Setelah field group selesai, buka halamannya di admin dan cek: tab urut, lebar field rapi, serta label dan Instructions jelas.
+13. Settings Presentation field group dibiarkan default ACF: Style **Standard (WP metabox)** (`'style' => 'default'`), Position **Normal (after content)**, Label Placement **Top aligned**, dan Instruction Placement **Below labels**. Jangan memakai Style Seamless, karena kotak metabox hilang dan tampilan admin jadi berbeda dari biasanya.
+14. Setelah field group selesai, buka halamannya di admin dan cek: field tampil di dalam kotak metabox, tab urut, lebar field rapi, serta label dan Instructions jelas.
 
 ## Pages dan custom post
 
