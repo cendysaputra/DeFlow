@@ -198,7 +198,7 @@ imajiner-core/
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
 5. Buat form di Fluent Forms sesuai design, atur Email Notifications ke alamat dari user, lalu sediakan field ACF Select untuk memilih form-nya (lihat `RULES.md` bagian Form).
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
-7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan tab, urutan, lebar, label, dan Instructions sudah rapi.
+7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan field tampil di dalam kotak metabox (Style Standard, bukan Seamless), serta tab, urutan, lebar, label, dan Instructions sudah rapi.
 8. Semua field yang dibuat di tahap ini nantinya diisi dengan konten dari design Figma atau HTML (teks, gambar, link, dan video) di tahap 2.6. Jangan hardcode konten itu di template, termasuk sebagai teks contoh atau fallback. Template hanya memanggil field.
 
 ### 2.4 Komponen global
