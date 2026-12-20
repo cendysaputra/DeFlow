@@ -199,6 +199,7 @@ imajiner-core/
 5. Buat form di Fluent Forms sesuai design, atur Email Notifications ke alamat dari user, lalu sediakan field ACF Select untuk memilih form-nya (lihat `RULES.md` bagian Form).
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
 7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan tab, urutan, lebar, label, dan Instructions sudah rapi.
+8. Semua field yang dibuat di tahap ini nantinya diisi dengan konten dari design Figma atau HTML (teks, gambar, link, dan video) di tahap 2.6. Jangan hardcode konten itu di template, termasuk sebagai teks contoh atau fallback. Template hanya memanggil field.
 
 ### 2.4 Komponen global
 
@@ -225,7 +226,7 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 
 ### 2.6 Isi konten
 
-1. Isi semua field halaman itu sesuai design. Teksnya harus sama persis.
+1. Isi semua field halaman itu, termasuk field yang dibuat di tahap 2.3, dengan konten dari design Figma atau HTML. Teksnya harus sama persis. Konten masuk lewat field ACF, bukan ditulis langsung di template.
 2. Export gambar dari design, lalu upload ke Media Library dengan alt yang terisi.
 3. Video tidak diupload ke Media Library. Minta user mengupload video ke YouTube atau platform lain, lalu isi field video dengan link embed-nya.
 
