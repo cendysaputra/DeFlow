@@ -121,3 +121,12 @@ test('--dir menerima ~ sebagai folder home', (t) => {
 
   assert.ok(fs.existsSync(path.join(root, 'skills-lain', 'skill-a', 'SKILL.md')));
 });
+
+test('--version menampilkan versi dari package.json', (t) => {
+  const root = tempDir(t);
+  const pkg = require('../package.json');
+  const result = runInstaller(['--version'], { home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.strictEqual(result.output, 'deflow ' + pkg.version);
+});

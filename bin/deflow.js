@@ -7,6 +7,7 @@ const path = require('path');
 
 // Sumber skill
 const SOURCE = path.resolve(__dirname, '..', 'skills');
+const VERSION = require('../package.json').version;
 
 function defaultTarget(home) {
   return path.join(home, '.claude', 'skills');
@@ -57,18 +58,20 @@ function printHelp(out, target) {
     'Opsi:',
     '  --dir <path>    Pasang ke folder skill lain (juga --dir=<path>)',
     '  --dry-run       Tampilkan yang akan dipasang tanpa menulis file',
+    '  -v, --version   Tampilkan versi DeFlow',
     '  -h, --help      Tampilkan cara pakai',
   ].join('\n'));
 }
 
 // Baca argumen. Opsi yang tidak dikenal ditolak, supaya salah ketik seperti
 // --dry-ru tidak diam-diam menjalankan install sungguhan.
-const KNOWN_FLAGS = ['--dry-run', '--help', '-h', '--dir'];
+const KNOWN_FLAGS = ['--dry-run', '--help', '-h', '--version', '-v', '--dir'];
 
 function parseArgs(args, home) {
   const flags = {
     dryRun: false,
     help: false,
+    version: false,
     target: defaultTarget(home),
     positional: [],
     error: null,
@@ -81,6 +84,8 @@ function parseArgs(args, home) {
       flags.dryRun = true;
     } else if (arg === '--help' || arg === '-h') {
       flags.help = true;
+    } else if (arg === '--version' || arg === '-v') {
+      flags.version = true;
     } else if (arg === '--dir' || arg.startsWith('--dir=')) {
       const inline = arg.startsWith('--dir=');
       const value = inline ? arg.slice('--dir='.length) : args[i + 1];
@@ -272,6 +277,11 @@ function run(args, options) {
   const out = options.out || console;
   const home = options.home || os.homedir();
   const flags = parseArgs(args, home);
+
+  if (flags.version && !flags.error) {
+    out.log('deflow ' + VERSION);
+    return 0;
+  }
 
   printBanner(out, options.columns);
 
