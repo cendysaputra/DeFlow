@@ -7,7 +7,10 @@ const path = require('path');
 
 // Sumber skill
 const SOURCE = path.resolve(__dirname, '..', 'skills');
-const DEFAULT_TARGET = path.join(os.homedir(), '.claude', 'skills');
+
+function defaultTarget(home) {
+  return path.join(home, '.claude', 'skills');
+}
 
 // Label DeFlow
 const GLYPHS = {
@@ -19,33 +22,33 @@ const GLYPHS = {
   W: ['██╗    ██╗', '██║    ██║', '██║ █╗ ██║', '██║███╗██║', '╚███╔███╔╝', ' ╚══╝╚══╝ '],
 };
 
-function printBanner() {
+function printBanner(out, columns) {
   const word = 'DEFLOW'.split('');
 
-  console.log('');
+  out.log('');
 
   // Terminal sempit
-  if (process.stdout.columns && process.stdout.columns < 60) {
-    console.log('DeFlow');
-    console.log('');
+  if (columns && columns < 60) {
+    out.log('DeFlow');
+    out.log('');
     return;
   }
 
   for (let row = 0; row < 6; row += 1) {
     const line = word.map((letter) => GLYPHS[letter][row]).join('');
 
-    console.log(line.replace(/\s+$/, ''));
+    out.log(line.replace(/\s+$/, ''));
   }
 
-  console.log('');
+  out.log('');
 }
 
-function printHelp() {
-  console.log([
+function printHelp(out, target) {
+  out.log([
     'Cara pakai:',
     '  npx github:cendysaputra/deflow [opsi]',
     '',
-    'Skill DeFlow dipasang ke ' + DEFAULT_TARGET + ', bukan ke project.',
+    'Skill DeFlow dipasang ke ' + target + ', bukan ke project.',
     'Setelah terpasang, panggil /imj-core-wp atau /imj-core-laravel dari root project.',
     '',
     'Perintah yang sama dipakai untuk memperbarui. File yang sudah dihapus',
@@ -59,38 +62,31 @@ function printHelp() {
 }
 
 // Baca argumen
-const args = process.argv.slice(2);
-const flags = {
-  dryRun: args.includes('--dry-run'),
-  help: args.includes('--help') || args.includes('-h'),
-};
+function parseArgs(args, home) {
+  const flags = {
+    dryRun: args.includes('--dry-run'),
+    help: args.includes('--help') || args.includes('-h'),
+    target: defaultTarget(home),
+    positional: [],
+    error: null,
+  };
 
-printBanner();
+  const dirIndex = args.indexOf('--dir');
 
-if (flags.help) {
-  printHelp();
-  process.exit(0);
-}
+  if (dirIndex !== -1) {
+    const value = args[dirIndex + 1];
 
-const dirIndex = args.indexOf('--dir');
-let target = DEFAULT_TARGET;
+    if (!value || value.startsWith('-')) {
+      flags.error = '--dir butuh path folder.';
+      return flags;
+    }
 
-if (dirIndex !== -1) {
-  const value = args[dirIndex + 1];
-
-  if (!value || value.startsWith('-')) {
-    console.error('Error: --dir butuh path folder.');
-    process.exit(1);
+    flags.target = path.resolve(value.replace(/^~(?=$|[\\/])/, home));
   }
 
-  target = path.resolve(value.replace(/^~(?=$|[\\/])/, os.homedir()));
-}
+  flags.positional = args.filter((arg, i) => !arg.startsWith('-') && (dirIndex === -1 || i !== dirIndex + 1));
 
-const positional = args.filter((arg, i) => !arg.startsWith('-') && (dirIndex === -1 || i !== dirIndex + 1));
-
-if (positional.length > 0) {
-  console.warn('info     mode "' + positional[0] + '" tidak dipakai lagi. Semua skill DeFlow dipasang sekaligus.');
-  console.warn('');
+  return flags;
 }
 
 // Daftar file dalam satu folder, relatif ke folder itu
@@ -148,104 +144,147 @@ function removeEmptyDirs(dir) {
   });
 }
 
-const skills = fs.readdirSync(SOURCE).filter((name) => fs.statSync(path.join(SOURCE, name)).isDirectory()).sort();
-const stats = { added: 0, updated: 0, same: 0, removed: 0 };
-const suffix = flags.dryRun ? ' (dry-run)' : '';
+function install(options) {
+  const out = options.out;
+  const target = options.target;
+  const dryRun = options.dryRun;
+  const source = options.source || SOURCE;
+  const skills = fs.readdirSync(source).filter((name) => fs.statSync(path.join(source, name)).isDirectory()).sort();
+  const stats = { added: 0, updated: 0, same: 0, removed: 0 };
+  const suffix = dryRun ? ' (dry-run)' : '';
 
-console.log('DeFlow: memasang skill ke ' + target + suffix);
-console.log('');
+  out.log('DeFlow: memasang skill ke ' + target + suffix);
+  out.log('');
 
-skills.forEach((skill) => {
-  const srcDir = path.join(SOURCE, skill);
-  const destDir = path.join(target, skill);
-  const srcFiles = listFiles(srcDir);
-  const srcSet = new Set(srcFiles);
+  skills.forEach((skill) => {
+    const srcDir = path.join(source, skill);
+    const destDir = path.join(target, skill);
+    const srcFiles = listFiles(srcDir);
+    const srcSet = new Set(srcFiles);
 
-  // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
-  srcFiles.forEach((rel) => {
-    const src = path.join(srcDir, rel);
-    const dest = path.join(destDir, rel);
-    const shown = path.join(skill, rel);
-    const destStat = lstatOrNull(dest);
-    const exists = destStat !== null;
-    const isLink = exists && destStat.isSymbolicLink();
+    // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
+    srcFiles.forEach((rel) => {
+      const src = path.join(srcDir, rel);
+      const dest = path.join(destDir, rel);
+      const shown = path.join(skill, rel);
+      const destStat = lstatOrNull(dest);
+      const exists = destStat !== null;
+      const isLink = exists && destStat.isSymbolicLink();
 
-    if (exists && !isLink && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
-      console.log('sama     ' + shown);
-      stats.same += 1;
-      return;
-    }
-
-    if (!flags.dryRun) {
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-
-      // Symlink diganti file, supaya file tujuan link di luar folder skill tidak ditimpa
-      if (isLink) {
-        fs.unlinkSync(dest);
+      if (exists && !isLink && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
+        out.log('sama     ' + shown);
+        stats.same += 1;
+        return;
       }
 
-      fs.copyFileSync(src, dest);
-    }
+      if (!dryRun) {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
 
-    console.log((exists ? 'update   ' : 'baru     ') + shown + suffix);
-    stats[exists ? 'updated' : 'added'] += 1;
+        // Symlink diganti file, supaya file tujuan link di luar folder skill tidak ditimpa
+        if (isLink) {
+          fs.unlinkSync(dest);
+        }
+
+        fs.copyFileSync(src, dest);
+      }
+
+      out.log((exists ? 'update   ' : 'baru     ') + shown + suffix);
+      stats[exists ? 'updated' : 'added'] += 1;
+    });
+
+    // File lama yang sudah tidak ada di DeFlow
+    listFiles(destDir).forEach((rel) => {
+      if (srcSet.has(rel)) {
+        return;
+      }
+
+      if (!dryRun) {
+        fs.unlinkSync(path.join(destDir, rel));
+      }
+
+      out.log('hapus    ' + path.join(skill, rel) + suffix);
+      stats.removed += 1;
+    });
+
+    if (!dryRun) {
+      removeEmptyDirs(destDir);
+    }
   });
 
-  // File lama yang sudah tidak ada di DeFlow
-  listFiles(destDir).forEach((rel) => {
-    if (srcSet.has(rel)) {
+  // Skill DeFlow versi lama
+  ['imj-core'].forEach((skill) => {
+    const destDir = path.join(target, skill);
+    const marker = path.join(destDir, 'SKILL.md');
+
+    if (!fs.existsSync(marker) || !/^name:\s*imj-core\s*$/m.test(fs.readFileSync(marker, 'utf8'))) {
       return;
     }
 
-    if (!flags.dryRun) {
-      fs.unlinkSync(path.join(destDir, rel));
-    }
+    listFiles(destDir).forEach((rel) => {
+      if (!dryRun) {
+        fs.unlinkSync(path.join(destDir, rel));
+      }
 
-    console.log('hapus    ' + path.join(skill, rel) + suffix);
-    stats.removed += 1;
+      out.log('hapus    ' + path.join(skill, rel) + suffix);
+      stats.removed += 1;
+    });
+
+    if (!dryRun) {
+      removeEmptyDirs(destDir);
+
+      if (fs.readdirSync(destDir).length === 0) {
+        fs.rmdirSync(destDir);
+      }
+    }
   });
 
+  return stats;
+}
+
+// Jalankan installer; mengembalikan exit code
+function run(args, options) {
+  options = options || {};
+  const out = options.out || console;
+  const home = options.home || os.homedir();
+  const flags = parseArgs(args, home);
+
+  printBanner(out, options.columns);
+
+  if (flags.help) {
+    printHelp(out, defaultTarget(home));
+    return 0;
+  }
+
+  if (flags.error) {
+    out.error('Error: ' + flags.error);
+    return 1;
+  }
+
+  if (flags.positional.length > 0) {
+    out.warn('info     mode "' + flags.positional[0] + '" tidak dipakai lagi. Semua skill DeFlow dipasang sekaligus.');
+    out.warn('');
+  }
+
+  const stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source });
+
+  out.log('');
+  out.log(
+    (flags.dryRun ? 'Akan dipasang. ' : 'Selesai. ') +
+    'Baru: ' + stats.added + ' file. ' +
+    'Diperbarui: ' + stats.updated + ' file. ' +
+    'Dihapus: ' + stats.removed + ' file. ' +
+    'Sudah sama: ' + stats.same + ' file.'
+  );
+
   if (!flags.dryRun) {
-    removeEmptyDirs(destDir);
-  }
-});
-
-// Skill DeFlow versi lama
-['imj-core'].forEach((skill) => {
-  const destDir = path.join(target, skill);
-  const marker = path.join(destDir, 'SKILL.md');
-
-  if (!fs.existsSync(marker) || !/^name:\s*imj-core\s*$/m.test(fs.readFileSync(marker, 'utf8'))) {
-    return;
+    out.log('Panggil /imj-core-wp atau /imj-core-laravel dari root project untuk mulai.');
   }
 
-  listFiles(destDir).forEach((rel) => {
-    if (!flags.dryRun) {
-      fs.unlinkSync(path.join(destDir, rel));
-    }
+  return 0;
+}
 
-    console.log('hapus    ' + path.join(skill, rel) + suffix);
-    stats.removed += 1;
-  });
+module.exports = { run, parseArgs, listFiles };
 
-  if (!flags.dryRun) {
-    removeEmptyDirs(destDir);
-
-    if (fs.readdirSync(destDir).length === 0) {
-      fs.rmdirSync(destDir);
-    }
-  }
-});
-
-console.log('');
-console.log(
-  (flags.dryRun ? 'Akan dipasang. ' : 'Selesai. ') +
-  'Baru: ' + stats.added + ' file. ' +
-  'Diperbarui: ' + stats.updated + ' file. ' +
-  'Dihapus: ' + stats.removed + ' file. ' +
-  'Sudah sama: ' + stats.same + ' file.'
-);
-
-if (!flags.dryRun) {
-  console.log('Panggil /imj-core-wp atau /imj-core-laravel dari root project untuk mulai.');
+if (require.main === module) {
+  process.exitCode = run(process.argv.slice(2), { columns: process.stdout.columns });
 }
