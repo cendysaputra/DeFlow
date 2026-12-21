@@ -174,74 +174,73 @@ function removeEmptyDirs(dir) {
   });
 }
 
-function install(options) {
-  const out = options.out;
-  const target = options.target;
-  const dryRun = options.dryRun;
-  const source = options.source || SOURCE;
-  const skills = fs.readdirSync(source).filter((name) => fs.statSync(path.join(source, name)).isDirectory()).sort();
-  const stats = { added: 0, updated: 0, same: 0, removed: 0 };
-  const suffix = dryRun ? ' (dry-run)' : '';
+// Susun rencana untuk satu skill tanpa menulis apa pun
+function planSkill(skill, srcDir, destDir) {
+  const actions = [];
+  const problems = [];
+  const srcFiles = listFiles(srcDir);
+  const srcSet = new Set(srcFiles);
 
-  out.log('DeFlow: memasang skill ke ' + target + suffix);
-  out.log('');
+  // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
+  srcFiles.forEach((rel) => {
+    const src = path.join(srcDir, rel);
+    const dest = path.join(destDir, rel);
+    const shown = path.join(skill, rel);
+    const destStat = lstatOrNull(dest);
+    const exists = destStat !== null;
+    const isLink = exists && destStat.isSymbolicLink();
 
-  skills.forEach((skill) => {
-    const srcDir = path.join(source, skill);
-    const destDir = path.join(target, skill);
-    const srcFiles = listFiles(srcDir);
-    const srcSet = new Set(srcFiles);
+    if (exists && destStat.isDirectory()) {
+      problems.push(shown + ' adalah folder, padahal DeFlow memasang file di sana.');
+      return;
+    }
 
-    // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
-    srcFiles.forEach((rel) => {
-      const src = path.join(srcDir, rel);
-      const dest = path.join(destDir, rel);
-      const shown = path.join(skill, rel);
-      const destStat = lstatOrNull(dest);
-      const exists = destStat !== null;
-      const isLink = exists && destStat.isSymbolicLink();
+    const blocker = fileInTheWay(destDir, rel);
 
-      if (exists && !isLink && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
-        out.log('sama     ' + shown);
-        stats.same += 1;
-        return;
-      }
+    if (blocker) {
+      problems.push(path.join(skill, blocker) + ' adalah file, padahal DeFlow butuh folder di sana.');
+      return;
+    }
 
-      if (!dryRun) {
-        fs.mkdirSync(path.dirname(dest), { recursive: true });
+    if (exists && !isLink && fs.readFileSync(dest).equals(fs.readFileSync(src))) {
+      actions.push({ type: 'same', shown: shown });
+      return;
+    }
 
-        // Symlink diganti file, supaya file tujuan link di luar folder skill tidak ditimpa
-        if (isLink) {
-          fs.unlinkSync(dest);
-        }
+    actions.push({ type: exists ? 'update' : 'add', src: src, dest: dest, isLink: isLink, shown: shown });
+  });
 
-        fs.copyFileSync(src, dest);
-      }
-
-      out.log((exists ? 'update   ' : 'baru     ') + shown + suffix);
-      stats[exists ? 'updated' : 'added'] += 1;
-    });
-
-    // File lama yang sudah tidak ada di DeFlow
-    listFiles(destDir).forEach((rel) => {
-      if (srcSet.has(rel)) {
-        return;
-      }
-
-      if (!dryRun) {
-        fs.unlinkSync(path.join(destDir, rel));
-      }
-
-      out.log('hapus    ' + path.join(skill, rel) + suffix);
-      stats.removed += 1;
-    });
-
-    if (!dryRun) {
-      removeEmptyDirs(destDir);
+  // File lama yang sudah tidak ada di DeFlow
+  listFiles(destDir).forEach((rel) => {
+    if (!srcSet.has(rel)) {
+      actions.push({ type: 'remove', dest: path.join(destDir, rel), shown: path.join(skill, rel) });
     }
   });
 
-  // Skill DeFlow versi lama
+  return { actions: actions, problems: problems, destDir: destDir };
+}
+
+// Folder induk file di dalam skill yang ternyata berupa file biasa
+function fileInTheWay(destDir, rel) {
+  const parts = rel.split(path.sep).slice(0, -1);
+  let current = destDir;
+
+  for (let i = 0; i < parts.length; i += 1) {
+    current = path.join(current, parts[i]);
+    const stat = lstatOrNull(current);
+
+    if (stat && !stat.isDirectory()) {
+      return path.relative(destDir, current);
+    }
+  }
+
+  return null;
+}
+
+// Skill DeFlow versi lama
+function planLegacy(target) {
+  const plans = [];
+
   ['imj-core'].forEach((skill) => {
     const destDir = path.join(target, skill);
     const marker = path.join(destDir, 'SKILL.md');
@@ -250,25 +249,73 @@ function install(options) {
       return;
     }
 
-    listFiles(destDir).forEach((rel) => {
-      if (!dryRun) {
-        fs.unlinkSync(path.join(destDir, rel));
+    const actions = listFiles(destDir).map((rel) => ({ type: 'remove', dest: path.join(destDir, rel), shown: path.join(skill, rel) }));
+
+    plans.push({ actions: actions, problems: [], destDir: destDir, removeDir: true });
+  });
+
+  return plans;
+}
+
+function applyPlan(plan) {
+  plan.actions.forEach((action) => {
+    if (action.type === 'add' || action.type === 'update') {
+      fs.mkdirSync(path.dirname(action.dest), { recursive: true });
+
+      // Symlink diganti file, supaya file tujuan link di luar folder skill tidak ditimpa
+      if (action.isLink) {
+        fs.unlinkSync(action.dest);
       }
 
-      out.log('hapus    ' + path.join(skill, rel) + suffix);
-      stats.removed += 1;
-    });
-
-    if (!dryRun) {
-      removeEmptyDirs(destDir);
-
-      if (fs.readdirSync(destDir).length === 0) {
-        fs.rmdirSync(destDir);
-      }
+      fs.copyFileSync(action.src, action.dest);
+    } else if (action.type === 'remove') {
+      fs.unlinkSync(action.dest);
     }
   });
 
-  return stats;
+  removeEmptyDirs(plan.destDir);
+
+  if (plan.removeDir && fs.existsSync(plan.destDir) && fs.readdirSync(plan.destDir).length === 0) {
+    fs.rmdirSync(plan.destDir);
+  }
+}
+
+const LABELS = { same: 'sama     ', add: 'baru     ', update: 'update   ', remove: 'hapus    ' };
+
+function install(options) {
+  const out = options.out;
+  const target = options.target;
+  const dryRun = options.dryRun;
+  const source = options.source || SOURCE;
+  const skills = fs.readdirSync(source).filter((name) => fs.statSync(path.join(source, name)).isDirectory()).sort();
+  const stats = { same: 0, add: 0, update: 0, remove: 0 };
+  const suffix = dryRun ? ' (dry-run)' : '';
+
+  out.log('DeFlow: memasang skill ke ' + target + suffix);
+  out.log('');
+
+  // Semua rencana disusun dulu, supaya masalah ketahuan sebelum ada file yang berubah
+  const plans = skills.map((skill) => planSkill(skill, path.join(source, skill), path.join(target, skill))).concat(planLegacy(target));
+  const problems = plans.reduce((all, plan) => all.concat(plan.problems), []);
+
+  if (problems.length > 0) {
+    problems.forEach((problem) => out.error('Error: ' + problem));
+    out.error('Tidak ada file yang diubah. Pindahkan atau hapus item di atas, lalu jalankan lagi.');
+    return null;
+  }
+
+  plans.forEach((plan) => {
+    plan.actions.forEach((action) => {
+      out.log(LABELS[action.type] + action.shown + (action.type === 'same' ? '' : suffix));
+      stats[action.type] += 1;
+    });
+
+    if (!dryRun) {
+      applyPlan(plan);
+    }
+  });
+
+  return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove };
 }
 
 // Jalankan installer; mengembalikan exit code
@@ -301,6 +348,10 @@ function run(args, options) {
   }
 
   const stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source });
+
+  if (!stats) {
+    return 1;
+  }
 
   out.log('');
   out.log(

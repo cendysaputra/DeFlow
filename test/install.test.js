@@ -130,3 +130,34 @@ test('--version menampilkan versi dari package.json', (t) => {
   assert.strictEqual(result.code, 0);
   assert.strictEqual(result.output, 'deflow ' + pkg.version);
 });
+
+test('folder di tempat file membatalkan install tanpa mengubah apa pun', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'baru', 'skill-a/RULES.md': 'rules' });
+  const target = path.join(root, 'target');
+
+  fs.mkdirSync(path.join(target, 'skill-a', 'RULES.md'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'lama');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /skill-a.RULES\.md adalah folder/);
+  assert.match(result.output, /Tidak ada file yang diubah/);
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'utf8'), 'lama');
+});
+
+test('file di tempat folder membatalkan install tanpa mengubah apa pun', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/docs/A.md': 'a' });
+  const target = path.join(root, 'target');
+
+  fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'skill-a', 'docs'), 'file biasa');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /skill-a.docs adalah file/);
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'docs'), 'utf8'), 'file biasa');
+});
