@@ -222,6 +222,16 @@ function planSkill(skill, srcDir, destDir) {
   const srcFiles = listFiles(srcDir);
   const srcSet = new Set(srcFiles);
 
+  const manifest = readManifest(destDir);
+  const installed = manifest ? manifest.files : {};
+
+  // File yang isinya beda dari yang dulu dipasang DeFlow berarti sudah diedit pengguna
+  function edited(rel, dest) {
+    const key = rel.split(path.sep).join('/');
+
+    return !Object.prototype.hasOwnProperty.call(installed, key) || installed[key] !== sha256(dest);
+  }
+
   // Pasang file: baru disalin, berbeda diperbarui, sama dilewati
   srcFiles.forEach((rel) => {
     const src = path.join(srcDir, rel);
@@ -248,14 +258,18 @@ function planSkill(skill, srcDir, destDir) {
       return;
     }
 
-    actions.push({ type: exists ? 'update' : 'add', src: src, dest: dest, isLink: isLink, shown: shown });
+    actions.push({
+      type: exists ? 'update' : 'add',
+      src: src,
+      dest: dest,
+      isLink: isLink,
+      shown: shown,
+      backup: exists && !isLink && edited(rel, dest) ? path.join(skill, rel) : null,
+    });
   });
 
   // File lama: hanya file yang dulu dipasang DeFlow (tercatat di manifest) yang dihapus.
   // File lain di folder skill milik pengguna dan dibiarkan.
-  const manifest = readManifest(destDir);
-  const installed = manifest ? manifest.files : {};
-
   listFiles(destDir).forEach((rel) => {
     if (srcSet.has(rel)) {
       return;
@@ -264,7 +278,15 @@ function planSkill(skill, srcDir, destDir) {
     const key = rel.split(path.sep).join('/');
     const type = Object.prototype.hasOwnProperty.call(installed, key) ? 'remove' : 'keep';
 
-    actions.push({ type: type, dest: path.join(destDir, rel), shown: path.join(skill, rel) });
+    const dest = path.join(destDir, rel);
+    const isLink = fs.lstatSync(dest).isSymbolicLink();
+
+    actions.push({
+      type: type,
+      dest: dest,
+      shown: path.join(skill, rel),
+      backup: type === 'remove' && !isLink && edited(rel, dest) ? path.join(skill, rel) : null,
+    });
   });
 
   return { actions: actions, problems: problems, destDir: destDir, srcDir: srcDir, srcFiles: srcFiles };
@@ -344,8 +366,20 @@ function planLegacy(target) {
   return plans;
 }
 
-function applyPlan(plan) {
+// Salin file pengguna ke folder backup sebelum ditimpa atau dihapus
+function backupFile(action, backupRoot) {
+  const copy = path.join(backupRoot, action.backup);
+
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  fs.copyFileSync(action.dest, copy);
+}
+
+function applyPlan(plan, backupRoot) {
   plan.actions.forEach((action) => {
+    if (action.backup) {
+      backupFile(action, backupRoot);
+    }
+
     if (action.type === 'add' || action.type === 'update') {
       fs.mkdirSync(path.dirname(action.dest), { recursive: true });
 
@@ -373,6 +407,14 @@ function applyPlan(plan) {
 
 const LABELS = { same: 'sama     ', add: 'baru     ', update: 'update   ', remove: 'hapus    ', keep: 'dibiarkan ' };
 
+// Nama folder backup, mis. 20261221-143005
+function timestamp(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+
+  return date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) + '-' +
+    pad(date.getHours()) + pad(date.getMinutes()) + pad(date.getSeconds());
+}
+
 function install(options) {
   const out = options.out;
   const target = options.target;
@@ -381,6 +423,8 @@ function install(options) {
   const skills = fs.readdirSync(source).filter((name) => fs.statSync(path.join(source, name)).isDirectory()).sort();
   const stats = { same: 0, add: 0, update: 0, remove: 0, keep: 0 };
   const suffix = dryRun ? ' (dry-run)' : '';
+  const backupRoot = path.join(target, '.deflow-backup', timestamp(options.now || new Date()));
+  let backups = 0;
 
   out.log('DeFlow: memasang skill ke ' + target + suffix);
   out.log('');
@@ -401,12 +445,22 @@ function install(options) {
 
       out.log(LABELS[action.type] + action.shown + note + (action.type === 'same' || action.type === 'keep' ? '' : suffix));
       stats[action.type] += 1;
+
+      if (action.backup) {
+        out.log('backup   ' + action.shown + ' (sudah kamu edit)' + suffix);
+        backups += 1;
+      }
     });
 
     if (!dryRun) {
-      applyPlan(plan);
+      applyPlan(plan, backupRoot);
     }
   });
+
+  if (backups > 0) {
+    out.log('');
+    out.log((dryRun ? 'File yang sudah kamu edit akan disalin ke ' : 'File yang sudah kamu edit disalin dulu ke ') + backupRoot);
+  }
 
   return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove, kept: stats.keep };
 }
@@ -440,7 +494,7 @@ function run(args, options) {
     out.warn('');
   }
 
-  const stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source });
+  const stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source, now: options.now });
 
   if (!stats) {
     return 1;

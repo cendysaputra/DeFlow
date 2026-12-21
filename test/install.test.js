@@ -265,3 +265,74 @@ test('install lama tanpa manifest tidak menghapus file yang tidak dikenal', (t) 
 
   assert.ok(fs.existsSync(path.join(target, 'skill-a', 'notes.md')));
 });
+
+const NOW = new Date(2026, 11, 21, 14, 30, 5);
+const BACKUP = path.join('.deflow-backup', '20261221-143005');
+
+test('file DeFlow yang diedit pengguna disalin ke backup sebelum ditimpa', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/RULES.md': 'versi 1' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  fs.writeFileSync(path.join(target, 'skill-a', 'RULES.md'), 'aturan saya');
+  fs.writeFileSync(path.join(source, 'skill-a', 'RULES.md'), 'versi 2');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'RULES.md'), 'utf8'), 'versi 2');
+  assert.strictEqual(fs.readFileSync(path.join(target, BACKUP, 'skill-a', 'RULES.md'), 'utf8'), 'aturan saya');
+  assert.match(result.output, /backup   skill-a.RULES\.md \(sudah kamu edit\)/);
+});
+
+test('file yang tidak diedit diperbarui tanpa backup', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/RULES.md': 'versi 1' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  fs.writeFileSync(path.join(source, 'skill-a', 'RULES.md'), 'versi 2');
+  runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.existsSync(path.join(target, '.deflow-backup')), false);
+});
+
+test('file DeFlow lama yang diedit disalin ke backup sebelum dihapus', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a', 'skill-a/OLD.md': 'old' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  fs.writeFileSync(path.join(target, 'skill-a', 'OLD.md'), 'old + catatan');
+  fs.unlinkSync(path.join(source, 'skill-a', 'OLD.md'));
+  runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.existsSync(path.join(target, 'skill-a', 'OLD.md')), false);
+  assert.strictEqual(fs.readFileSync(path.join(target, BACKUP, 'skill-a', 'OLD.md'), 'utf8'), 'old + catatan');
+});
+
+test('install lama tanpa manifest: file yang beda disalin ke backup', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'baru' });
+  const target = path.join(root, 'target');
+
+  fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'lama');
+  runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.readFileSync(path.join(target, BACKUP, 'skill-a', 'SKILL.md'), 'utf8'), 'lama');
+});
+
+test('--dry-run tidak membuat backup', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'baru' });
+  const target = path.join(root, 'target');
+
+  fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'lama');
+
+  const result = runInstaller(['--dir', target, '--dry-run'], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.existsSync(path.join(target, '.deflow-backup')), false);
+  assert.match(result.output, /akan disalin ke/);
+});
