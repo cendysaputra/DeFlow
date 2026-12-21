@@ -197,3 +197,28 @@ test('subfolder skill yang berupa symlink juga ditolak', (t) => {
   assert.match(result.output, /skill-a.docs adalah symlink/);
   assert.deepStrictEqual(fs.readdirSync(elsewhere), ['B.md']);
 });
+
+test('install mencatat file yang dipasang di manifest', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a', 'skill-a/docs/B.md': 'b' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(target, 'skill-a', '.deflow-manifest.json'), 'utf8'));
+
+  assert.deepStrictEqual(Object.keys(manifest.files).sort(), ['SKILL.md', 'docs/B.md']);
+  assert.match(manifest.files['SKILL.md'], /^[0-9a-f]{64}$/);
+});
+
+test('manifest tidak dihitung sebagai file lama', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.match(result.output, /Dihapus: 0 file/);
+  assert.ok(fs.existsSync(path.join(target, 'skill-a', '.deflow-manifest.json')));
+});

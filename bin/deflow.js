@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -8,6 +9,9 @@ const path = require('path');
 // Sumber skill
 const SOURCE = path.resolve(__dirname, '..', 'skills');
 const VERSION = require('../package.json').version;
+
+// Catatan file yang dipasang DeFlow di tiap folder skill
+const MANIFEST = '.deflow-manifest.json';
 
 function defaultTarget(home) {
   return path.join(home, '.claude', 'skills');
@@ -131,6 +135,10 @@ function listFiles(dir, base) {
   fs.readdirSync(dir).sort().forEach((name) => {
     const full = path.join(dir, name);
 
+    if (dir === base && name === MANIFEST) {
+      return;
+    }
+
     // Symlink dihitung sebagai file, tidak diikuti, supaya isi di luar folder skill tidak tersentuh
     if (fs.lstatSync(full).isDirectory()) {
       listFiles(full, base).forEach((file) => result.push(file));
@@ -153,6 +161,31 @@ function lstatOrNull(file) {
 
     throw error;
   }
+}
+
+function sha256(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+// Baca manifest; null kalau belum ada atau rusak
+function readManifest(destDir) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(destDir, MANIFEST), 'utf8'));
+
+    return data && typeof data.files === 'object' ? data : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeManifest(destDir, srcDir, files) {
+  const data = { version: VERSION, files: {} };
+
+  files.forEach((rel) => {
+    data.files[rel.split(path.sep).join('/')] = sha256(path.join(srcDir, rel));
+  });
+
+  fs.writeFileSync(path.join(destDir, MANIFEST), JSON.stringify(data, null, 2) + '\n');
 }
 
 // Hapus folder kosong setelah file lama dihapus
@@ -225,7 +258,7 @@ function planSkill(skill, srcDir, destDir) {
     }
   });
 
-  return { actions: actions, problems: problems, destDir: destDir };
+  return { actions: actions, problems: problems, destDir: destDir, srcDir: srcDir, srcFiles: srcFiles };
 }
 
 // Folder skill dan subfoldernya yang berupa symlink
@@ -319,6 +352,10 @@ function applyPlan(plan) {
   });
 
   removeEmptyDirs(plan.destDir);
+
+  if (plan.srcFiles) {
+    writeManifest(plan.destDir, plan.srcDir, plan.srcFiles);
+  }
 
   if (plan.removeDir && fs.existsSync(plan.destDir) && fs.readdirSync(plan.destDir).length === 0) {
     fs.rmdirSync(plan.destDir);
