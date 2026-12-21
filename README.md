@@ -10,7 +10,24 @@ Syarat: Node.js 14 ke atas dan npx (ikut terpasang bersama Node.js). Cek dengan 
 npx github:cendysaputra/deflow
 ```
 
-Skill dipasang sekali di device, ke `~/.claude/skills/`, bukan ke project. Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, file yang sama dilewati, dan file yang sudah dihapus dari DeFlow ikut dihapus. Pakai `--dir <path>` untuk folder skill lain, `--dry-run` untuk melihat perubahan tanpa menulis file, dan `--help` untuk cara pakai.
+Skill dipasang sekali di device, ke `~/.claude/skills/`, bukan ke project. Perintah yang sama dipakai untuk memperbarui: file baru disalin, file yang berbeda ditimpa versi terbaru, dan file yang sama dilewati.
+
+Supaya file milikmu aman:
+
+- Daftar file yang dipasang DeFlow dicatat di `.deflow-manifest.json` di tiap folder skill. Yang dihapus saat update hanya file DeFlow yang sudah tidak ada di versi baru. File lain di folder skill, misalnya catatanmu sendiri, dibiarkan.
+- File DeFlow yang sudah kamu edit disalin dulu ke `~/.claude/skills/.deflow-backup/<waktu>/` sebelum ditimpa atau dihapus.
+- Kalau folder skill (atau subfoldernya) berupa symlink, atau ada folder di tempat yang seharusnya file, installer berhenti tanpa mengubah apa pun.
+
+Opsi:
+
+| Opsi | Fungsi |
+|---|---|
+| `--dir <path>` atau `--dir=<path>` | Pasang ke folder skill lain |
+| `--dry-run` | Tampilkan perubahan tanpa menulis file |
+| `-v`, `--version` | Tampilkan versi |
+| `-h`, `--help` | Tampilkan cara pakai |
+
+Opsi yang tidak dikenal (misalnya salah ketik `--dry-ru`) ditolak dengan exit code 2, jadi tidak ada install yang jalan tanpa sengaja.
 
 Di project hanya ada `docs/project.md`, berisi catatan dan progress project itu.
 
@@ -32,6 +49,7 @@ skills/
   imj-core-runcloud/   /imj-core-runcloud Panduan RunCloud API v3 saat deploy
   imj-core-unused/     /imj-core-unused   Cari dan hapus code tidak terpakai (WordPress dan Laravel)
 bin/deflow.js                             Installer
+test/                                     Tes installer (npm test, Node.js 18+)
 ```
 
 Di skill stack, `SKILL.md` berisi peran, cara kerja, dan aturan umum agent, `RULES.md` aturan code dan konten, dan `PLAN.md` alur kerja per tahap. RunCloud dan scan code tidak terpakai juga dipanggil otomatis dari `PLAN.md` di tahap yang membutuhkan.
