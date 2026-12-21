@@ -178,6 +178,14 @@ function removeEmptyDirs(dir) {
 function planSkill(skill, srcDir, destDir) {
   const actions = [];
   const problems = [];
+  const linked = linkedDirs(destDir, skill);
+
+  // Folder skill (atau subfoldernya) yang berupa symlink tidak disentuh, karena
+  // menulis atau menghapus di sana mengubah folder lain di luar folder skill.
+  if (linked.length > 0) {
+    linked.forEach((shown) => problems.push(shown + ' adalah symlink ke folder lain. DeFlow tidak menulis lewat symlink folder.'));
+    return { actions: actions, problems: problems, destDir: destDir };
+  }
   const srcFiles = listFiles(srcDir);
   const srcSet = new Set(srcFiles);
 
@@ -218,6 +226,43 @@ function planSkill(skill, srcDir, destDir) {
   });
 
   return { actions: actions, problems: problems, destDir: destDir };
+}
+
+// Folder skill dan subfoldernya yang berupa symlink
+function linkedDirs(destDir, skill) {
+  const stat = lstatOrNull(destDir);
+  const result = [];
+
+  if (!stat) {
+    return result;
+  }
+
+  if (stat.isSymbolicLink()) {
+    return [skill];
+  }
+
+  (function walk(dir) {
+    fs.readdirSync(dir).sort().forEach((name) => {
+      const full = path.join(dir, name);
+      const entry = fs.lstatSync(full);
+
+      if (entry.isSymbolicLink() && isDirLink(full)) {
+        result.push(path.join(skill, path.relative(destDir, full)));
+      } else if (entry.isDirectory()) {
+        walk(full);
+      }
+    });
+  })(destDir);
+
+  return result;
+}
+
+function isDirLink(file) {
+  try {
+    return fs.statSync(file).isDirectory();
+  } catch (error) {
+    return false;
+  }
 }
 
 // Folder induk file di dalam skill yang ternyata berupa file biasa

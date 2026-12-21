@@ -161,3 +161,39 @@ test('file di tempat folder membatalkan install tanpa mengubah apa pun', (t) => 
   assert.match(result.output, /skill-a.docs adalah file/);
   assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'docs'), 'utf8'), 'file biasa');
 });
+
+test('folder skill yang berupa symlink tidak ditulis atau dihapus', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'baru' });
+  const target = path.join(root, 'target');
+  const elsewhere = path.join(root, 'catatan-saya');
+
+  fs.mkdirSync(elsewhere, { recursive: true });
+  fs.writeFileSync(path.join(elsewhere, 'my-notes.md'), 'penting');
+  fs.mkdirSync(target, { recursive: true });
+  fs.symlinkSync(elsewhere, path.join(target, 'skill-a'), 'dir');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /skill-a adalah symlink ke folder lain/);
+  assert.deepStrictEqual(fs.readdirSync(elsewhere), ['my-notes.md']);
+});
+
+test('subfolder skill yang berupa symlink juga ditolak', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/docs/A.md': 'a' });
+  const target = path.join(root, 'target');
+  const elsewhere = path.join(root, 'lain');
+
+  fs.mkdirSync(elsewhere, { recursive: true });
+  fs.writeFileSync(path.join(elsewhere, 'B.md'), 'b');
+  fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
+  fs.symlinkSync(elsewhere, path.join(target, 'skill-a', 'docs'), 'dir');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /skill-a.docs adalah symlink/);
+  assert.deepStrictEqual(fs.readdirSync(elsewhere), ['B.md']);
+});
