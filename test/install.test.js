@@ -63,7 +63,7 @@ test('--dir tanpa path memberi error', (t) => {
   const root = tempDir(t);
   const result = runInstaller(['--dir'], { home: root });
 
-  assert.strictEqual(result.code, 1);
+  assert.strictEqual(result.code, 2);
   assert.match(result.output, /--dir butuh path folder/);
 });
 
@@ -73,4 +73,23 @@ test('skill asli di repo bisa dipasang', (t) => {
 
   assert.strictEqual(result.code, 0);
   assert.ok(fs.existsSync(path.join(root, 'skills', 'imj-core-wp', 'SKILL.md')));
+});
+
+test('opsi salah ketik ditolak tanpa memasang apa pun', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+  const result = runInstaller(['--dir', target, '--dry-ru'], { source: source, home: root });
+
+  assert.strictEqual(result.code, 2);
+  assert.match(result.output, /opsi tidak dikenal: --dry-ru \(maksudnya --dry-run\?\)/);
+  assert.strictEqual(fs.existsSync(target), false);
+});
+
+test('help tidak dijalankan kalau ada opsi tidak dikenal', (t) => {
+  const root = tempDir(t);
+  const result = runInstaller(['--force'], { home: root });
+
+  assert.strictEqual(result.code, 2);
+  assert.match(result.output, /opsi tidak dikenal: --force/);
 });

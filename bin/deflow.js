@@ -61,32 +61,53 @@ function printHelp(out, target) {
   ].join('\n'));
 }
 
-// Baca argumen
+// Baca argumen. Opsi yang tidak dikenal ditolak, supaya salah ketik seperti
+// --dry-ru tidak diam-diam menjalankan install sungguhan.
+const KNOWN_FLAGS = ['--dry-run', '--help', '-h', '--dir'];
+
 function parseArgs(args, home) {
   const flags = {
-    dryRun: args.includes('--dry-run'),
-    help: args.includes('--help') || args.includes('-h'),
+    dryRun: false,
+    help: false,
     target: defaultTarget(home),
     positional: [],
     error: null,
   };
 
-  const dirIndex = args.indexOf('--dir');
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
 
-  if (dirIndex !== -1) {
-    const value = args[dirIndex + 1];
+    if (arg === '--dry-run') {
+      flags.dryRun = true;
+    } else if (arg === '--help' || arg === '-h') {
+      flags.help = true;
+    } else if (arg === '--dir') {
+      const value = args[i + 1];
 
-    if (!value || value.startsWith('-')) {
-      flags.error = '--dir butuh path folder.';
+      if (!value || value.startsWith('-')) {
+        flags.error = '--dir butuh path folder.';
+        return flags;
+      }
+
+      flags.target = path.resolve(value.replace(/^~(?=$|[\\/])/, home));
+      i += 1;
+    } else if (arg.startsWith('-')) {
+      flags.error = 'opsi tidak dikenal: ' + arg + suggest(arg) + ' Lihat --help.';
       return flags;
+    } else {
+      flags.positional.push(arg);
     }
-
-    flags.target = path.resolve(value.replace(/^~(?=$|[\\/])/, home));
   }
 
-  flags.positional = args.filter((arg, i) => !arg.startsWith('-') && (dirIndex === -1 || i !== dirIndex + 1));
-
   return flags;
+}
+
+// Saran opsi terdekat untuk salah ketik
+function suggest(arg) {
+  const name = arg.split('=')[0];
+  const close = KNOWN_FLAGS.find((flag) => flag.startsWith(name) || name.startsWith(flag));
+
+  return close ? ' (maksudnya ' + close + '?)' : '';
 }
 
 // Daftar file dalam satu folder, relatif ke folder itu
@@ -257,7 +278,7 @@ function run(args, options) {
 
   if (flags.error) {
     out.error('Error: ' + flags.error);
-    return 1;
+    return 2;
   }
 
   if (flags.positional.length > 0) {
