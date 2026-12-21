@@ -222,3 +222,46 @@ test('manifest tidak dihitung sebagai file lama', (t) => {
   assert.match(result.output, /Dihapus: 0 file/);
   assert.ok(fs.existsSync(path.join(target, 'skill-a', '.deflow-manifest.json')));
 });
+
+test('file milik pengguna di folder skill tidak dihapus', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  fs.writeFileSync(path.join(target, 'skill-a', 'local-override.md'), 'catatan');
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'local-override.md'), 'utf8'), 'catatan');
+  assert.match(result.output, /dibiarkan skill-a.local-override\.md \(bukan file DeFlow\)/);
+  assert.match(result.output, /Dihapus: 0 file/);
+});
+
+test('file DeFlow yang sudah dihapus dari sumber ikut dihapus', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a', 'skill-a/OLD.md': 'old' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  fs.unlinkSync(path.join(source, 'skill-a', 'OLD.md'));
+
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(fs.existsSync(path.join(target, 'skill-a', 'OLD.md')), false);
+  assert.match(result.output, /Dihapus: 1 file/);
+});
+
+test('install lama tanpa manifest tidak menghapus file yang tidak dikenal', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+
+  fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'a');
+  fs.writeFileSync(path.join(target, 'skill-a', 'notes.md'), 'n');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.ok(fs.existsSync(path.join(target, 'skill-a', 'notes.md')));
+});

@@ -56,8 +56,8 @@ function printHelp(out, target) {
     'Skill DeFlow dipasang ke ' + target + ', bukan ke project.',
     'Setelah terpasang, panggil /imj-core-wp atau /imj-core-laravel dari root project.',
     '',
-    'Perintah yang sama dipakai untuk memperbarui. File yang sudah dihapus',
-    'dari DeFlow ikut dihapus dari folder skill yang terpasang.',
+    'Perintah yang sama dipakai untuk memperbarui. File yang dulu dipasang',
+    'DeFlow lalu dihapus dari DeFlow ikut dihapus. File lain di folder skill dibiarkan.',
     '',
     'Opsi:',
     '  --dir <path>    Pasang ke folder skill lain (juga --dir=<path>)',
@@ -251,11 +251,20 @@ function planSkill(skill, srcDir, destDir) {
     actions.push({ type: exists ? 'update' : 'add', src: src, dest: dest, isLink: isLink, shown: shown });
   });
 
-  // File lama yang sudah tidak ada di DeFlow
+  // File lama: hanya file yang dulu dipasang DeFlow (tercatat di manifest) yang dihapus.
+  // File lain di folder skill milik pengguna dan dibiarkan.
+  const manifest = readManifest(destDir);
+  const installed = manifest ? manifest.files : {};
+
   listFiles(destDir).forEach((rel) => {
-    if (!srcSet.has(rel)) {
-      actions.push({ type: 'remove', dest: path.join(destDir, rel), shown: path.join(skill, rel) });
+    if (srcSet.has(rel)) {
+      return;
     }
+
+    const key = rel.split(path.sep).join('/');
+    const type = Object.prototype.hasOwnProperty.call(installed, key) ? 'remove' : 'keep';
+
+    actions.push({ type: type, dest: path.join(destDir, rel), shown: path.join(skill, rel) });
   });
 
   return { actions: actions, problems: problems, destDir: destDir, srcDir: srcDir, srcFiles: srcFiles };
@@ -362,7 +371,7 @@ function applyPlan(plan) {
   }
 }
 
-const LABELS = { same: 'sama     ', add: 'baru     ', update: 'update   ', remove: 'hapus    ' };
+const LABELS = { same: 'sama     ', add: 'baru     ', update: 'update   ', remove: 'hapus    ', keep: 'dibiarkan ' };
 
 function install(options) {
   const out = options.out;
@@ -370,7 +379,7 @@ function install(options) {
   const dryRun = options.dryRun;
   const source = options.source || SOURCE;
   const skills = fs.readdirSync(source).filter((name) => fs.statSync(path.join(source, name)).isDirectory()).sort();
-  const stats = { same: 0, add: 0, update: 0, remove: 0 };
+  const stats = { same: 0, add: 0, update: 0, remove: 0, keep: 0 };
   const suffix = dryRun ? ' (dry-run)' : '';
 
   out.log('DeFlow: memasang skill ke ' + target + suffix);
@@ -388,7 +397,9 @@ function install(options) {
 
   plans.forEach((plan) => {
     plan.actions.forEach((action) => {
-      out.log(LABELS[action.type] + action.shown + (action.type === 'same' ? '' : suffix));
+      const note = action.type === 'keep' ? ' (bukan file DeFlow)' : '';
+
+      out.log(LABELS[action.type] + action.shown + note + (action.type === 'same' || action.type === 'keep' ? '' : suffix));
       stats[action.type] += 1;
     });
 
@@ -397,7 +408,7 @@ function install(options) {
     }
   });
 
-  return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove };
+  return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove, kept: stats.keep };
 }
 
 // Jalankan installer; mengembalikan exit code
@@ -441,7 +452,8 @@ function run(args, options) {
     'Baru: ' + stats.added + ' file. ' +
     'Diperbarui: ' + stats.updated + ' file. ' +
     'Dihapus: ' + stats.removed + ' file. ' +
-    'Sudah sama: ' + stats.same + ' file.'
+    'Sudah sama: ' + stats.same + ' file.' +
+    (stats.kept ? ' Dibiarkan: ' + stats.kept + ' file milikmu.' : '')
   );
 
   if (!flags.dryRun) {
