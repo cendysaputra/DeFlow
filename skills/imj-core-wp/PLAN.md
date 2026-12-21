@@ -226,8 +226,8 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 
 ### 2.6 Isi konten
 
-1. Isi semua field halaman itu, termasuk field yang dibuat di tahap 2.3, dengan konten dari design Figma atau HTML. Teksnya harus sama persis. Konten masuk lewat field ACF, bukan ditulis langsung di template.
-2. Export gambar dari design, lalu upload ke Media Library dengan alt yang terisi.
+1. Export gambar dari design, lalu upload ke Media Library dengan alt yang terisi. Lakukan ini dulu, supaya field gambar di langkah berikutnya bisa langsung diisi.
+2. Isi semua field halaman itu, termasuk field yang dibuat di tahap 2.3, dengan konten dari design Figma atau HTML. Teksnya harus sama persis. Konten masuk lewat field ACF, bukan ditulis langsung di template. Field gambar diisi dengan gambar dari Media Library yang sudah diupload.
 3. Video tidak diupload ke Media Library. Minta user mengupload video ke YouTube atau platform lain, lalu isi field video dengan link embed-nya.
 
 ### 2.7 Cek dengan design
