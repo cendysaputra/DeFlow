@@ -55,7 +55,7 @@ function printHelp(out, target) {
     'dari DeFlow ikut dihapus dari folder skill yang terpasang.',
     '',
     'Opsi:',
-    '  --dir <path>    Pasang ke folder skill lain',
+    '  --dir <path>    Pasang ke folder skill lain (juga --dir=<path>)',
     '  --dry-run       Tampilkan yang akan dipasang tanpa menulis file',
     '  -h, --help      Tampilkan cara pakai',
   ].join('\n'));
@@ -81,16 +81,20 @@ function parseArgs(args, home) {
       flags.dryRun = true;
     } else if (arg === '--help' || arg === '-h') {
       flags.help = true;
-    } else if (arg === '--dir') {
-      const value = args[i + 1];
+    } else if (arg === '--dir' || arg.startsWith('--dir=')) {
+      const inline = arg.startsWith('--dir=');
+      const value = inline ? arg.slice('--dir='.length) : args[i + 1];
 
-      if (!value || value.startsWith('-')) {
+      if (!value || (!inline && value.startsWith('-'))) {
         flags.error = '--dir butuh path folder.';
         return flags;
       }
 
       flags.target = path.resolve(value.replace(/^~(?=$|[\\/])/, home));
-      i += 1;
+
+      if (!inline) {
+        i += 1;
+      }
     } else if (arg.startsWith('-')) {
       flags.error = 'opsi tidak dikenal: ' + arg + suggest(arg) + ' Lihat --help.';
       return flags;

@@ -93,3 +93,31 @@ test('help tidak dijalankan kalau ada opsi tidak dikenal', (t) => {
   assert.strictEqual(result.code, 2);
   assert.match(result.output, /opsi tidak dikenal: --force/);
 });
+
+test('--dir=path dipakai sama seperti --dir path', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'lain');
+  const result = runInstaller(['--dir=' + target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.ok(fs.existsSync(path.join(target, 'skill-a', 'SKILL.md')));
+  assert.strictEqual(fs.existsSync(path.join(root, '.claude')), false);
+});
+
+test('--dir= tanpa path memberi error', (t) => {
+  const root = tempDir(t);
+  const result = runInstaller(['--dir='], { home: root });
+
+  assert.strictEqual(result.code, 2);
+  assert.match(result.output, /--dir butuh path folder/);
+});
+
+test('--dir menerima ~ sebagai folder home', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+
+  runInstaller(['--dir', '~/skills-lain'], { source: source, home: root });
+
+  assert.ok(fs.existsSync(path.join(root, 'skills-lain', 'skill-a', 'SKILL.md')));
+});
