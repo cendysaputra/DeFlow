@@ -358,7 +358,14 @@ function planLegacy(target) {
       return;
     }
 
-    const actions = listFiles(destDir).map((rel) => ({ type: 'remove', dest: path.join(destDir, rel), shown: path.join(skill, rel) }));
+    // Skill lama dipindah utuh ke backup, karena tidak ada manifest untuk membedakan
+    // file DeFlow dari file pengguna.
+    const actions = listFiles(destDir).map((rel) => {
+      const dest = path.join(destDir, rel);
+      const isLink = fs.lstatSync(dest).isSymbolicLink();
+
+      return { type: 'remove', dest: dest, shown: path.join(skill, rel), backup: isLink ? null : path.join(skill, rel), legacy: true };
+    });
 
     plans.push({ actions: actions, problems: [], destDir: destDir, removeDir: true });
   });
@@ -447,7 +454,7 @@ function install(options) {
       stats[action.type] += 1;
 
       if (action.backup) {
-        out.log('backup   ' + action.shown + ' (sudah kamu edit)' + suffix);
+        out.log('backup   ' + action.shown + (action.legacy ? ' (skill imj-core lama)' : ' (sudah kamu edit)') + suffix);
         backups += 1;
       }
     });
@@ -459,7 +466,7 @@ function install(options) {
 
   if (backups > 0) {
     out.log('');
-    out.log((dryRun ? 'File yang sudah kamu edit akan disalin ke ' : 'File yang sudah kamu edit disalin dulu ke ') + backupRoot);
+    out.log((dryRun ? 'Salinan file akan disimpan di ' : 'Salinan file sebelum diubah disimpan di ') + backupRoot);
   }
 
   return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove, kept: stats.keep };

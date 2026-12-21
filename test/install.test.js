@@ -334,5 +334,34 @@ test('--dry-run tidak membuat backup', (t) => {
   const result = runInstaller(['--dir', target, '--dry-run'], { source: source, home: root, now: NOW });
 
   assert.strictEqual(fs.existsSync(path.join(target, '.deflow-backup')), false);
-  assert.match(result.output, /akan disalin ke/);
+  assert.match(result.output, /akan disimpan di/);
+});
+
+test('skill imj-core lama dipindah ke backup, bukan dihapus begitu saja', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+  const legacy = path.join(target, 'imj-core');
+
+  fs.mkdirSync(legacy, { recursive: true });
+  fs.writeFileSync(path.join(legacy, 'SKILL.md'), '---\nname: imj-core\n---\n');
+  fs.writeFileSync(path.join(legacy, 'catatan.md'), 'catatan pengguna');
+
+  runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.strictEqual(fs.existsSync(legacy), false);
+  assert.strictEqual(fs.readFileSync(path.join(target, BACKUP, 'imj-core', 'catatan.md'), 'utf8'), 'catatan pengguna');
+});
+
+test('folder imj-core yang bukan skill DeFlow tidak disentuh', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+  const other = path.join(target, 'imj-core');
+
+  fs.mkdirSync(other, { recursive: true });
+  fs.writeFileSync(path.join(other, 'SKILL.md'), '---\nname: skill-lain\n---\n');
+  runInstaller(['--dir', target], { source: source, home: root, now: NOW });
+
+  assert.ok(fs.existsSync(path.join(other, 'SKILL.md')));
 });
