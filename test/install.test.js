@@ -6,6 +6,9 @@ const path = require('path');
 const test = require('node:test');
 const { tempDir, makeSource, runInstaller } = require('./helpers');
 
+// Junction di Windows tidak butuh hak admin, dan dibaca Node sebagai symlink
+const LINK_TYPE = process.platform === 'win32' ? 'junction' : 'dir';
+
 test('memasang semua file skill ke folder tujuan', (t) => {
   const root = tempDir(t);
   const source = makeSource(root, { 'skill-a/SKILL.md': 'a', 'skill-a/docs/RULES.md': 'rules' });
@@ -171,7 +174,7 @@ test('folder skill yang berupa symlink tidak ditulis atau dihapus', (t) => {
   fs.mkdirSync(elsewhere, { recursive: true });
   fs.writeFileSync(path.join(elsewhere, 'my-notes.md'), 'penting');
   fs.mkdirSync(target, { recursive: true });
-  fs.symlinkSync(elsewhere, path.join(target, 'skill-a'), 'dir');
+  fs.symlinkSync(elsewhere, path.join(target, 'skill-a'), LINK_TYPE);
 
   const result = runInstaller(['--dir', target], { source: source, home: root });
 
@@ -189,7 +192,7 @@ test('subfolder skill yang berupa symlink juga ditolak', (t) => {
   fs.mkdirSync(elsewhere, { recursive: true });
   fs.writeFileSync(path.join(elsewhere, 'B.md'), 'b');
   fs.mkdirSync(path.join(target, 'skill-a'), { recursive: true });
-  fs.symlinkSync(elsewhere, path.join(target, 'skill-a', 'docs'), 'dir');
+  fs.symlinkSync(elsewhere, path.join(target, 'skill-a', 'docs'), LINK_TYPE);
 
   const result = runInstaller(['--dir', target], { source: source, home: root });
 
