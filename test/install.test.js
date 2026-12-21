@@ -1,0 +1,76 @@
+'use strict';
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const test = require('node:test');
+const { tempDir, makeSource, runInstaller } = require('./helpers');
+
+test('memasang semua file skill ke folder tujuan', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a', 'skill-a/docs/RULES.md': 'rules' });
+  const target = path.join(root, 'target');
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'SKILL.md'), 'utf8'), 'a');
+  assert.strictEqual(fs.readFileSync(path.join(target, 'skill-a', 'docs', 'RULES.md'), 'utf8'), 'rules');
+  assert.match(result.output, /Baru: 2 file/);
+});
+
+test('menjalankan ulang tanpa perubahan melewati file yang sama', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+
+  runInstaller(['--dir', target], { source: source, home: root });
+  const result = runInstaller(['--dir', target], { source: source, home: root });
+
+  assert.match(result.output, /Sudah sama: 1 file/);
+});
+
+test('--dry-run tidak menulis file', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const target = path.join(root, 'target');
+  const result = runInstaller(['--dir', target, '--dry-run'], { source: source, home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.strictEqual(fs.existsSync(target), false);
+  assert.match(result.output, /Akan dipasang/);
+});
+
+test('tanpa --dir memasang ke ~/.claude/skills', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+
+  runInstaller([], { source: source, home: root });
+
+  assert.ok(fs.existsSync(path.join(root, '.claude', 'skills', 'skill-a', 'SKILL.md')));
+});
+
+test('--help menampilkan cara pakai tanpa memasang', (t) => {
+  const root = tempDir(t);
+  const source = makeSource(root, { 'skill-a/SKILL.md': 'a' });
+  const result = runInstaller(['--help'], { source: source, home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.match(result.output, /Cara pakai/);
+  assert.strictEqual(fs.existsSync(path.join(root, '.claude')), false);
+});
+
+test('--dir tanpa path memberi error', (t) => {
+  const root = tempDir(t);
+  const result = runInstaller(['--dir'], { home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /--dir butuh path folder/);
+});
+
+test('skill asli di repo bisa dipasang', (t) => {
+  const root = tempDir(t);
+  const result = runInstaller(['--dir', path.join(root, 'skills')], { home: root });
+
+  assert.strictEqual(result.code, 0);
+  assert.ok(fs.existsSync(path.join(root, 'skills', 'imj-core-wp', 'SKILL.md')));
+});
