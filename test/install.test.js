@@ -365,3 +365,12 @@ test('folder imj-core yang bukan skill DeFlow tidak disentuh', (t) => {
 
   assert.ok(fs.existsSync(path.join(other, 'SKILL.md')));
 });
+
+test('error sistem file ditampilkan singkat dengan exit code 1', (t) => {
+  const root = tempDir(t);
+  const result = runInstaller(['--dir', path.join(root, 'target')], { source: path.join(root, 'tidak-ada'), home: root });
+
+  assert.strictEqual(result.code, 1);
+  assert.match(result.output, /Error: file atau folder tidak ditemukan: /);
+  assert.doesNotMatch(result.output, /at Object\./);
+});

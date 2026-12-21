@@ -472,6 +472,23 @@ function install(options) {
   return { added: stats.add, updated: stats.update, same: stats.same, removed: stats.remove, kept: stats.keep };
 }
 
+function describeError(error) {
+  const reasons = {
+    EACCES: 'tidak punya izin menulis',
+    EPERM: 'operasi tidak diizinkan',
+    ENOSPC: 'disk penuh',
+    EROFS: 'folder hanya bisa dibaca',
+    ENOENT: 'file atau folder tidak ditemukan',
+    EBUSY: 'file sedang dipakai program lain',
+  };
+
+  if (error && error.code && error.path) {
+    return (reasons[error.code] || error.code) + ': ' + error.path;
+  }
+
+  return error && error.message ? error.message : String(error);
+}
+
 // Jalankan installer; mengembalikan exit code
 function run(args, options) {
   options = options || {};
@@ -501,7 +518,16 @@ function run(args, options) {
     out.warn('');
   }
 
-  const stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source, now: options.now });
+  let stats;
+
+  try {
+    stats = install({ out: out, target: flags.target, dryRun: flags.dryRun, source: options.source, now: options.now });
+  } catch (error) {
+    // Error sistem file (izin, disk penuh, dsb.) ditampilkan singkat, tanpa stack trace
+    out.error('Error: ' + describeError(error));
+    out.error('Install berhenti di tengah. Jalankan lagi setelah masalahnya diperbaiki; file yang sudah kamu edit ada di .deflow-backup.');
+    return 1;
+  }
 
   if (!stats) {
     return 1;
