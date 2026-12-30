@@ -473,17 +473,20 @@ Contoh `resources/css/app.css`:
 
   /* Spacing */
   --spacing-section: 120px;
+  --spacing-section-lg: 160px;
 }
 
-/* Font tablet */
+/* Ukuran tablet */
 @media (max-width: 921px) {
   :root {
     --text-h1: 2.5rem;
     --text-body: 0.875rem;
+    --spacing-section: 72px;
+    --spacing-section-lg: 72px;
   }
 }
 
-/* Font mobile */
+/* Ukuran mobile */
 @media (max-width: 544px) {
   :root {
     --text-h1: 2rem;
@@ -494,6 +497,10 @@ Contoh `resources/css/app.css`:
 @utility section {
   padding-block: var(--spacing-section);
 }
+
+@utility section-lg {
+  padding-block: var(--spacing-section-lg);
+}
 ```
 
 Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari design.
@@ -502,16 +509,35 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 
 1. Semua ukuran font ditulis dalam `rem`, termasuk token `--text-*` di desktop, tablet, dan mobile.
 2. Kalau design memakai `px`, agent wajib mengubahnya ke `rem` dengan rumus `px ÷ 16`. Contoh: 56px jadi `3.5rem`, 18px jadi `1.125rem`, 14px jadi `0.875rem`.
-3. Hasil pembagian ditulis apa adanya, maksimal 4 angka di belakang koma, tanpa dibulatkan ke ukuran lain. Contoh: 15px jadi `0.9375rem`.
+3. Hasil pembagian ditulis apa adanya, maksimal 4 angka di belakang koma, tanpa dibulatkan ke ukuran lain. Pengecualian: heading dibulatkan dulu ke angka genap (lihat bagian Ukuran). Contoh: teks 15px jadi `0.9375rem`.
 4. Font size di `html` tidak diubah, tetap bawaan browser 16px. Jangan pakai trik `html { font-size: 62.5%; }`.
 5. Nilai `px` dari design boleh dicatat di `docs/project.md` sebagai referensi, tapi di code hanya `rem`.
 
 ## Ukuran
 
-1. Desktop mengikuti ukuran di Figma atau HTML.
-2. Di tablet dan mobile, spacing dan ukuran elemen (padding, margin, gap, lebar, tinggi) pakai kelipatan 8, misalnya 8, 16, 24, 32, 40, 48.
-3. Border jadi pengecualian, boleh 1px atau 2px.
-4. Ukuran font tidak wajib kelipatan 8, dan ditulis dalam `rem`. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+1. Ukuran desktop mengikuti Figma atau HTML, kecuali yang diatur di bagian ini dan bagian Layout. Kalau design berbeda dari standar, pakai standar dan catat perbedaannya di laporan.
+2. Padding, margin, gap, dan radius pakai kelipatan 8 di semua ukuran layar, misalnya 8, 16, 24, 32, 40, 48. Nilai design yang tidak pas dibulatkan ke kelipatan 8 terdekat.
+3. Kelipatan 4 (4, 12, 20) hanya dipakai kalau kelipatan 8 tidak cocok, misalnya jarak icon dengan teks, isi badge, atau radius elemen kecil.
+4. Di tablet dan mobile, lebar dan tinggi elemen juga pakai kelipatan 8.
+5. Border jadi pengecualian, boleh 1px atau 2px.
+6. Ukuran font heading (H1 sampai H6) selalu angka genap dalam `px` di semua ukuran layar, baru diubah ke `rem`. Angka ganjil atau desimal dari design dibulatkan ke angka genap terdekat, misalnya 45px jadi 46px (`2.875rem`). Tablet dan mobile mengikuti tabel di bagian Style CSS.
+
+### Jarak section
+
+| | Desktop, 922px ke atas | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
+|---|---|---|---|
+| Padding atas dan bawah section | 120px atau 160px | 72px | 72px |
+
+1. Di desktop, pilih 120px atau 160px yang paling dekat dengan design. Kalau design tidak jelas, pakai 120px.
+2. Nilainya disimpan sebagai token `--spacing-section` (120px) dan `--spacing-section-lg` (160px) di `app.css`, lalu diubah jadi 72px lewat media query `max-width: 921px`. Pakai class `section` atau `section-lg`.
+3. Header, hero, dan footer boleh mengikuti design, tetap kelipatan 8.
+
+### Radius bertingkat
+
+1. Radius elemen di dalam (inner) harus lebih kecil dari radius pembungkusnya (outer), misalnya gambar di dalam card.
+2. Rumusnya: radius inner = radius outer dikurangi padding. Contoh: card radius 24px dengan padding 16px, jadi radius gambarnya 8px.
+3. Kalau hasilnya 0 atau kurang, pakai 4px atau 8px, selama tetap lebih kecil dari outer.
+4. Bentuk pill dan lingkaran (button pill, badge, avatar) jadi pengecualian.
 
 ## Layout
 
@@ -525,11 +551,12 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 3. Di layar yang lebih kecil dari 1200px, padding kanan dan kiri jadi 24px, dan 16px di mobile.
 4. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai susunan dan ukuran font desktop. Yang berubah hanya padding.
 5. Nilai di atas disimpan sebagai variabel.
+6. Kalau canvas di design bukan 1440px, tanyakan ke user sebelum lanjut.
 
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
-2. Ukuran font desktop mengikuti design, diubah ke `rem`. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
+2. Ukuran font desktop mengikuti design, dengan heading selalu angka genap, lalu diubah ke `rem`. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
 3. Breakpoint ditulis sebagai varian Tailwind yang dibuat dengan `@custom-variant`: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
 4. Breakpoint bawaan Tailwind (`sm:`, `md:`, `lg:`) dimatikan dan tidak dipakai.
 5. Tidak boleh ada scroll horizontal di ukuran layar mana pun.

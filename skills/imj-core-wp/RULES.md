@@ -467,7 +467,7 @@ Contoh:
 ```css
 /* Hero */
 .hero {
-  padding: var(--np-space-80) 0;
+  padding: var(--np-section) 0;
 }
 
 .hero-title {
@@ -519,7 +519,7 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 | Warna                | Customizer, Global, Colors (Global Palette)                                     | `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)`                                           |
 | Font dan ukuran font | Customizer, Global, Typography (body dan H1 sampai H6, desktop, tablet, mobile) | Tidak ditulis ulang. Elemen mewarisi font dari Astra, pakai tag heading yang sesuai atau `font: inherit` |
 | Button | Customizer, Global, Buttons (warna, font, padding, radius, hover) | Komponen button memakai class button Astra (`ast-button`) agar style dari Customizer terbawa. `components.css` hanya berisi varian dan layout, warnanya tetap dari `var(--ast-global-color-*)` |
-| Lebar container | Customizer, Global, Container, diisi sama dengan lebar canvas design | Lebar isi halaman tetap diatur class `.inner` (lihat bagian Layout) |
+| Lebar container | Customizer, Global, Container, diisi 1440px | Lebar isi halaman tetap diatur class `.inner` (lihat bagian Layout) |
 
 
 1. Jangan menulis kode warna, nama font, ukuran font heading dan body, atau style button di `variables.css` maupun file CSS lain. Semua diambil dari Customizer.
@@ -534,10 +534,29 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 
 ## Ukuran
 
-1. Desktop mengikuti ukuran di Figma atau HTML.
-2. Di tablet dan mobile, spacing dan ukuran elemen (padding, margin, gap, lebar, tinggi) pakai kelipatan 8, misalnya 8, 16, 24, 32, 40, 48.
-3. Border jadi pengecualian, boleh 1px atau 2px.
-4. Ukuran font tidak wajib kelipatan 8. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+1. Ukuran desktop mengikuti Figma atau HTML, kecuali yang diatur di bagian ini dan bagian Layout. Kalau design berbeda dari standar, pakai standar dan catat perbedaannya di laporan.
+2. Padding, margin, gap, dan radius pakai kelipatan 8 di semua ukuran layar, misalnya 8, 16, 24, 32, 40, 48. Nilai design yang tidak pas dibulatkan ke kelipatan 8 terdekat.
+3. Kelipatan 4 (4, 12, 20) hanya dipakai kalau kelipatan 8 tidak cocok, misalnya jarak icon dengan teks, isi badge, atau radius elemen kecil.
+4. Di tablet dan mobile, lebar dan tinggi elemen juga pakai kelipatan 8.
+5. Border jadi pengecualian, boleh 1px atau 2px.
+6. Ukuran font heading (H1 sampai H6) selalu angka genap di semua ukuran layar. Angka ganjil atau desimal dari design dibulatkan ke angka genap terdekat, misalnya 45px jadi 46px. Tablet dan mobile mengikuti tabel di bagian Style CSS.
+
+### Jarak section
+
+| | Desktop, 922px ke atas | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
+|---|---|---|---|
+| Padding atas dan bawah section | 120px atau 160px | 72px | 72px |
+
+1. Di desktop, pilih 120px atau 160px yang paling dekat dengan design. Kalau design tidak jelas, pakai 120px.
+2. Nilainya disimpan sebagai variabel di `variables.css` (`--{prefix}-section` 120px dan `--{prefix}-section-lg` 160px), lalu diubah jadi 72px lewat media query `max-width: 921px`. Jangan menulis angkanya langsung di section.
+3. Header, hero, dan footer boleh mengikuti design, tetap kelipatan 8.
+
+### Radius bertingkat
+
+1. Radius elemen di dalam (inner) harus lebih kecil dari radius pembungkusnya (outer), misalnya gambar di dalam card.
+2. Rumusnya: radius inner = radius outer dikurangi padding. Contoh: card radius 24px dengan padding 16px, jadi radius gambarnya 8px.
+3. Kalau hasilnya 0 atau kurang, pakai 4px atau 8px, selama tetap lebih kecil dari outer.
+4. Bentuk pill dan lingkaran (button pill, badge, avatar) jadi pengecualian.
 
 ## Layout
 
@@ -546,51 +565,51 @@ Ada dua lapis pembungkus:
 
 | Lapis     | Contoh elemen                                                                                                                                                                                                                         | Lebar                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Container | `<main>`, `<section>`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1200px                                     |
-| Inner     | Class `.inner` di dalam setiap section                                                                                                                                                                                                | Selebar canvas design (misalnya 1200px), di tengah layar. Margin di dalam canvas jadi padding inner |
+| Container | `<main>`, `<section>`, header, footer, hero, CTA, dan elemen yang di design menyentuh tepi canvas | Selalu penuh selebar layar (full). Tidak pernah dibatasi 1440px                                     |
+| Inner     | Class `.inner` di dalam setiap section                                                                                                                                                                                                | Selebar canvas (1440px), di tengah layar. Margin di dalam canvas jadi padding inner |
 
 
 
 |                              | Desktop, 1200px ke atas                   | Di bawah 1200px     | Tablet, 921px ke bawah | Mobile, 544px ke bawah |
 | ---------------------------- | ----------------------------------------- | ------------------- | ---------------------- | ---------------------- |
 | Container                    | Penuh selebar layar                       | Penuh selebar layar | Penuh selebar layar    | Penuh selebar layar    |
-| Inner                        | Selebar canvas design (1200px), di tengah | Mengikuti layar     | Mengikuti layar        | Mengikuti layar        |
-| Padding kanan dan kiri inner | Margin dari design (misalnya 40px)        | 24px                | 24px                   | 16px                   |
+| Inner                        | Maksimal 1440px, di tengah                | Mengikuti layar     | Mengikuti layar        | Mengikuti layar        |
+| Padding kanan dan kiri inner | Margin dari design (misalnya 64px)        | 24px                | 24px                   | 16px                   |
 
 
-1. Container (latar section: warna, gradient, foto, hero, footer) selalu penuh selebar layar. Jangan beri `max-width` 1200px atau lebar frame design.
-2. Ukuran canvas design (1200px) hanya berlaku untuk inner. Isi section dibungkus `<div class="inner">`, posisinya di tengah layar.
-3. Lebar inner = lebar canvas design (biasanya 1200px). Margin konten di dalam canvas menjadi padding kanan dan kiri inner. Contoh: canvas 1200px dengan margin 40px, jadi inner 1200px dengan padding 40px, dan lebar isinya 1120px.
-4. Di layar yang lebih kecil dari canvas, padding inner mengecil jadi 24px (16px di mobile) agar isi tetap lega tapi tidak menempel ke tepi layar.
+1. Container (latar section: warna, gradient, foto, hero, footer) selalu penuh selebar layar. Jangan beri `max-width` 1440px atau lebar frame design.
+2. Ukuran canvas (1440px) hanya berlaku untuk inner. Isi section dibungkus `<div class="inner">`, posisinya di tengah layar.
+3. Lebar inner = lebar canvas standar, 1440px. Margin konten di dalam canvas menjadi padding kanan dan kiri inner. Contoh: canvas 1440px dengan margin 64px, jadi inner 1440px dengan padding 64px, dan lebar isinya 1312px.
+4. Di layar 1200px sampai 1439px, padding tetap dan lebar isi ikut menyempit, jadi section dibuat dengan lebar fleksibel. Di bawah 1200px, padding inner jadi 24px (16px di mobile) agar isi tidak menempel ke tepi layar.
 5. Layar antara 922px dan 1199px, misalnya laptop kecil dan tablet landscape, tetap memakai ukuran font desktop. Yang berubah padding kanan kiri dan menu header, yang menjadi tombol toggle.
 6. Lebar inner dan padding disimpan sebagai variabel CSS di `variables.css`, lalu dipakai lewat class `.inner`. Jangan menulis nilai lebar langsung di file halaman atau section.
 
 
 | Variabel            | Isi                                                 | Contoh                                                       |
 | ------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
-| `--{prefix}-inner`  | Lebar inner, sama dengan lebar canvas design        | 1200px                                                       |
-| `--{prefix}-gutter` | Padding kanan dan kiri inner, dari margin di design | 40px di 1200px ke atas, 24px di bawah 1200px, 16px di mobile |
+| `--{prefix}-inner`  | Lebar inner, sama dengan lebar canvas standar       | 1440px                                                       |
+| `--{prefix}-gutter` | Padding kanan dan kiri inner, dari margin di design | 64px di 1200px ke atas, 24px di bawah 1200px, 16px di mobile |
 
 
-7. Canvas 1200px di design bukan batas lebar elemen. Cek posisi tiap elemen di design:
+7. Canvas 1440px di design bukan batas lebar elemen. Cek posisi tiap elemen di design:
 
 
 | Posisi di design                                         | Contoh                                                                                   | Di website                                        |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Di dalam margin canvas (misalnya x 40 sampai 1160)       | Teks, heading, card, tombol, form                                                        | Di dalam `.inner`                                 |
-| Menyentuh kedua tepi canvas (x 0, lebar 1200 atau lebih) | Latar section, foto latar, peta, pola dekorasi, gambar ilustrasi lebar, gradient pemisah | Penuh selebar layar (`width: 100%`), bukan 1200px |
+| Di dalam margin canvas (misalnya x 64 sampai 1376)       | Teks, heading, card, tombol, form                                                        | Di dalam `.inner`                                 |
+| Menyentuh kedua tepi canvas (x 0, lebar 1440 atau lebih) | Latar section, foto latar, peta, pola dekorasi, gambar ilustrasi lebar, gradient pemisah | Penuh selebar layar (`width: 100%`), bukan 1440px |
 | Menyentuh satu tepi canvas                               | Slider yang terpotong di kanan                                                           | Melebar sampai tepi layar di sisi itu             |
 
 
 8. Elemen penuh selebar layar menyesuaikan ukurannya dengan layar. Gambar memakai `width: 100%` dengan `object-fit: cover` dan titik fokus (`object-position`) sesuai design. Tinggi boleh ikut membesar mengikuti rasio design, dengan batas atas kalau hasilnya terlalu tinggi di layar lebar.
 9. Elemen di dalam area penuh yang harus sejajar dengan konten (misalnya popup di atas peta) diposisikan sejajar `.inner`, bukan dari tepi layar.
-10. Kalau lebar canvas atau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
+10. Kalau canvas di design bukan 1440px, tanyakan ke user sebelum lanjut. Kalau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
 11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `<main>` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `<main>` seukuran isinya.
 
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML, dan diatur di Customizer Astra (lihat bagian Sistem variabel).
-2. Ukuran font desktop mengikuti design. Tablet dan mobile pakai tabel di bawah, diisi di Customizer Typography per perangkat.
+2. Ukuran font desktop mengikuti design, dengan heading selalu angka genap. Tablet dan mobile pakai tabel di bawah, diisi di Customizer Typography per perangkat.
 3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` dipakai untuk padding kanan kiri dan menu header (menu jadi tombol toggle).
 4. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
 5. Selalu cek di monitor besar (1920 dan 2560) dan layar kecil (1366 ke bawah sampai 375) bahwa tidak ada gambar yang terpotong. Hindari tinggi tetap + `object-fit: cover` untuk gambar yang isinya penting (gedung, orang, peta). Pakai tinggi yang ikut rasio gambar. `cover` hanya untuk foto latar yang boleh terpotong di tepinya.

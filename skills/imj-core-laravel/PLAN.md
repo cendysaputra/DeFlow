@@ -69,7 +69,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 
 1. Ambil screenshot setiap halaman sebagai acuan.
 2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
-3. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
+3. Catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
 
 ### 1.4 Petakan halaman dan konten
 
@@ -166,7 +166,7 @@ Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti
 1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design. Ukuran font dari design yang masih `px` diubah ke `rem` (`px ÷ 16`), sesuai `RULES.md` bagian Ukuran font dalam rem.
 2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dengan `--{namespace}-*: initial`.
 3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` dengan `@custom-variant`.
-4. Atur lebar maksimal canvas 1440px (termasuk padding), padding kanan dan kiri mengikuti margin di design di layar 1200px ke atas, lalu 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md` bagian Layout.
+4. Atur lebar maksimal canvas 1440px (termasuk padding), padding kanan dan kiri mengikuti margin di design di layar 1200px ke atas, lalu 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md` bagian Layout. Isi juga token jarak section (`--spacing-section`, `--spacing-section-lg`) sesuai bagian Ukuran.
 5. Atur ukuran font tablet dan mobile dengan menimpa token `--text-*` di media query, sesuai tabel di `RULES.md`.
 6. Buat `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
 7. Jalankan `npm run build`, lalu pastikan class dari token (misalnya `text-h1` dan `bg-primary`) muncul di hasil build.
@@ -218,7 +218,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 1. Bandingkan hasil di desktop dengan screenshot design.
 2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
-4. Pastikan ukuran font di tablet dan mobile, serta lebar canvas 1440px dan padding kanan dan kiri di tiap ukuran layar, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
+4. Pastikan ukuran font di tablet dan mobile, serta lebar canvas 1440px dan padding kanan dan kiri di tiap ukuran layar, jarak section, kelipatan 8, dan radius bertingkat, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.
@@ -349,7 +349,7 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 5. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.
 7. Semua nilai pakai variabel, tidak ada nilai langsung.
-8. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
+8. Ukuran sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
 9. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 10. Meta SEO sudah terisi.
 11. Form memakai fitur form CMS (atau form sendiri yang aman), dan CSP tidak menyebabkan error.
