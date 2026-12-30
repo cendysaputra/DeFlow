@@ -64,7 +64,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Ambil screenshot setiap halaman sebagai acuan.
 2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
 3. Catat lebar canvas dan margin konten di dalam canvas. Lebar canvas jadi variabel `--{prefix}-inner` dan margin jadi `--{prefix}-gutter`. Ukuran ini hanya untuk inner, container tetap penuh selebar layar. Catat juga elemen yang menyentuh tepi canvas (latar, foto, peta, pola), karena elemen ini dibuat penuh selebar layar.
-4. Catat nilai yang bukan kelipatan 8 untuk dibulatkan di tablet dan mobile.
+4. Catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
 
 ### 1.4 Petakan halaman dan konten
 
@@ -180,9 +180,9 @@ imajiner-core/
    1. Global, Colors: isi Global Palette dengan warna dari design. Catat pembagian `--ast-global-color-0` sampai `8` di `docs/project.md`.
    2. Global, Typography: font dan ukuran body serta H1 sampai H6 untuk desktop, tablet, dan mobile sesuai tabel di `RULES.md`.
    3. Global, Buttons: warna, font, padding, radius, dan hover button.
-   4. Global, Container: lebar container, diisi sama dengan lebar canvas design.
+   4. Global, Container: lebar container, diisi 1440px.
 2. Isi `variables.css` hanya dengan nilai yang tidak ada di Customizer: spacing, radius, shadow, dan durasi animasi. Warna, font, ukuran font, dan button tidak ditulis di sini.
-3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner = lebar canvas design (1200px), dengan padding kanan kiri sebesar margin design (40px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Detailnya di `RULES.md` bagian Layout.
+3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner 1440px, dengan padding kanan kiri sebesar margin design (misalnya 64px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Tambahkan juga variabel jarak section (`--{prefix}-section`, `--{prefix}-section-lg`). Detailnya di `RULES.md` bagian Ukuran dan Layout.
 4. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
 
 ### 2.3 Struktur dan field ACF
@@ -238,7 +238,7 @@ Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 2. Cek tampilan di monitor besar dan kecil: 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
 3. Pastikan tidak ada scroll horizontal.
 4. Di setiap lebar, cek tidak ada gambar yang terpotong: foto hero, foto latar, ilustrasi lebar, peta, dan pola. Bagian penting gambar (gedung, orang, titik peta, rute) harus tetap terlihat utuh. Kalau terpotong, perbaiki sebelum lanjut.
-5. Pastikan ukuran font di tablet dan mobile, serta padding kanan dan kiri di bawah 1200px, sesuai `RULES.md`.
+5. Pastikan ukuran font di tablet dan mobile, padding kanan dan kiri di bawah 1200px, jarak section, kelipatan 8, dan radius bertingkat sesuai `RULES.md`.
 6. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 7. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
@@ -383,7 +383,7 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 7. Class dan id pakai format kebab-case.
 8. Tidak ada code, file, atau HTML yang tidak terpakai (sudah di-scan dengan `imj-core-unused`).
 9. Semua nilai pakai variabel CSS. Warna dari `var(--ast-global-color-N)`, font dan button dari Customizer Astra, tidak ada yang di-hardcode.
-10. Spacing dan ukuran elemen di tablet dan mobile pakai kelipatan 8, kecuali border.
+10. Ukuran sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
 11. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 12. Meta SEO sudah terisi.
 13. Form memakai Fluent Forms, submission tersimpan di Entries, aman, dan CSP tidak menyebabkan error.

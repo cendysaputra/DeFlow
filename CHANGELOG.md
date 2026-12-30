@@ -15,6 +15,7 @@ Installer:
 Skill:
 
 - WordPress tahap 2.6: gambar diupload ke Media Library sebelum field diisi.
+- WordPress dan Laravel: standar ukuran baru. Canvas 1440px, jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
 
 Lainnya: tes installer (`npm test`), CI di Linux, Windows dan macOS, `.gitignore`, `SECURITY.md`.
 
