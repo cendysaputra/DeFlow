@@ -44,7 +44,7 @@ Agent bekerja per tahap dan menunggu persetujuan user sebelum lanjut. Progress d
 
 ```
 skills/
-  imj-core-wp/         /imj-core-wp       SKILL.md, RULES.md, PLAN.md untuk WordPress
+  imj-core-wp/         /imj-core-wp       SKILL.md, RULES.md, PLAN.md untuk WordPress, plus FEATURES.md untuk fitur opsional
   imj-core-laravel/    /imj-core-laravel  Sama untuk Laravel, plus SUNRICE.md untuk Sunrice CMS dan FEATURES.md untuk fitur opsional
   imj-core-runcloud/   /imj-core-runcloud Panduan RunCloud API v3 saat deploy
   imj-core-unused/     /imj-core-unused   Cari dan hapus code tidak terpakai (WordPress dan Laravel)

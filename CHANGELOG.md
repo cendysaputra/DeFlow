@@ -22,6 +22,7 @@ Skill:
 - Laravel: "Teks tambahan" diganti "Informasi tambahan" (bisa lebih dari satu, dengan gambar dan layout).
 - Laravel: `app.css` dipecah per fungsi, aturan animasi, card dan daftar, halaman 500, serta tahap 2.8 Terjemahan.
 - Laravel: salinan database dibuat dengan `vacuum into`, karena `cp` bisa tidak lengkap saat SQLite memakai WAL.
+- WordPress: bagian feedback Laravel yang cocok ikut diterapkan: `FEATURES.md`, design yang sudah disetujui klien, pilihan cara pengecekan, "Informasi tambahan", urutan daftar, card, animasi, cadangan sebelum mengubah struktur, dan tahap 2.8 Terjemahan.
 
 Lainnya: tes installer (`npm test`), CI di Linux, Windows dan macOS, `.gitignore`, `SECURITY.md`.
 
