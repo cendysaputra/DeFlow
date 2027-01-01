@@ -16,6 +16,12 @@ Skill:
 
 - WordPress tahap 2.6: gambar diupload ke Media Library sebelum field diisi.
 - WordPress dan Laravel: standar ukuran baru. Canvas 1440px, jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
+- Laravel: `FEATURES.md` baru untuk fitur opsional (popup, bahasa kedua, maintenance dari CMS, preloader, peta, filter), ditanyakan sekaligus di tahap 1.4.
+- Laravel: design yang sudah disetujui klien diikuti apa adanya, termasuk breakpoint dan ukuran font.
+- Laravel: data yang rutin bertambah memakai collection, dan urutannya mengikuti pengaturan CMS.
+- Laravel: "Teks tambahan" diganti "Informasi tambahan" (bisa lebih dari satu, dengan gambar dan layout).
+- Laravel: `app.css` dipecah per fungsi, aturan animasi, card dan daftar, halaman 500, serta tahap 2.8 Terjemahan.
+- Laravel: salinan database dibuat dengan `vacuum into`, karena `cp` bisa tidak lengkap saat SQLite memakai WAL.
 
 Lainnya: tes installer (`npm test`), CI di Linux, Windows dan macOS, `.gitignore`, `SECURITY.md`.
 

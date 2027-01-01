@@ -15,6 +15,7 @@ Jalankan dari root project, yaitu folder yang berisi file `artisan`. Kalau yang 
 | `RULES.md` | Aturan Laravel, CMS, penulisan code, dan style |
 | `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
 | `SUNRICE.md` | Aturan tambahan khusus project yang memakai Sunrice CMS. Dibaca hanya kalau `sunrice/cms` terpasang |
+| `FEATURES.md` | Fitur opsional: popup, bahasa kedua, submenu, maintenance dari CMS, preloader, peta, dan filter. Dibaca hanya kalau fiturnya dipilih user di tahap 1.4 |
 | Skill `imj-core-unused` | Cari dan hapus code yang tidak terpakai. Dipanggil di tahap 2.7 dan 3.1 |
 | Skill `imj-core-runcloud` | Panduan RunCloud API. Dipanggil hanya saat deploy ke server yang dikelola RunCloud |
 
@@ -37,6 +38,16 @@ Ada dua pilihan. Tanyakan ke user pilihan yang dipakai.
 
 Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsung dipakai, tetapi ditulis ulang mengikuti `RULES.md`.
 
+### Design yang sudah disetujui klien
+
+Tanyakan di tahap 1.2 apakah design sudah disetujui klien. Kalau ya:
+
+1. Tampilan, teks, slug, breakpoint, ukuran font, dan jarak mengikuti design di semua ukuran layar. Angka di `RULES.md` bagian Ukuran, Layout, dan Style CSS tidak dipakai untuk mengubah design.
+2. Kalau design belum punya versi tablet dan mobile, kedua ukuran itu tetap memakai standar di `RULES.md`.
+3. Aturan teknis lain tetap berlaku, misalnya token, ukuran font dalam `rem`, komponen, dan HTML5 semantik.
+
+Kalau belum disetujui, standar di `RULES.md` berlaku penuh.
+
 ## Environment
 
 1. Laravel berjalan di lokal dengan Laravel Herd (herd.laravel.com).
@@ -48,12 +59,17 @@ Design hanya menjadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsun
 
 1. Ikuti alur di `PLAN.md` secara berurutan, jangan melompati tahap.
 2. Setiap selesai satu tahap: update `docs/project.md`, kirim laporan singkat, lalu berhenti dan tunggu persetujuan user.
-3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
+3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, cara pengecekannya dipilih user di tahap 1.4 dan dicatat di `docs/project.md`:
+   - **Per halaman** (bawaan): laporan dikirim setelah halaman itu dicek dengan design, lalu tunggu persetujuan.
+   - **Semua halaman dulu**: agent tetap mengecek tiap halaman sendiri, langsung lanjut ke halaman berikutnya, lalu mengirim satu laporan setelah semuanya selesai.
+
+   Hal di bagian Wajib izin dulu tetap ditanyakan di kedua cara.
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
 5. Baca dokumentasi CMS yang dipakai sebelum menulis code, jangan menebak cara pakainya. Untuk hal teknis (lokasi template, nama perintah, config, fitur bawaan), cara CMS yang diikuti. Kalau berbeda dengan aturan DeFlow, laporkan ke user supaya aturannya diperbarui. Untuk Sunrice, sumber dokumentasinya ada di `SUNRICE.md`.
 6. Sebelum bertanya ke user, cek dulu `RULES.md` bagian Keputusan yang sudah tetap. Hal yang sudah diputuskan di sana langsung dijalankan, tidak ditanyakan lagi. Pertanyaan yang tersisa ditulis dengan usulan jawaban, supaya user cukup menjawab ya atau tidak.
 7. Baca `docs/project.md` setiap mulai sesi baru untuk mengetahui progress terakhir. Kalau belum ada, buat saat project dimulai. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
-8. Jangan membaca seluruh file panduan sekaligus. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
+8. Kalau permintaan datang dengan screenshot, pastikan dulu yang dimaksud admin CMS atau website. Kalau bisa berarti dua-duanya, tanyakan dalam satu kalimat sebelum mengerjakan.
+9. Jangan membaca seluruh file panduan sekaligus. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
 
 ## Wajib izin dulu
 
