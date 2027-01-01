@@ -54,15 +54,20 @@ for r in $(grep -ohE "name\('[^']+'\)" routes/*.php | cut -d"'" -f2 | sort -u); 
   grep -rqF "'$r'" resources app || echo "route $r"
 done
 
-# @utility di app.css yang tidak dipakai
-for u in $(grep -oE '@utility [a-z0-9-]+' resources/css/app.css | cut -d' ' -f2 | sort -u); do
+# File CSS yang tidak di-import
+for f in $(find resources/css -name '*.css' -not -name app.css); do
+  grep -rqE "@import ['\"][^'\"]*${f#resources/css/}" resources/css || echo "$f"
+done
+
+# @utility yang tidak dipakai
+for u in $(grep -rhoE '@utility [a-z0-9-]+' resources/css | cut -d' ' -f2 | sort -u); do
   grep -rqw -- "$u" resources/views resources/js || echo "@utility $u"
 done
 
 # Token @theme yang tidak dipakai sebagai class atau var()
-for t in $(grep -oE -- '--(color|text|font|spacing|radius|shadow)-[a-z0-9-]+' resources/css/app.css | sort -u); do
+for t in $(grep -rhoE -- '--(color|text|font|spacing|radius|shadow)-[a-z0-9-]+' resources/css | sort -u); do
   name=${t#--*-}
-  grep -rqE -- "-$name([^a-z0-9-]|$)" resources/views resources/js || grep -q -- "var($t" resources/css/app.css || echo "$t"
+  grep -rqE -- "-$name([^a-z0-9-]|$)" resources/views resources/js || grep -rq -- "var($t" resources/css || echo "$t"
 done
 
 # Atribut data-* di JS yang tidak ada di template

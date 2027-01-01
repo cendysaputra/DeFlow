@@ -34,16 +34,20 @@ Prefix project cukup satu singkatan, misalnya `np` untuk "Nusa Prima". Tanda pem
 | `resources/views/sections/{halaman}/` | Section per halaman, satu file per section |
 | `resources/views/global/` | Header, footer, dan call to action |
 | `resources/views/components/` | Komponen kecil seperti button dan card |
-| `resources/views/errors/` | Halaman 404 dan maintenance (503) |
-| `resources/css/app.css` | Tailwind CSS: token `@theme`, varian layar, dan `@utility` |
+| `resources/views/errors/` | Halaman 404, 500, dan maintenance (503) |
+| `resources/css/app.css` | Daftar import dan `@source` saja |
+| `resources/css/theme.css` | Token `@theme` dan varian layar |
+| `resources/css/base.css` | Gaya dasar elemen dan `@utility` |
+| `resources/css/animations.css` | `@keyframes` dan gaya animasi bersama |
+| `resources/css/components/`, `resources/css/pages/` | CSS yang tidak bisa ditulis dengan utility, misalnya ornamen. Dibuat hanya kalau perlu |
 | `resources/js/app.js` | Script umum dan init komponen |
 | `resources/js/{halaman}.js` | Script per halaman, misalnya slider |
-| `public/img/` | Gambar dekorasi milik project seperti ikon dan ornamen, dipisah per halaman |
+| `public/img/` | Ikon antarmuka, gambar yang posisinya dihitung script, dan gambar halaman 500 |
 | `docs/structure.json` | Struktur dan konten CMS, kalau CMS mendukung export dan import struktur (misalnya Sunrice) |
 | `docs/project.md` | Catatan dan progress project |
 
 1. Template halaman hanya memanggil section dengan `@include`. Isi section ada di `resources/views/sections/{halaman}/`.
-2. Gambar konten disimpan di media library CMS dan dipilih lewat field. Folder `public/img/` hanya untuk gambar dekorasi.
+2. Gambar konten disimpan di media library CMS dan dipilih lewat field. Gambar hiasan yang mungkin diganti user (latar, garis, ornamen) juga dibuat jadi field. Yang tetap di `public/img/` hanya ikon antarmuka, gambar yang posisinya dihitung script, dan gambar halaman 500.
 3. Route welcome bawaan Laravel di `routes/web.php` dihapus agar halaman depan CMS tampil.
 
 Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
@@ -58,14 +62,16 @@ Hal di bawah ini sudah diputuskan. Agent langsung menjalankannya sesuai tabel da
 | Isi `vendor/` | Tidak pernah ditambal. Kalau ada bug di CMS atau package lain, cari jalan lewat config, publish, atau override template. Kalau tidak ada jalan resmi, laporkan bug-nya ke user, jangan tanya "mau ditambal atau tidak" |
 | CSS bawaan CMS di layout | Diganti dengan `@vite(['resources/css/app.css', 'resources/js/app.js'])` sebagai bagian tahap 2.1. Layout hasil publish adalah milik project, jadi tidak perlu izin |
 | Nama project dan prefix | Agent mengusulkan sendiri dari `APP_NAME` atau nama folder project, contohnya "Nusa Prima" dengan prefix `np_`. User cukup mengonfirmasi. Ditanyakan dari awal hanya kalau namanya benar-benar tidak jelas. Setelah dikonfirmasi dan tercatat di `docs/project.md`, jangan ditanyakan lagi |
-| Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti di tahap 2.1 sebelum ada konten, dengan cara resmi CMS-nya. Bahasa lain hanya kalau design memuatnya, dan baru ditanyakan saat itu |
+| Bahasa situs | Indonesia: `APP_LOCALE=id` dan bahasa utama CMS `id`. Kalau bahasa utama CMS masih `en`, ganti di tahap 2.1 sebelum ada konten, dengan cara resmi CMS-nya. Bahasa kedua ditanyakan sekali di tahap 1.4 bersama fitur opsional lain |
 | Repository git | Wajib ada, karena file deployment dibuat dengan `git archive`. Kalau project belum punya `.git`, jalankan `git init` di tahap 1.1 tanpa bertanya |
 | Bug di package (termasuk CMS) | Diatasi di code project, misalnya override class di `app/` lalu didaftarkan di `bootstrap/app.php`. Bug-nya dicatat di `docs/project.md` dan dilaporkan ke user untuk diteruskan ke pembuat package. Override ini sementara: begitu package merilis perbaikannya, update package, hapus override beserta pendaftarannya, lalu tes ulang tanpa override |
 | Fitur bawaan CMS | Kalau CMS sudah menyediakan fitur (template halaman, search, form, SEO, sitemap, CSP, header keamanan), fitur itu yang dipakai. Dibuat sendiri hanya kalau CMS tidak menyediakannya |
 | CMS tertentu | Kalau project memakai CMS yang punya aturan sendiri, cara teknisnya mengikuti CMS itu. Untuk Sunrice, ikuti `SUNRICE.md` |
-| Cadangan database | Tidak dibuat. Perintah yang mengubah data (ganti bahasa utama, import, update CMS) langsung dijalankan tanpa menyalin `database/database.sqlite` dulu |
+| Cadangan database | Dibuat hanya sebelum mengubah struktur yang sudah berisi data (menghapus atau memindahkan field, ganti bahasa utama, update CMS). Simpan satu salinan di luar folder project dengan cara di `PLAN.md` tahap 5.1, bukan dengan `cp`. Import pertama dan perubahan kecil tidak perlu cadangan |
+| Folder `docs/` di Git | Ditanyakan sekali di tahap 1.1. Kalau user memilih tidak, tambahkan `docs/` ke `.gitignore` dan ingatkan bahwa isinya tidak punya cadangan |
+| Urutan collection | Tanggal upload, terbaru di atas. Urutan manual hanya kalau diaktifkan di CMS. Template mengikuti pengaturan CMS dan tidak mengurutkan sendiri |
 | Asset hasil publish di `public/vendor/` | Tidak diedit manual. Perubahan yang muncul setelah perintah resmi CMS (misalnya publish asset setelah update) itu wajar. Kalau folder ini sudah masuk Git, perubahannya ikut di-commit |
-| Swiper.js dan library lain | Di-install hanya kalau sudah terlihat dibutuhkan di design (tahap 1.4), tidak di-install di awal untuk jaga-jaga |
+| Swiper.js dan library lain | Di-install hanya kalau sudah tercatat dibutuhkan di tahap 1.4, tidak di-install di awal untuk jaga-jaga. Semua slider wajib memakai Swiper.js, tidak dibuat sendiri |
 | Field halaman 404, maintenance, dan search | Dibuat sebagai konten global CMS, satu per halaman, pada tahap 2.3. Tidak dibuat sebelum tahap 2.3 |
 
 ### File dan data yang dilindungi
@@ -102,7 +108,7 @@ Package opsional, dipasang sesuai kebutuhan project:
 
 | Package | Fungsi |
 |---|---|
-| Swiper.js | Slider, hanya kalau ada di design |
+| Swiper.js | Slider, kalau ada di design atau ada deret yang isinya bisa bertambah |
 | `spatie/laravel-sitemap` | Sitemap, hanya kalau CMS belum menyediakannya |
 
 Semua package di-install setelah dapat izin user. Package di luar daftar ini juga harus izin dulu.
@@ -121,7 +127,7 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 
 1. Tidak ada konten yang di-hardcode. Ini berlaku untuk background image, background video, judul, deskripsi, gambar, video, label button, link, dan lainnya.
 2. Semua konten dibuat jadi field di CMS, kecuali menu navigasi yang memakai menu CMS. Field dibuat sesuai isi masing-masing halaman.
-3. Kalau CMS mendukung export dan import struktur, struktur dan konten ditulis di `docs/structure.json` supaya tercatat di Git. Selalu cek dengan mode uji coba (`--dry-run`) dulu sebelum import.
+3. Kalau CMS mendukung export dan import struktur, struktur dan konten ditulis di `docs/structure.json`. Selalu cek dengan mode uji coba (`--dry-run`) dulu sebelum import.
 4. Collection dan taxonomy dibuat lewat CMS, bukan dengan model dan migration sendiri.
 5. Rename field lewat cara resmi CMS supaya nilainya ikut pindah.
 6. Setiap section dan setiap field mengikuti aturan tampil dan sembunyi di bawah.
@@ -129,6 +135,8 @@ Selama development, semua code ditulis di file project. Script pihak ketiga sepe
 8. Halaman 404, maintenance, search, dan konten global juga punya field sendiri.
 9. Tipe dan format tiap field mengikuti dokumentasi CMS yang dipakai.
 10. Video tidak diupload ke media library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video berisi link-nya.
+11. Teks sama persis dengan design, termasuk tanda baca dan huruf besar. Jangan merapikan atau meringkas kalimat.
+12. Data yang belum ada dari klien ditandai jelas, misalnya `[Nama]`, dan dicatat di `docs/project.md`.
 
 ### Tampil dan sembunyi
 
@@ -145,29 +153,30 @@ Berlaku di semua halaman, collection, dan konten global.
 **ID section**
 
 1. Setiap section punya satu field teks untuk ID, default kosong.
-2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh: section-name".
 3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
 4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
 5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
 6. Isi field dibersihkan dengan `Str::slug()`, jadi spasi dan huruf besar otomatis berubah ke format kebab-case. Kalau hasilnya kosong, pakai ID bawaan.
 7. ID section dipakai untuk link anchor, misalnya `#komunitas` di menu. ID dalam satu halaman tidak boleh kembar.
 
-**Section teks tambahan**
+**Informasi tambahan**
 
-Setiap halaman statis punya satu field rich text (WYSIWYG) untuk menambah satu section berisi teks saja, tanpa perlu mengubah template.
+Setiap halaman statis punya field berulang "Informasi tambahan", supaya user bisa menambah section sendiri tanpa mengubah template.
 
-1. Field ditaruh paling bawah di daftar field halaman, setelah semua grup section dan sebelum pengaturan SEO. Labelnya "Teks tambahan", default kosong.
-2. Nama field memakai pola `{kode halaman}_teks_tambahan`, misalnya `hm_teks_tambahan`.
-3. Kalau field kosong, section tidak dirender sama sekali. Kalau diisi, frontend menampilkan satu section tambahan di paling bawah konten halaman, sebelum footer.
-4. Section ini hanya berisi teks dari field itu, di dalam `container` dengan lebar dan padding yang sama seperti section lain. Tidak ada judul, gambar, atau button tambahan dari template.
-5. Heading di dalam teks memakai `<h2>` dan seterusnya, tidak boleh `<h1>`.
-6. Isi rich text dicetak dengan `{!! !!}` hanya kalau CMS sudah membersihkannya saat disimpan. Kalau tidak, bersihkan dulu sebelum dicetak.
-7. Style isinya (paragraf, list, link, heading, kutipan) dibuat sekali di `@layer components` pada `app.css`, dipakai juga untuk rich text lain.
-8. Section ini dibuat sebagai satu komponen, misalnya `<x-section-text>`, lalu dipanggil di semua template halaman statis.
+1. Field ditaruh paling bawah di daftar field halaman, setelah semua grup section dan sebelum pengaturan SEO. Default kosong.
+2. Setiap baris berisi judul (`text`), deskripsi (rich text), gambar, dan layout: gambar kanan, kiri, atas, atau bawah. Jumlah barisnya bebas.
+3. Nama fieldnya sama di semua halaman, yaitu `informasi_tambahan`, tanpa kode halaman. Dengan begitu komponennya cukup dipanggil sekali di layout utama, setelah isi halaman dan sebelum footer, bukan di setiap template.
+4. Satu baris tampil sebagai satu section dengan `container` dan jarak yang sama seperti section lain. Baris tanpa gambar tampil sebagai teks saja. Baris kosong tidak dirender.
+5. Di tablet dan mobile, gambar kiri dan kanan jadi satu kolom.
+6. Judul memakai `<h2>`. Heading di dalam deskripsi mulai dari `<h3>`, tidak boleh `<h1>`.
+7. Deskripsi dicetak dengan `{!! !!}` hanya kalau CMS sudah membersihkannya saat disimpan. Kalau tidak, bersihkan dulu sebelum dicetak.
+8. Style isi rich text (paragraf, list, link, heading, kutipan) dibuat sekali di `resources/css/components/rich-text.css`, dipakai juga untuk rich text lain.
+9. Dibuat sebagai satu komponen, misalnya `<x-section-info>`.
 
 **Field kosong**
 
-1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
+1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya. Pengecualian: gambar card (lihat bagian Card dan daftar).
 2. Kalau semua field dalam satu blok kosong, blok itu juga tidak dirender.
 3. Field berulang tanpa isi tidak merender list atau slider kosong.
 4. Layout tetap rapi saat ada elemen yang hilang.
@@ -190,23 +199,16 @@ Contoh:
 
     </section>
 @endif
-
-{{-- Teks tambahan --}}
-<x-section-text :text="$values['hm_teks_tambahan'] ?? null" />
 ```
 
-Isi `resources/views/components/section-text.blade.php`:
+Di layout utama, `$info` berisi field `informasi_tambahan` halaman yang sedang dibuka (cara membacanya di Sunrice ada di `SUNRICE.md`):
 
 ```blade
-@props(['text' => null])
+<main>
+    @yield('content')
 
-@if (filled(strip_tags((string) $text)))
-    <section class="section">
-        <div class="container rich-text">
-            {!! $text !!}
-        </div>
-    </section>
-@endif
+    <x-section-info :items="$info ?? []" />
+</main>
 ```
 
 ```js
@@ -228,12 +230,12 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 | Field biasa | `hm_hero_judul`, `kt_bantuan_tombol`, `g_logo` |
 | Toggle section | `hm_tampil_komunitas` |
 | ID section | `hm_id_komunitas` |
-| Teks tambahan halaman | `hm_teks_tambahan` |
-| Isi berulang | `hm_testimoni` dengan sub field `nama` dan `teks` |
+| Informasi tambahan halaman | `informasi_tambahan`, sama di semua halaman |
+| Isi berulang | `hm_keunggulan` dengan sub field `judul` dan `teks` |
 | Alt gambar khusus | `hm_hero_visual_alt` |
 
 1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
-2. Isi berulang seperti slider, FAQ, dan testimoni pakai field berulang dari CMS.
+2. Field berulang hanya untuk isi yang jumlahnya tetap, misalnya tiga keunggulan di satu section. Data yang rutin ditambah atau diganti (testimoni, FAQ, manajemen, penghargaan, lowongan, laporan, dokumen) dibuat collection sendiri, dan kelompoknya memakai taxonomy. Collection tidak harus punya halaman detail. Kalau ragu, tanyakan ke user di tahap 1.4.
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai konten global CMS.
 4. Menu navigasi pakai menu CMS.
 
@@ -242,11 +244,11 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 Field dipakai user untuk mengubah konten sendiri, jadi harus mudah dicari dan diisi, bukan sekadar ada. Cara teknisnya mengikuti CMS yang dipakai. Untuk Sunrice lihat `SUNRICE.md` bagian Struktur dan konten.
 
 1. Field tiap section dikelompokkan dalam satu grup (tab, group, atau section, sesuai fitur CMS) berlabel nama section, misalnya "Hero" atau "Tentang Kami". Urutan grup sama dengan urutan section di frontend dari atas ke bawah.
-2. Urutan field di dalam grup mengikuti urutan tampil di frontend, misalnya judul, deskripsi, gambar, lalu button. Toggle "Show" dan field "Section ID" selalu paling bawah grup. Field "Teks tambahan" paling bawah halaman.
+2. Urutan field di dalam grup mengikuti urutan tampil di frontend, misalnya judul, deskripsi, gambar, lalu button. Toggle "Show" dan field "Section ID" selalu paling bawah grup. Field "Informasi tambahan" paling bawah halaman.
 3. Label memakai bahasa Indonesia yang singkat dan mudah dipahami user awam, misalnya "Judul" atau "Gambar latar". Label tidak memakai nama field (`hm_hero_judul`) dan tidak mengulang nama section.
-4. Setiap field wajib diisi instruksi (teks bantuan di bawah field) 2 sampai 3 kata yang menjelaskan isinya, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field berulang, toggle "Show", dan field "Section ID". Instruksi tidak mengulang label dan tidak berupa kalimat panjang.
-5. Field yang berpasangan disusun berdampingan lewat lebar field, misalnya gambar desktop dan mobile 50% dan 50%. Teks panjang, rich text, dan field berulang tetap 100%.
-6. Tipe field sesuai isinya: field gambar untuk gambar, field link untuk button (bukan dua field teks terpisah), textarea untuk teks beberapa baris, rich text hanya kalau butuh format, dan toggle untuk tampil atau sembunyi.
+4. Instruksi (teks bantuan di bawah field) diisi hanya kalau menambah informasi, misalnya "Maksimal 2 baris" atau "Ukuran 1920×800px". Panjangnya 2 sampai 3 kata, tidak pernah kalimat. Kalau label sudah jelas, kosongkan. Berlaku juga untuk sub field berulang dan toggle "Show". Field "Section ID" selalu memakai "Contoh: section-name".
+5. Field yang berpasangan disusun berdampingan lewat lebar field, dan setiap baris terisi penuh, misalnya gambar desktop dan mobile 50% dan 50%, label 33% dan judul 66%, atau "Show" 33% dan "Section ID" 66%. Teks panjang, rich text, dan field berulang tetap 100%.
+6. Tipe field sesuai isinya: field gambar untuk gambar, field link untuk button (bukan dua field teks terpisah), `text` untuk judul satu baris, rich text untuk deskripsi, textarea untuk teks pendek beberapa baris tanpa format, dan toggle untuk tampil atau sembunyi.
 7. Placeholder diisi contoh isi kalau membantu user.
 8. Field yang hanya berlaku di kondisi tertentu ditampilkan dengan kondisi, misalnya field URL video hanya muncul kalau jenis media "Video".
 9. Field section tidak dibuat wajib diisi, karena field kosong memang menyembunyikan elemennya. Wajib diisi hanya untuk isi utama collection, misalnya nama di testimonial.
@@ -264,32 +266,34 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 | Selain itu | Halaman statis |
 
 1. Lokasi dan nama file template mengikuti cara CMS mencari template, supaya halaman otomatis memakai file yang benar. Contohnya di Sunrice, halaman statis ada di `cms/collections/pages/{slug}.blade.php` (lihat `SUNRICE.md`). Tanpa aturan CMS, pakai `resources/views/pages/{slug}.blade.php`, `resources/views/{collection}/index.blade.php`, dan `show.blade.php`.
-2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single.
+2. Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single. Slug mengikuti nama file HTML, misalnya `tentang-kami.html` jadi `/tentang-kami`. Bahasa kedua memakai slug bahasa itu.
 3. Kalau design memuat produk, buat collection produk. Kalau butuh keranjang dan pembayaran, tanyakan dulu ke user karena itu di luar cakupan CMS.
 
 ### Halaman wajib di luar design
 
-Selain halaman dari design, setiap project wajib punya tiga halaman ini, walaupun tidak ada di design:
+Selain halaman dari design, setiap project wajib punya empat halaman ini, walaupun tidak ada di design:
 
 | Halaman | Dibuat dengan | Isi |
 |---|---|---|
 | 404 | `resources/views/errors/404.blade.php` | Judul, deskripsi, dan button kembali ke beranda dari global CMS |
+| 500 | `resources/views/errors/500.blade.php` | Judul, deskripsi, dan link ke beranda. Teks dari file bahasa di `lang/`, gambar dari `public/` |
 | Maintenance | `resources/views/errors/503.blade.php`, tampil saat `php artisan down` | Logo, judul, dan deskripsi dari global CMS |
 | Search | Fitur search CMS kalau ada. Kalau tidak ada, route `GET /search` dengan view `resources/views/search.blade.php` | Form search, jumlah hasil, daftar hasil, pagination, dan pesan kalau hasil kosong |
 
 1. Kalau design punya tampilan untuk halaman ini, ikuti design. Kalau tidak ada, pakai style global dan komponen yang sudah ada (header, footer, card, button), lalu laporkan ke user bahwa tampilannya dibuat tanpa design.
-2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari global CMS, tidak di-hardcode. Global ini ditulis di `docs/structure.json` pada tahap 2.3, satu global per halaman. Kalau teksnya tidak ada di design, tanyakan ke user.
+2. Teks seperti judul, deskripsi, label button, placeholder form search, dan pesan hasil kosong berasal dari global CMS, tidak di-hardcode (kecuali halaman 500). Global ini ditulis di `docs/structure.json` pada tahap 2.3, satu global per halaman. Kalau teksnya tidak ada di design, tanyakan ke user.
 3. Maintenance:
    1. Dinyalakan dengan `php artisan down --render="errors::503"`, supaya halamannya sudah di-render saat perintah dijalankan dan tetap tampil walaupun database sedang tidak bisa diakses. Matikan dengan `php artisan up`.
    2. Agent tidak menjalankan `php artisan down` tanpa izin user.
    3. Kalau user perlu tetap bisa membuka website selama maintenance, pakai opsi `--secret` dan berikan link-nya ke user. Jangan tulis secret-nya di file.
-   4. Laravel tidak punya jadwal selesai otomatis. Kalau user membutuhkannya, laporkan dulu sebelum membuat fitur tambahan.
+   4. Kalau user ingin menyalakannya dari CMS, dengan countdown atau mati otomatis, pakai cara di `FEATURES.md` bagian Maintenance dari CMS.
 4. Search:
    1. Kalau CMS punya fitur search, pakai fitur dan view-nya. Jangan membuat route atau view search sendiri.
    2. Kalau tidak ada, buat route `GET /search` di `routes/web.php` dengan parameter `q`. Validasi panjang kata kunci, cari di judul dan isi halaman serta collection yang relevan, lalu batasi hasil dengan pagination.
    3. Tampilannya disesuaikan dengan design, memakai layout, komponen, dan class Tailwind project.
    4. Kata kunci dicetak dengan `{{ }}`, tidak pernah dengan `{!! !!}`.
 5. Halaman 404 dan search tetap memakai layout utama dengan header dan footer.
+6. Halaman 500 tidak membaca database, karena harus tetap tampil saat database bermasalah. Halaman ini tidak memakai layout utama, global CMS, menu, atau komponen yang membaca CMS.
 
 ## Komponen
 
@@ -303,6 +307,14 @@ Website dibangun dari komponen. Markup yang sama tidak boleh ditulis ulang di be
 6. Header, footer, dan call to action disimpan di `resources/views/global/`. Komponen kecil dibuat sebagai Blade component di `resources/views/components/`, misalnya `<x-button>`.
 7. Kalau komponen dipanggil tanpa isi wajibnya (misalnya button tanpa link), komponen tidak menampilkan apa pun.
 8. Deretan class Tailwind yang sama tidak disalin ke banyak file. Kalau berulang, jadikan komponen.
+
+### Card dan daftar
+
+1. Gambar card yang kosong diganti logo situs di latar `#F5F5F5` (token `--color-placeholder`). Dibuat satu komponen dan dipakai di semua card. Tidak dipakai untuk logo perusahaan dan foto di belakang teks.
+2. Judul card dan judul sorotan ikut menjadi link, bukan hanya gambarnya.
+3. Ikon panah di akhir link menempel di kata terakhir (bungkus keduanya dengan `whitespace-nowrap`), supaya tidak turun sendiri ke baris baru di layar kecil.
+4. Deret yang isinya bisa bertambah disiapkan jadi slider Swiper.js. Panah hanya muncul kalau isinya tidak muat.
+5. Pagination lebih dari 5 halaman dipersingkat, misalnya `1 2 3 … 10`, dan tetap satu baris di layar 320px.
 
 Contoh memanggil komponen button:
 
@@ -343,7 +355,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
 1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
-3. Semua gambar punya alt. Semua input form punya `<label>`.
+3. Semua gambar punya alt yang diisi di media library. Kalau kosong, pakai judul item. `alt=""` hanya untuk gambar hiasan. Semua input form punya `<label>`.
 4. `<header>`, `<main>`, dan `<footer>` situs hanya boleh ada satu, dan ketiganya ditulis di layout utama.
 
 ### Hierarki heading
@@ -405,14 +417,14 @@ Contoh:
 
 ## Tailwind CSS
 
-Semua styling memakai Tailwind CSS v4. Tidak ada file CSS per halaman atau per komponen.
+Semua styling memakai Tailwind CSS v4. File CSS dipecah per fungsi supaya tidak menumpuk, tetapi hasil build tetap satu file (lihat Susunan file).
 
 1. Style ditulis sebagai class utility Tailwind langsung di Blade, misalnya `text-h1 text-heading py-section`.
 2. Class utility memakai token project dari `@theme`, bukan nilai bawaan Tailwind atau nilai langsung (lihat Sistem variabel).
 3. Responsive ditulis dengan varian project: `max-tablet:` dan `max-mobile:`. Desktop jadi gaya dasar, lalu tablet dan mobile menimpanya.
 4. Pola yang berulang dibuat jadi Blade component, misalnya `<x-button>` dan `<x-card>`, agar deretan class tidak disalin ke banyak file.
-5. `@utility` di `app.css` hanya untuk pola dasar yang dipakai di hampir semua section: `section`, `container`, dan `btn`.
-6. Jangan menulis CSS biasa dengan selector class untuk styling elemen. Kalau benar-benar tidak bisa dengan utility, misalnya style isi rich text, pakai `@layer components` di `app.css` dan catat alasannya di `docs/project.md`.
+5. `@utility` di `base.css` hanya untuk pola dasar yang dipakai di hampir semua section: `section`, `container`, dan `btn`.
+6. Jangan menulis CSS biasa dengan selector class untuk styling yang bisa ditulis dengan utility. Kalau tidak bisa, misalnya isi rich text, ornamen, atau animasi khusus, pakai `@layer components` di `components/{nama}.css` atau `pages/{halaman}.css`, lalu daftarkan import-nya di `app.css`.
 7. Kondisi dari JavaScript ditulis dengan class `is-*` dan varian Tailwind, misalnya `class="hidden [&.is-open]:block"`, atau atribut `data-*` dengan varian `data-[state=open]:`.
 
 ### Penamaan class custom
@@ -432,20 +444,29 @@ Class custom (nama `@utility`, class `is-*`) dan id ditulis dengan format kebab-
 
 ## Sistem variabel
 
-1. Nilai yang dipakai berulang disimpan sebagai token di `@theme` pada `resources/css/app.css`. Contohnya warna, font, ukuran font, spacing, radius, dan shadow.
+1. Nilai yang dipakai berulang disimpan sebagai token di `@theme` pada `resources/css/theme.css`. Contohnya warna, font, ukuran font, spacing, radius, dan shadow.
 2. Setiap token otomatis menjadi class utility Tailwind. Contoh: `--color-primary` menjadi `text-primary` dan `bg-primary`, `--text-h1` menjadi `text-h1`, `--spacing-section` menjadi `py-section`.
 3. Warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dimatikan. Yang tersedia hanya token project.
 4. Jangan pakai nilai langsung seperti `w-[123px]` atau `text-[#333]`. Kalau nilainya belum ada, tambahkan tokennya dulu. Inline style juga tidak dipakai.
-5. Ukuran font tablet dan mobile diatur sekali di `app.css` dengan menimpa token di media query, jadi `text-h1` otomatis mengecil tanpa menulis `max-tablet:` di setiap elemen.
+5. Ukuran font tablet dan mobile diatur sekali di `theme.css` dengan menimpa token di media query, jadi `text-h1` otomatis mengecil tanpa menulis `max-tablet:` di setiap elemen.
 6. Ukuran font ditulis dalam `rem`, bukan `px`. Lihat bagian Ukuran font dalam rem.
 
 Contoh `resources/css/app.css`:
 
 ```css
 @import 'tailwindcss';
+@import './theme.css';
+@import './base.css';
+@import './animations.css';
+@import './components/rich-text.css';
+@import './pages/home.css';
 
 @source '../**/*.blade.php';
+```
 
+Contoh `resources/css/theme.css`:
+
+```css
 /* Varian layar */
 @custom-variant max-desktop (@media (max-width: 1199px));
 @custom-variant max-tablet (@media (max-width: 921px));
@@ -463,6 +484,7 @@ Contoh `resources/css/app.css`:
   /* Warna */
   --color-primary: #0f766e;
   --color-heading: #111827;
+  --color-placeholder: #f5f5f5;
 
   /* Font */
   --font-body: 'Inter', sans-serif;
@@ -492,6 +514,19 @@ Contoh `resources/css/app.css`:
     --text-h1: 2rem;
   }
 }
+```
+
+Contoh `resources/css/base.css`:
+
+```css
+/* Link dan button */
+@layer base {
+  a,
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+}
 
 /* Section */
 @utility section {
@@ -515,6 +550,8 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 
 ## Ukuran
 
+Bagian Ukuran, Layout, dan Style CSS berlaku untuk design yang belum disetujui klien. Kalau design sudah disetujui, angkanya mengikuti design (lihat `SKILL.md` bagian Design yang sudah disetujui klien).
+
 1. Ukuran desktop mengikuti Figma atau HTML, kecuali yang diatur di bagian ini dan bagian Layout. Kalau design berbeda dari standar, pakai standar dan catat perbedaannya di laporan.
 2. Padding, margin, gap, dan radius pakai kelipatan 8 di semua ukuran layar, misalnya 8, 16, 24, 32, 40, 48. Nilai design yang tidak pas dibulatkan ke kelipatan 8 terdekat.
 3. Kelipatan 4 (4, 12, 20) hanya dipakai kalau kelipatan 8 tidak cocok, misalnya jarak icon dengan teks, isi badge, atau radius elemen kecil.
@@ -529,7 +566,7 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 | Padding atas dan bawah section | 120px atau 160px | 72px | 72px |
 
 1. Di desktop, pilih 120px atau 160px yang paling dekat dengan design. Kalau design tidak jelas, pakai 120px.
-2. Nilainya disimpan sebagai token `--spacing-section` (120px) dan `--spacing-section-lg` (160px) di `app.css`, lalu diubah jadi 72px lewat media query `max-width: 921px`. Pakai class `section` atau `section-lg`.
+2. Nilainya disimpan sebagai token `--spacing-section` (120px) dan `--spacing-section-lg` (160px) di `theme.css`, lalu diubah jadi 72px lewat media query `max-width: 921px`. Pakai class `section` atau `section-lg`.
 3. Header, hero, dan footer boleh mengikuti design, tetap kelipatan 8.
 
 ### Radius bertingkat
@@ -557,7 +594,7 @@ Nilai warna, font, dan ukuran di contoh hanya ilustrasi. Isinya diambil dari des
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML.
 2. Ukuran font desktop mengikuti design, dengan heading selalu angka genap, lalu diubah ke `rem`. Tablet dan mobile pakai tabel di bawah, ditulis dengan menimpa token `--text-*` di media query (lihat Sistem variabel).
-3. Breakpoint ditulis sebagai varian Tailwind yang dibuat dengan `@custom-variant`: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
+3. Breakpoint (atau breakpoint dari design yang sudah disetujui) ditulis sebagai varian Tailwind yang dibuat dengan `@custom-variant`: `max-tablet:` untuk `max-width: 921px` dan `max-mobile:` untuk `max-width: 544px`. Tambahan `max-desktop:` untuk `max-width: 1199px` hanya dipakai untuk padding kanan dan kiri.
 4. Breakpoint bawaan Tailwind (`sm:`, `md:`, `lg:`) dimatikan dan tidak dipakai.
 5. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
 
@@ -583,9 +620,19 @@ Nilai `px` di dalam kurung hanya referensi. Di code ditulis `rem`.
 5. Embed video (`<iframe>`) yang tidak langsung terlihat saat halaman dibuka pakai `loading="lazy"`. Sumber embed didaftarkan di CSP (`frame-src`).
 6. Kalau link video belum ada, tanyakan ke user. Jangan memakai file video lokal sebagai pengganti.
 
+## Animasi
+
+1. Elemen yang akan dianimasikan disembunyikan sebelum terlihat di layar, bukan saat animasinya mulai. Kalau tidak, section terlihat, hilang, lalu muncul lagi.
+2. Penyembunyian hanya aktif kalau JavaScript jalan, misalnya lewat class di `<html>` yang dipasang script kecil di `<head>` (dengan nonce). Kalau script animasi gagal dimuat, isi tetap tampil setelah beberapa detik.
+3. Elemen yang langsung terlihat saat halaman dibuka, terutama judul dan gambar hero, tidak menunggu lama untuk tampil.
+4. Semua animasi mati kalau pengunjung memilih kurangi animasi (`prefers-reduced-motion`), dan isinya langsung tampil.
+5. Animasi tanpa henti dijeda saat di luar layar (`IntersectionObserver`).
+6. Semua yang mengikuti scroll memakai satu listener bersama, bukan satu listener per elemen.
+7. Slider menghitung ulang posisi hanya saat lebar layar berubah. Tinggi layar di mobile berubah terus saat address bar muncul dan hilang.
+
 ## Fitur dan library
 
-1. Slider pakai Swiper.js.
+1. Semua slider pakai Swiper.js, termasuk yang sederhana. Jangan membuat slider sendiri.
 2. Library lain boleh dipakai asal masih rutin di-update, aman, dan banyak penggunanya.
 3. Minta izin dulu sebelum menambah library.
 4. Library cukup dimuat di halaman yang membutuhkannya.

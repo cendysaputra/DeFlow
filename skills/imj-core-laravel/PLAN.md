@@ -1,6 +1,6 @@
 # PLAN.md
 
-Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman.
+Alur kerja project ini ada lima step. Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman atau setelah semua halaman selesai, sesuai pilihan user di tahap 1.4.
 
 Langkah di sini umum untuk CMS apa pun. Kalau project memakai Sunrice CMS, perintah dan lokasi file teknisnya ada di `SUNRICE.md`.
 
@@ -19,6 +19,7 @@ Langkah di sini umum untuk CMS apa pun. Kalau project memakai Sunrice CMS, perin
 | 2 Development | 2.5 Build halaman | Belum |
 | 2 Development | 2.6 Isi konten | Belum |
 | 2 Development | 2.7 Cek dengan design | Belum |
+| 2 Development | 2.8 Terjemahan (kalau ada bahasa kedua) | Belum |
 | 3 Pengecekan | 3.1 Cek bug dan fitur | Belum |
 | 3 Pengecekan | 3.2 Optimasi gambar | Belum |
 | 3 Pengecekan | 3.3 SEO | Belum |
@@ -50,6 +51,7 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
    2. Agent tidak menjalankan perintah pembuatan admin, tidak membuat migration atau seeder user admin, dan tidak menulis password di file mana pun.
 7. Pastikan user bisa login ke halaman admin.
 8. Pastikan project sudah repository git. Kalau belum ada `.git`, jalankan `git init` (tidak perlu izin).
+9. Tanyakan apakah folder `docs/` masuk Git. Kalau tidak, tambahkan `docs/` ke `.gitignore` dan ingatkan bahwa isinya tidak punya cadangan.
 
 | Data | Isi |
 |---|---|
@@ -62,23 +64,26 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Tanyakan ke user: pakai Figma MCP atau HTML.
 2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
 3. Kalau HTML, minta lokasi file HTML beserta asetnya.
-4. Lihat nama project dari `APP_NAME` di `.env` atau nama folder project, lalu usulkan nama project dan prefix-nya ke user untuk dikonfirmasi. Contoh: "Nama project Nusa Prima, prefix `np_`. Sudah sesuai?". Jangan bertanya terbuka "apa nama project dan prefix-nya?".
-5. Catat nama project dan prefix di `docs/project.md`.
+4. Tanyakan apakah design sudah disetujui klien, dan catat jawabannya. Kalau ya, ikuti `SKILL.md` bagian Design yang sudah disetujui klien.
+5. Lihat nama project dari `APP_NAME` di `.env` atau nama folder project, lalu usulkan nama project dan prefix-nya ke user untuk dikonfirmasi. Contoh: "Nama project Nusa Prima, prefix `np_`. Sudah sesuai?". Jangan bertanya terbuka "apa nama project dan prefix-nya?".
+6. Catat nama project dan prefix di `docs/project.md`.
 
 ### 1.3 Baca design
 
 1. Ambil screenshot setiap halaman sebagai acuan.
 2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
-3. Catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
+3. Kalau design sudah disetujui klien, catat breakpoint, ukuran font, dan jaraknya di tiap ukuran layar, lalu pakai angka itu. Kalau belum, catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
 
 ### 1.4 Petakan halaman dan konten
 
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi collection, sisanya jadi halaman statis.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
-4. Tandai slider (Swiper.js), form, video (embed), dan produk (collection produk).
+4. Tandai slider (Swiper.js), termasuk deret yang isinya bisa bertambah, lalu form, video (embed), dan produk (collection produk). Tandai juga data yang rutin bertambah untuk dibuat collection, bukan field berulang.
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field tiap halaman, collection, halaman 404, maintenance, search, dan konten global.
-6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
+6. Tanyakan semua fitur opsional dalam satu pesan, memakai tabel Daftar fitur di `FEATURES.md`. User cukup menjawab ya atau tidak. Dengan begitu struktur CMS cukup dibuat sekali.
+7. Tanyakan cara pengecekan: per halaman, atau semua halaman selesai dulu (lihat `SKILL.md` bagian Cara kerja).
+8. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
 ## Step 2, Development
 
@@ -120,12 +125,17 @@ Struktur project. Lokasi layout dan template di bawah memakai contoh Sunrice. Un
 │
 ├── public/
 │   └── img/
-│       ├── global/                   Ikon dan ornamen umum
-│       └── {halaman}/                Ikon dan ornamen per halaman
+│       ├── global/                   Ikon umum dan gambar halaman 500
+│       └── {halaman}/                Gambar yang posisinya dihitung script
 │
 ├── resources/
 │   ├── css/
-│   │   └── app.css                   Tailwind: token @theme, varian, @utility
+│   │   ├── app.css                   Daftar import dan @source
+│   │   ├── theme.css                 Token @theme dan varian layar
+│   │   ├── base.css                  Gaya dasar dan @utility
+│   │   ├── animations.css            Keyframes dan animasi bersama
+│   │   ├── components/               CSS komponen, misalnya rich-text.css
+│   │   └── pages/                    CSS halaman, kalau perlu
 │   ├── js/
 │   │   ├── app.js                    Script umum
 │   │   └── {halaman}.js              Script per halaman
@@ -153,6 +163,7 @@ Struktur project. Lokasi layout dan template di bawah memakai contoh Sunrice. Un
 │       │       └── {section}.blade.php
 │       └── errors/
 │           ├── 404.blade.php         Halaman 404
+│           ├── 500.blade.php         Halaman error, tanpa database
 │           └── 503.blade.php         Halaman maintenance
 │
 └── routes/
@@ -161,26 +172,31 @@ Struktur project. Lokasi layout dan template di bawah memakai contoh Sunrice. Un
 
 ### 2.2 Global style
 
-Semua style ditulis dengan Tailwind CSS v4 di `resources/css/app.css`, mengikuti contoh di `RULES.md` bagian Sistem variabel.
+Semua style ditulis dengan Tailwind CSS v4 di `resources/css/`, mengikuti contoh di `RULES.md` bagian Sistem variabel.
 
-1. Isi `@theme` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design. Ukuran font dari design yang masih `px` diubah ke `rem` (`px ÷ 16`), sesuai `RULES.md` bagian Ukuran font dalam rem.
+1. Isi `@theme` di `theme.css` dengan token warna, font, ukuran font, spacing, radius, dan shadow dari design. Ukuran font dari design yang masih `px` diubah ke `rem` (`px ÷ 16`), sesuai `RULES.md` bagian Ukuran font dalam rem.
 2. Matikan warna, font, ukuran teks, radius, shadow, dan breakpoint bawaan Tailwind dengan `--{namespace}-*: initial`.
 3. Buat varian `max-desktop`, `max-tablet`, dan `max-mobile` dengan `@custom-variant`.
 4. Atur lebar maksimal canvas 1440px (termasuk padding), padding kanan dan kiri mengikuti margin di design di layar 1200px ke atas, lalu 24px di bawah 1200px dan 16px di mobile, sesuai `RULES.md` bagian Layout. Isi juga token jarak section (`--spacing-section`, `--spacing-section-lg`) sesuai bagian Ukuran.
 5. Atur ukuran font tablet dan mobile dengan menimpa token `--text-*` di media query, sesuai tabel di `RULES.md`.
-6. Buat `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
-7. Jalankan `npm run build`, lalu pastikan class dari token (misalnya `text-h1` dan `bg-primary`) muncul di hasil build.
+6. Kalau design sudah disetujui klien, angka di langkah 3 sampai 5 diganti dengan angka dari design.
+7. Di `base.css`, buat `cursor: pointer` untuk link dan button, lalu `@utility` untuk pola dasar: `section`, `container`, dan `btn`.
+8. Jalankan `npm run build`, lalu pastikan class dari token (misalnya `text-h1` dan `bg-primary`) muncul di hasil build.
 
 ### 2.3 Struktur dan field CMS
 
 1. Buat halaman statis, collection, taxonomy, konten global, dan menu di CMS, sesuai daftar di tahap 1.4.
-2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field teks "Section ID" di paling bawah grup field section. Setiap halaman statis juga punya field rich text "Teks tambahan" di paling bawah daftar field, sesuai `RULES.md` bagian Tampil dan sembunyi.
+2. Buat field per halaman dan per collection. Setiap section punya toggle boolean berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field teks "Section ID" di paling bawah grup field section. Setiap halaman statis juga punya field berulang "Informasi tambahan" di paling bawah daftar field, sesuai `RULES.md` bagian Tampil dan sembunyi.
 3. Buat konten global untuk logo, link toko, media sosial, footer, dan call to action, ditambah satu untuk masing-masing halaman 404, maintenance, dan search.
 4. Buat menu navigasi di menu CMS.
 5. Kalau CMS mendukung export dan import struktur, tulis semuanya di `docs/structure.json`, cek dengan `--dry-run`, baru import. Perintah untuk Sunrice ada di `SUNRICE.md`.
 6. Perintah import yang bisa menghapus field (misalnya `--force`) hanya dipakai dengan izin user.
 7. Susun semua field sesuai `RULES.md` bagian Kerapian field, lalu buka tiap halaman di admin CMS dan pastikan grup, urutan, lebar, label, dan instruksi sudah rapi.
 8. Semua field yang dibuat di tahap ini nantinya diisi dengan konten dari design Figma atau HTML (teks, gambar, link, dan video) di tahap 2.6. Jangan hardcode konten itu di template Blade, termasuk sebagai teks contoh atau fallback. Template hanya memanggil field CMS.
+9. Cek ini sebelum melapor:
+   - [ ] Instruksi field maksimal 3 kata, dan kosong kalau labelnya sudah jelas.
+   - [ ] Data yang rutin bertambah sudah jadi collection, bukan field berulang.
+   - [ ] Urutan tiap collection sesuai `RULES.md` bagian Keputusan yang sudah tetap.
 
 ### 2.4 Komponen global
 
@@ -197,12 +213,16 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 1. Kerjakan satu halaman dulu sampai selesai, baru pindah ke halaman berikutnya.
 2. Buat template halaman statis dan collection di lokasi yang dicari CMS (lihat `RULES.md` bagian Halaman dan collection). Di Sunrice: `cms/collections/pages/{slug}.blade.php`, `cms/collections/{handle}/index.blade.php`, dan `show.blade.php`.
 3. Tiap section dibuat di `resources/views/sections/{halaman}/`, satu file per section, dan memakai komponen yang sudah ada.
-4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
+4. Buat juga halaman wajib di luar design sesuai `RULES.md` bagian Halaman wajib di luar design: `errors/404.blade.php`, `errors/500.blade.php`, `errors/503.blade.php` untuk maintenance, dan halaman search.
 5. Pakai HTML5 semantik sesuai `RULES.md`. `<main>` ada di layout, isinya `<section>` dan `<article>`. `<div>` cukup untuk pembungkus layout.
 6. Tidak ada konten hardcode. Semuanya dari field CMS, kecuali menu navigasi dari menu CMS.
-7. Setiap section dibungkus pengecekan toggle, memakai ID dari field "Section ID" dengan ID bawaan, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`. Di paling bawah template halaman statis, panggil komponen section teks tambahan.
-8. Styling ditulis dengan class utility Tailwind langsung di Blade, sesuai `RULES.md` bagian Tailwind CSS. Tidak ada file CSS per halaman.
+7. Setiap section dibungkus pengecekan toggle, memakai ID dari field "Section ID" dengan ID bawaan, dan setiap elemen dibungkus pengecekan field kosong, sesuai aturan tampil dan sembunyi di `RULES.md`. Komponen informasi tambahan dipanggil sekali di layout utama, bukan di template halaman.
+8. Styling ditulis dengan class utility Tailwind langsung di Blade, sesuai `RULES.md` bagian Tailwind CSS. File di `css/pages/` hanya untuk yang tidak bisa ditulis dengan utility. Animasi mengikuti bagian Animasi.
 9. Jalankan `npm run build` setelah mengubah CSS atau JS.
+10. Cek ini sebelum lanjut ke tahap 2.6:
+    - [ ] Semua slider memakai Swiper.js.
+    - [ ] Tidak ada teks, gambar, atau link yang ditulis langsung di template.
+    - [ ] Semua teks di design punya field, jadi isinya bisa sama persis.
 
 ### 2.6 Isi konten
 
@@ -216,17 +236,29 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 
 1. Bandingkan hasil di desktop dengan screenshot design.
-2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
+2. Cek tampilan di lebar 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, 375, 360, dan 320.
 3. Pastikan tidak ada scroll horizontal.
-4. Pastikan ukuran font di tablet dan mobile, serta lebar canvas 1440px dan padding kanan dan kiri di tiap ukuran layar, jarak section, kelipatan 8, dan radius bertingkat, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
+4. Kalau design sudah disetujui klien, bandingkan ukuran font, jarak, dan breakpoint dengan design. Kalau belum, pastikan ukuran font di tablet dan mobile, serta lebar canvas 1440px dan padding kanan dan kiri di tiap ukuran layar, jarak section, kelipatan 8, dan radius bertingkat, sesuai `RULES.md`. Tidak ada ukuran font yang ditulis dalam `px`.
 5. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 6. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
-7. Cek teks tambahan: kosong berarti tidak ada section tambahan. Diisi berarti muncul satu section teks di paling bawah, sebelum footer, dengan style yang rapi.
+7. Cek informasi tambahan: kosong berarti tidak ada section tambahan. Coba dua baris dengan layout berbeda dan satu baris tanpa gambar. Semuanya tampil di paling bawah, sebelum footer.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
 9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
-10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-11. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
-12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+10. Kosongkan gambar di setiap jenis card dan pastikan penggantinya tampil.
+11. Cocokkan teks dengan design, harus sama persis.
+12. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+13. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
+14. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya. Kalau user memilih semua halaman dulu, lewati langkah 13 (scan dilakukan sekaligus di tahap 3.1), catat hasil halaman ini di `docs/project.md`, lalu langsung lanjut.
+
+### 2.8 Terjemahan
+
+Hanya kalau ada bahasa kedua, dan dikerjakan setelah semua konten bahasa utama selesai.
+
+1. Terjemahkan entry, global, menu, kategori, form, SEO, alt gambar, dan file bahasa di `lang/`.
+2. Maknanya sama dengan bahasa utama, kalimatnya natural dan profesional, bukan terjemahan kata per kata.
+3. Nama program dan istilah resmi tidak diterjemahkan. Catat daftarnya di `docs/project.md` supaya konsisten.
+4. Slug memakai bahasa itu. Link di dalam konten mengarah ke halaman dalam bahasa yang sama.
+5. Buka semua halaman dalam bahasa itu. Tidak boleh ada teks bahasa utama yang tertinggal, dan layout tetap rapi kalau kalimatnya lebih panjang.
 
 ## Step 3, Pengecekan
 
@@ -242,8 +274,12 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 6. Jalankan skill `imj-core-unused` untuk seluruh project, lalu hapus code, route, dan file sisa percobaan (misalnya `docs/contoh.json`) yang disetujui user. `docs/project.md` dan `docs/structure.json` (kalau ada) tidak ikut dihapus.
 7. Pastikan `npm run build` selesai tanpa error.
 8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
-9. Cek maintenance (izin dulu): jalankan `php artisan down --render="errors::503"`, buka website (harus tampil halaman maintenance), lalu `php artisan up`.
-10. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+9. Cek halaman 500 tanpa database: render `errors/500.blade.php` saat koneksi database sengaja dibuat salah di lokal, lalu kembalikan. Halaman harus tetap tampil.
+10. Coba semua aksi CMS di tiap jenis konten: tambah, edit, simpan, publish, hapus, dan pulihkan. Jalankan di dalam transaksi database yang dibatalkan, supaya data asli tidak berubah. File upload dan cache tidak ikut dibatalkan, jadi bersihkan sendiri sesudahnya.
+11. Ubah urutan collection di CMS, pastikan website ikut berubah, lalu kembalikan.
+12. Coba semua fitur opsional yang dipilih di tahap 1.4, sesuai `FEATURES.md`.
+13. Cek maintenance (izin dulu): jalankan `php artisan down --render="errors::503"`, buka website (harus tampil halaman maintenance), lalu `php artisan up`.
+14. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
 
 ### 3.2 Optimasi gambar
 
@@ -304,18 +340,19 @@ CSP memakai fitur CMS kalau ada (cara Sunrice ada di `SUNRICE.md`). Kalau tidak 
    3. `npm run build` sudah dijalankan dan folder `public/build/` terisi.
    4. URL site lokal dicatat di `docs/project.md` (`APP_URL` di `.env`).
    5. Semua perubahan sudah di-commit, karena `git archive` hanya membawa file yang sudah di-commit. Kalau belum, minta izin user untuk commit.
-   6. Folder `docs/` tidak ikut ke server. Tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
+   6. Folder `docs/` tidak ikut ke server. Kalau `docs/` sudah ada di `.gitignore`, lewati langkah ini. Kalau belum, tambahkan baris ini ke `.gitattributes` di root project, lalu commit:
       ```
       docs export-ignore
       ```
 4. Buat dua file di root project, yaitu folder yang berisi file `artisan`:
    ```bash
-   cp database/database.sqlite database.sqlite
+   php artisan tinker --execute "DB::statement(\"vacuum into 'database.sqlite'\");"
    git archive --format=zip --output={nama-project}.zip HEAD
    ```
-5. `git archive` hanya membawa file yang sudah di-commit. Folder `vendor/`, `node_modules/`, file `.env`, dan `database/database.sqlite` tidak ikut. File upload di `storage/app/public/` dan hasil build di `public/build/` ditambahkan ke zip secara terpisah kalau tidak masuk Git. Salin database saat tidak ada yang sedang mengubah konten di admin CMS.
-6. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
-7. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
+5. Jangan menyalin database dengan `cp`. Kalau SQLite memakai WAL, data terbaru masih ada di `database.sqlite-wal`, jadi salinannya bisa tidak lengkap. `vacuum into` selalu menghasilkan salinan lengkap. Kalau file tujuan sudah ada, perintahnya gagal, jadi hapus dulu salinan lama di root project (bukan yang di folder `database/`). Cocokkan jumlah baris satu atau dua tabel dengan database asli.
+6. `git archive` hanya membawa file yang sudah di-commit. Folder `vendor/`, `node_modules/`, file `.env`, dan `database/database.sqlite` tidak ikut. File upload di `storage/app/public/` dan hasil build di `public/build/` ditambahkan ke zip secara terpisah kalau tidak masuk Git. Salin database saat tidak ada yang sedang mengubah konten di admin CMS.
+7. Pastikan kedua file berhasil dibuat dan ukurannya wajar.
+8. Laporkan ke user lokasi filenya dan daftar isi `.env` yang harus diisi di server.
 
 ### 5.2 Setup di server
 
@@ -334,7 +371,7 @@ Kalau server dikelola RunCloud, jalankan skill `imj-core-runcloud` dulu. Documen
    php artisan optimize
    ```
    Tambahkan perintah setup dari CMS kalau ada (di Sunrice: `php artisan sunrice:assets`).
-3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Pastikan file dan folder `database/`, `storage/`, dan `bootstrap/cache/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
+3. Taruh `database.sqlite` di `database/database.sqlite` server, di luar folder `public/`. Kalau menimpa database lama, hapus juga `database.sqlite-wal` dan `database.sqlite-shm` milik database lama itu (izin dulu). Pastikan file dan folder `database/`, `storage/`, dan `bootstrap/cache/` bisa ditulis oleh user web server. Kalau server harus memakai MySQL, tanyakan ke user dulu, karena data SQLite perlu dipindahkan dengan cara lain.
 4. User admin di server dibuat atau diatur sendiri oleh user dengan perintah resmi CMS. Agent tidak membuat atau mengubah password admin.
 5. Buka semua halaman sekali lagi untuk memastikan tidak ada yang rusak.
 
@@ -345,11 +382,11 @@ Catatan keamanan: jangan upload `database.sqlite` dan `{nama-project}.zip` ke fo
 1. Desktop sama dengan design.
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Semua konten dari CMS, tidak ada yang hardcode. Bagian yang berulang memakai Blade component.
-4. Setiap section punya toggle "Show" dan field "Section ID", setiap halaman statis punya field "Teks tambahan", dan field kosong tidak menampilkan elemennya.
+4. Setiap section punya toggle "Show" dan field "Section ID", setiap halaman statis punya field "Informasi tambahan", dan field kosong tidak menampilkan elemennya.
 5. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 6. Styling pakai class utility Tailwind dari token project. Class custom dan id pakai format kebab-case.
 7. Semua nilai pakai variabel, tidak ada nilai langsung.
-8. Ukuran sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
+8. Ukuran mengikuti design yang sudah disetujui klien. Kalau belum disetujui, sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
 9. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 10. Meta SEO sudah terisi.
 11. Form memakai fitur form CMS (atau form sendiri yang aman), dan CSP tidak menyebabkan error.
