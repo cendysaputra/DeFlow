@@ -51,18 +51,18 @@ Update URI: false
 | `search.php` dan `searchform.php` | Halaman hasil pencarian dan form search |
 | `home.php` dan `single.php` | Listing dan detail berita atau artikel (Posts bawaan WordPress), kalau ada |
 | `woocommerce/` | Override template WooCommerce, misalnya `archive-product.php` dan `single-product.php` |
-| `template-parts/global/`                   | Header, footer, dan call to action                                        |
+| `template-parts/global/`                   | Header, footer, call to action, dan informasi tambahan                    |
 | `template-parts/components/`               | Komponen kecil seperti button dan card                                    |
 | `template-parts/{halaman}/`                | Section per halaman, satu file per section                                |
 | `inc/`                                     | Code PHP: enqueue, helper, ACF, layout, keamanan                          |
 | `assets/css/` dan `assets/js/`             | Style dan script                                                          |
-| `assets/img/`                              | Gambar dekorasi milik theme seperti ikon dan ornamen, dipisah per halaman |
+| `assets/img/`                              | Ikon antarmuka dan gambar yang posisinya dihitung script                  |
 | `acf-json/`                                | Field group ACF                                                           |
 
 
 1. File halaman hanya memanggil section dengan `get_template_part()`. Isi section ada di `template-parts/{halaman}/`.
 2. `functions.php` hanya memuat file dari `inc/`.
-3. Gambar konten disimpan di Media Library dan dipilih lewat field ACF. Folder `assets/img/` hanya untuk gambar dekorasi.
+3. Gambar konten disimpan di Media Library dan dipilih lewat field ACF. Gambar hiasan yang mungkin diganti user (latar, garis, ornamen) juga dibuat jadi field. Yang tetap di `assets/img/` hanya ikon antarmuka dan gambar yang posisinya dihitung script.
 
 Daftar file lengkapnya ada di `PLAN.md` tahap 2.1.
 
@@ -166,6 +166,9 @@ Development dikerjakan seluruhnya di child theme. Tiga tempat di bawah hanya ops
 8. Halaman 404, halaman search, dan konten global juga punya field sendiri. Ketiganya bukan post, jadi field-nya disimpan di Options Page dan dibaca dengan parameter `'option'`, misalnya `get_field( 'nf_judul', 'option' )`, `np_show( 'nf_tampil_pesan', 'option' )`, dan `np_section_id( 'nf_id_pesan', 'pesan', 'option' )`.
 9. Field gambar memakai return format ID. Field tombol dan link memakai tipe Link.
 10. Video tidak diupload ke Media Library. Video diupload dulu ke platform video (YouTube, Vimeo, atau lainnya) oleh user, lalu di website hanya ditampilkan lewat embed. Field video memakai tipe oEmbed atau URL.
+11. Teks sama persis dengan design, termasuk tanda baca dan huruf besar. Jangan merapikan atau meringkas kalimat.
+12. Data yang belum ada dari klien ditandai jelas, misalnya `[Nama]`, dan dicatat di `docs/project.md`.
+13. Sebelum mengubah struktur yang sudah berisi data (mengganti nama, tipe, atau posisi field, menghapus field, mengubah key custom post), simpan cadangan di luar folder WordPress: `wp db export {folder di luar project}/backup.sql`. Nilai lama ACF tidak ikut pindah saat nama field diganti, jadi cek dulu apakah fieldnya sudah berisi.
 
 ### Tampil dan sembunyi
 
@@ -183,7 +186,7 @@ Berlaku di semua halaman, custom post, dan konten global.
 **ID section**
 
 1. Setiap section punya satu field ID bertipe Text, dengan default kosong.
-2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+2. Field ID ditaruh paling bawah di grup field section itu, setelah toggle "Show", dengan label "Section ID" dan instruksi "Contoh: section-name".
 3. Nama field ID memakai pola `{kode halaman}_id_{section}`, misalnya `hm_id_komunitas`.
 4. Agent menentukan ID bawaan (fallback) untuk setiap section di template, dalam format kebab-case sesuai nama section, misalnya `komunitas`.
 5. Kalau field kosong, `id` section memakai ID bawaan. Kalau field diisi user, `id` langsung diganti dengan isi field itu.
@@ -191,9 +194,21 @@ Berlaku di semua halaman, custom post, dan konten global.
 7. ID section dipakai untuk link anchor, misalnya `#komunitas` di menu. ID dalam satu halaman tidak boleh kembar.
 8. Fungsinya dibuat sekali di `inc/helpers.php` sebagai `np_section_id()`, lalu dipakai di semua section. Untuk konten global dari Options Page, isi parameter ketiga dengan `'option'`.
 
+**Informasi tambahan**
+
+Setiap halaman di Pages punya Repeater "Informasi tambahan", supaya user bisa menambah section sendiri tanpa mengubah template.
+
+1. Dibuat sebagai satu field group sendiri dengan location Post Type sama dengan Page dan Order No. paling besar, jadi otomatis ada di semua halaman dan tampil paling bawah. Default kosong.
+2. Nama fieldnya `informasi_tambahan`, tanpa kode halaman.
+3. Setiap baris berisi judul (Text), deskripsi (WYSIWYG), gambar, dan layout (Select): gambar kanan, kiri, atas, atau bawah. Jumlah barisnya bebas.
+4. Tampilannya satu file, `template-parts/global/info.php`, dipanggil dengan `get_template_part()` sebagai baris terakhir di dalam `<main>` pada `front-page.php` dan semua `page-{slug}.php`.
+5. Satu baris tampil sebagai satu section dengan `.inner` dan jarak yang sama seperti section lain. Baris tanpa gambar tampil sebagai teks saja. Baris kosong tidak dirender.
+6. Di tablet dan mobile, gambar kiri dan kanan jadi satu kolom.
+7. Judul memakai `<h2>`. Heading di dalam deskripsi mulai dari `<h3>`, tidak boleh `<h1>`. Deskripsi dicetak dengan `wp_kses_post()`.
+
 **Field kosong**
 
-1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya.
+1. Kalau field kosong, elemennya tidak dirender di frontend, termasuk pembungkus, label, dan ikon pendampingnya. Pengecualian: gambar card (lihat bagian Card dan daftar).
 2. Kalau semua field dalam satu blok kosong, blok itu juga tidak dirender.
 3. Repeater tanpa isi tidak merender list atau slider kosong.
 4. Layout tetap rapi saat ada elemen yang hilang.
@@ -255,11 +270,12 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 | Toggle section                 | `hm_tampil_komunitas`                                   |
 | ID section                     | `hm_id_komunitas`                                       |
 | Isi berulang                   | `hm_faq` dengan sub field `pertanyaan` dan `jawaban`    |
+| Informasi tambahan halaman     | `informasi_tambahan`, sama di semua halaman             |
 | Alt gambar khusus              | `hm_hero_visual_alt`                                    |
 
 
 1. Daftar kode halaman dicatat di `docs/project.md` agar tidak ada yang kembar.
-2. Isi berulang yang sedikit dan jarang berubah, seperti slide hero dan FAQ, pakai Repeater. Isi berulang yang banyak dan dikelola user, seperti testimonial, jadi custom post (lihat bagian Konten yang berpotensi jadi custom post).
+2. Isi berulang yang sedikit dan jarang berubah, seperti slide hero dan FAQ, pakai Repeater. Data yang rutin ditambah atau diganti user, seperti testimonial, manajemen, penghargaan, lowongan, laporan, dan dokumen, jadi custom post, dan kelompoknya memakai taxonomy (lihat bagian Konten yang berpotensi jadi custom post).
 3. Konten global (logo, link toko, media sosial, footer, call to action) pakai Options Page.
 4. Menu navigasi pakai menu bawaan WordPress (Appearance, Menus), bukan field ACF.
 
@@ -267,13 +283,13 @@ Nama field pakai snake_case dengan susunan `{kode halaman}_{section}_{isi}`.
 
 Field dipakai user untuk mengubah konten sendiri, jadi harus mudah dicari dan diisi, bukan sekadar ada.
 
-1. Satu field group untuk satu halaman atau satu custom post, dengan judul yang jelas, misalnya "Beranda" atau "Testimonial". Location rule hanya mengarah ke halaman atau post type itu.
+1. Satu field group untuk satu halaman atau satu custom post, dengan judul yang jelas, misalnya "Beranda" atau "Testimonial". Location rule hanya mengarah ke halaman atau post type itu. Pengecualian: field group "Informasi tambahan" berlaku untuk semua Pages.
 2. Setiap section dipisah dengan field Tab (placement Top) berlabel nama section, misalnya "Hero" atau "Tentang Kami". Urutan tab sama dengan urutan section di frontend dari atas ke bawah.
 3. Urutan field di dalam tab mengikuti urutan tampil di frontend, misalnya judul, deskripsi, gambar, lalu button. Toggle "Show" dan field "Section ID" selalu paling bawah.
 4. Label memakai bahasa Indonesia yang singkat dan mudah dipahami user awam, misalnya "Judul" atau "Gambar latar". Label tidak memakai nama field (`hm_hero_judul`) dan tidak mengulang nama section, karena sudah terlihat dari tab.
-5. Setiap field wajib diisi Instructions (deskripsi di bawah label) 2 sampai 3 kata yang menjelaskan isinya, misalnya "Judul banner utama", "Maksimal 2 baris", atau "Ukuran 1920×800px". Berlaku juga untuk sub field Repeater, toggle "Show", dan field "Section ID". Instructions tidak mengulang label dan tidak berupa kalimat panjang.
-6. Field yang berpasangan disusun berdampingan lewat Wrapper Width, misalnya gambar desktop dan mobile 50% dan 50%, atau judul dan subjudul 50% dan 50%. Textarea, WYSIWYG, Repeater, dan Gallery tetap 100%.
-7. Tipe field sesuai isinya: Image untuk gambar (return format Array agar alt ikut), Link untuk button (bukan dua field teks terpisah), Textarea untuk teks beberapa baris, WYSIWYG hanya kalau butuh format, URL untuk link embed video, dan True / False dengan Stylized UI untuk toggle.
+5. Instructions (deskripsi di bawah label) diisi hanya kalau menambah informasi, misalnya "Maksimal 2 baris" atau "Ukuran 1920×800px". Panjangnya 2 sampai 3 kata, tidak pernah kalimat. Kalau label sudah jelas, kosongkan. Berlaku juga untuk sub field Repeater dan toggle "Show". Field "Section ID" selalu memakai "Contoh: section-name".
+6. Field yang berpasangan disusun berdampingan lewat Wrapper Width, dan setiap baris terisi penuh, misalnya gambar desktop dan mobile 50% dan 50%, label 33% dan judul 67%, atau "Show" 33% dan "Section ID" 67%. Textarea, WYSIWYG, Repeater, dan Gallery tetap 100%.
+7. Tipe field sesuai isinya: Image untuk gambar (return format Array agar alt ikut), Link untuk button (bukan dua field teks terpisah), Text untuk judul satu baris, WYSIWYG untuk deskripsi, Textarea untuk teks pendek beberapa baris tanpa format, URL untuk link embed video, dan True / False dengan Stylized UI untuk toggle.
 8. Repeater memakai layout Block atau Row, Collapsed diarahkan ke sub field yang paling mudah dikenali (judul atau nama), dan Button Label sesuai isinya, misalnya "Tambah slide". Isi Minimum dan Maximum Rows kalau design membatasi jumlahnya.
 9. Placeholder diisi contoh isi kalau membantu user, misalnya contoh format nomor telepon.
 10. Field yang hanya berlaku di kondisi tertentu memakai Conditional Logic, misalnya field URL video hanya muncul kalau jenis media "Video".
@@ -294,7 +310,7 @@ Lihat nama canvas di Figma untuk menentukan jenis halamannya:
 | Selain itu         | Halaman statis di Pages (`page-{slug}.php`, halaman depan pakai `front-page.php`) |
 
 
-Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single atau agent baca dan putuskan sendiri, lalu konfirmasikan pada user.
+Kalau design berupa HTML, tanyakan ke user mana yang archive dan mana yang single atau agent baca dan putuskan sendiri, lalu konfirmasikan pada user. Slug mengikuti nama file HTML, misalnya `tentang-kami.html` jadi `/tentang-kami`. Bahasa kedua memakai slug bahasa itu.
 
 Pengecualian: canvas archive dan single untuk berita, artikel, atau blog memakai Posts bawaan WordPress (`home.php` dan `single.php`), dan untuk produk memakai WooCommerce (folder `woocommerce/`). Keduanya bukan custom post.
 
@@ -311,6 +327,7 @@ Tabel ini gambaran awal saat memetakan konten di tahap 1.4. Keputusan akhirnya t
 | Portfolio | Custom post `portfolio` | Ada | Dipisah dari Projects kalau isinya berbeda |
 | Gallery archive | Custom post `gallery` | Ada archive dan single. Item di archive diarahkan ke halaman single | Isi: field Gallery ACF. Album pakai taxonomy. Popup (lightbox) hanya kalau design atau user memintanya |
 | Management | Custom post `management` | Biasanya tidak ada | Isi: nama, jabatan, foto, urutan |
+| Penghargaan, Lowongan, Laporan, Dokumen | Custom post masing-masing, misalnya `penghargaan` | Biasanya tidak ada, kecuali lowongan | Kelompok seperti tahun atau jenis memakai taxonomy |
 | Type | Custom post `tipe` | Ada | Tipe rumah atau unit. Hubungan ke Cluster hanya kalau projectnya membutuhkan |
 | Unit | Custom post `unit` | Ada | Hubungan ke Type hanya kalau projectnya membutuhkan |
 | Cluster | Custom post `cluster` | Ada | Kalau tidak punya halaman detail, cukup jadi taxonomy |
@@ -321,6 +338,15 @@ Tabel ini gambaran awal saat memetakan konten di tahap 1.4. Keputusan akhirnya t
 4. Slug URL boleh berbeda dari key, misalnya key `project` dengan slug `projects`. Setelah membuat atau mengubah custom post, simpan ulang permalink (`wp rewrite flush`).
 5. Cluster, Type, dan Unit belum tentu saling terhubung. Cek design dan konfirmasi ke user dulu. Kalau memang terhubung, pakai field Relationship atau Post Object ACF, bukan teks biasa.
 6. Daftar custom post dan taxonomy yang dipakai dicatat di `docs/project.md`.
+
+### Urutan daftar
+
+1. Urutan bawaan semua custom post dan Posts adalah tanggal terbit, terbaru di atas.
+2. Urutan manual hanya dipakai kalau urutannya punya arti, misalnya jabatan direksi, atau kalau user memintanya. Pakai kolom **Order** bawaan WordPress (`menu_order`): aktifkan dukungan Page Attributes di custom post itu, lalu query memakai `'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' )`.
+3. Urutan tiap custom post ditentukan di satu function di `inc/helpers.php`, dipakai oleh archive (`pre_get_posts`) dan semua section. Template tidak mengurutkan sendiri.
+4. Di mode manual, post baru punya Order 0, jadi tampil di paling atas sampai angkanya diisi. Beri tahu user.
+5. Plugin untuk mengurutkan dengan geser (drag) hanya dipasang dengan izin user.
+6. Catat urutan tiap custom post di `docs/project.md`.
 
 ### Halaman wajib di luar design
 
@@ -392,6 +418,15 @@ $np_variant = $args['variant'] ?? 'primary';
 </a>
 ```
 
+### Card dan daftar
+
+1. Gambar card yang kosong diganti logo situs di latar `#F5F5F5` (variabel `--{prefix}-placeholder` di `variables.css`). Dibuat satu komponen dan dipakai di semua card. Tidak dipakai untuk logo perusahaan dan foto di belakang teks.
+2. Judul card dan judul sorotan ikut menjadi link, bukan hanya gambarnya.
+3. Ikon panah di akhir link menempel di kata terakhir (bungkus keduanya dengan `white-space: nowrap`), supaya tidak turun sendiri ke baris baru di layar kecil.
+4. Deret yang isinya bisa bertambah disiapkan jadi slider Swiper.js. Panah hanya muncul kalau isinya tidak muat.
+5. Pagination lebih dari 5 halaman dipersingkat, misalnya `1 2 3 … 10`, dan tetap satu baris di layar 320px.
+6. Semua link dan button memakai `cursor: pointer`.
+
 ## HTML5 semantik
 
 Pakai tag sesuai fungsinya agar struktur halaman jelas.
@@ -413,7 +448,7 @@ Pakai tag sesuai fungsinya agar struktur halaman jelas.
 
 1. Heading mengikuti hierarki `<h1>`, `<h2>`, `<h3>`, dan seterusnya (lihat bagian Hierarki heading).
 2. `<button>` untuk aksi, `<a>` untuk pindah halaman.
-3. Semua gambar punya alt. Semua input form punya `<label>`. Form dibuat dengan Fluent Forms (lihat bagian Form).
+3. Semua gambar punya alt yang diisi di Media Library. Kalau kosong, pakai judul item. `alt=""` hanya untuk gambar hiasan. Semua input form punya `<label>`. Form dibuat dengan Fluent Forms (lihat bagian Form).
 4. `<header>` dan `<footer>` situs hanya boleh ada satu. Bawaan Astra diganti dengan `template-parts/global/header.php` dan `footer.php` lewat `inc/layout.php`, jadi tidak dobel.
 5. `<main>` ditulis di file halaman, misalnya `front-page.php` dan `page-{slug}.php`.
 
@@ -528,11 +563,13 @@ Style global (warna, font, ukuran font, dan button) diatur di Customizer Astra, 
 4. Global Palette Astra berisi 9 warna. Kalau design punya lebih dari 9 warna, tanyakan ke user warna mana yang digabung atau ditambahkan.
 5. Ukuran font body dan H1 sampai H6 di tablet dan mobile diisi di Customizer per perangkat, mengikuti tabel di bagian Style CSS. Jangan ditulis lewat media query di CSS.
 6. Pengecualian: teks yang ukurannya tidak ada di Typography Astra (misalnya label kecil atau angka besar), dan heading yang ukurannya berbeda dari levelnya, boleh pakai variabel ukuran sendiri di `variables.css` lewat class ukuran, misalnya `.text-h3`. Hanya untuk kasus ini, ukuran tablet dan mobile ditulis di `variables.css` lewat media query.
-7. `variables.css` hanya untuk nilai yang tidak ada di Customizer: spacing, radius, shadow, lebar inner dan gutter, serta durasi dan easing animasi.
+7. `variables.css` hanya untuk nilai yang tidak ada di Customizer: latar pengganti gambar card, spacing, radius, shadow, lebar inner dan gutter, serta durasi dan easing animasi.
 8. Kalau variabelnya sudah ada, jangan tulis nilainya langsung. Inline style juga tidak dipakai.
 9. Setting Customizer tersimpan di database (option `astra-settings`), bukan di file.
 
 ## Ukuran
+
+Bagian Ukuran, Layout, dan Style CSS berlaku untuk design yang belum disetujui klien. Kalau design sudah disetujui, angkanya mengikuti design (lihat `SKILL.md` bagian Design yang sudah disetujui klien).
 
 1. Ukuran desktop mengikuti Figma atau HTML, kecuali yang diatur di bagian ini dan bagian Layout. Kalau design berbeda dari standar, pakai standar dan catat perbedaannya di laporan.
 2. Padding, margin, gap, dan radius pakai kelipatan 8 di semua ukuran layar, misalnya 8, 16, 24, 32, 40, 48. Nilai design yang tidak pas dibulatkan ke kelipatan 8 terdekat.
@@ -603,20 +640,20 @@ Ada dua lapis pembungkus:
 
 8. Elemen penuh selebar layar menyesuaikan ukurannya dengan layar. Gambar memakai `width: 100%` dengan `object-fit: cover` dan titik fokus (`object-position`) sesuai design. Tinggi boleh ikut membesar mengikuti rasio design, dengan batas atas kalau hasilnya terlalu tinggi di layar lebar.
 9. Elemen di dalam area penuh yang harus sejajar dengan konten (misalnya popup di atas peta) diposisikan sejajar `.inner`, bukan dari tepi layar.
-10. Kalau canvas di design bukan 1440px, tanyakan ke user sebelum lanjut. Kalau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
+10. Kalau canvas di design bukan 1440px dan design belum disetujui klien, tanyakan ke user sebelum lanjut. Kalau margin di design berbeda, cukup ubah variabelnya. Template tidak perlu diubah.
 11. Pembungkus konten Astra (`.ast-container`) juga termasuk container, jadi tidak boleh membatasi halaman. Di `inc/layout.php`, layout konten Astra diset Full Width / Stretched lewat filter `astra_get_content_layout` (nilai `page-builder`) dan tanpa sidebar lewat `astra_page_layout` (nilai `no-sidebar`). `<main>` diberi lebar penuh (`width: 100%`), karena `.ast-container` di desktop memakai flex dan akan menyempitkan `<main>` seukuran isinya.
 
 ## Style CSS
 
 1. Style global seperti warna, font, ukuran, dan button mengikuti Figma atau HTML, dan diatur di Customizer Astra (lihat bagian Sistem variabel).
 2. Ukuran font desktop mengikuti design, dengan heading selalu angka genap. Tablet dan mobile pakai tabel di bawah, diisi di Customizer Typography per perangkat.
-3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` dipakai untuk padding kanan kiri dan menu header (menu jadi tombol toggle).
+3. Breakpoint tablet `max-width: 921px` dan mobile `max-width: 544px`, sama seperti Astra. Tambahan `max-width: 1199px` dipakai untuk padding kanan kiri dan menu header (menu jadi tombol toggle). Kalau breakpoint design yang sudah disetujui berbeda, samakan Astra lewat filter `astra_tablet_breakpoint` dan `astra_mobile_breakpoint` di `inc/layout.php`, lalu pakai angka yang sama di media query child theme. Tanpa ini, ukuran font dari Customizer berganti di lebar yang berbeda dengan CSS child theme. Setelah diubah, cek hasilnya di browser.
 4. Tidak boleh ada scroll horizontal di ukuran layar mana pun.
-5. Selalu cek di monitor besar (1920 dan 2560) dan layar kecil (1366 ke bawah sampai 375) bahwa tidak ada gambar yang terpotong. Hindari tinggi tetap + `object-fit: cover` untuk gambar yang isinya penting (gedung, orang, peta). Pakai tinggi yang ikut rasio gambar. `cover` hanya untuk foto latar yang boleh terpotong di tepinya.
+5. Selalu cek di monitor besar (1920 dan 2560) dan layar kecil (1366 ke bawah sampai 320) bahwa tidak ada gambar yang terpotong. Hindari tinggi tetap + `object-fit: cover` untuk gambar yang isinya penting (gedung, orang, peta). Pakai tinggi yang ikut rasio gambar. `cover` hanya untuk foto latar yang boleh terpotong di tepinya.
 6. Elemen yang posisinya dalam persen terhadap gambar (titik peta, rute, hotspot) dibungkus satu kotak setinggi gambar itu saja. Elemen lain (popup, info) jangan ikut di dalam kotak tersebut, agar posisinya tidak bergeser saat layout berubah di tablet dan mobile.
 7. Line height "Auto" di Figma diisi `normal` (di Customizer Typography atau di CSS), bukan angka seperti 1.2 atau 1.25. Nilai `normal` mengikuti metrik font, sama seperti Figma (Manrope sekitar 1.37, Poppins 1.5).
 8. Hover dan animasi mengikuti state di Design System (misalnya Text link Default dan Active, Filter chip Default dan Selected). Kalau state hover tidak ada di design, pakai pola yang sama untuk komponen sejenis: warna berganti, panah bergeser, gambar sedikit membesar di dalam card. Durasi dan easing disimpan sebagai variabel.
-9. Animasi muncul saat di-scroll (reveal) cukup halus: fade dan geser sedikit ke atas, sekali saja. Semua animasi dimatikan saat `prefers-reduced-motion: reduce`.
+9. Animasi muncul saat di-scroll (reveal) cukup halus: fade dan geser sedikit ke atas, sekali saja. Semua animasi dimatikan saat `prefers-reduced-motion: reduce`. Aturan lengkapnya di bagian Animasi.
 
 
 | Elemen       | Tablet | Mobile |
@@ -630,6 +667,16 @@ Ada dua lapis pembungkus:
 | Body         | 14px   | 14px   |
 | Label button | 14px   | 14px   |
 
+
+## Animasi
+
+1. Elemen yang akan dianimasikan disembunyikan sebelum terlihat di layar, bukan saat animasinya mulai. Kalau tidak, section terlihat, hilang, lalu muncul lagi.
+2. Penyembunyian hanya aktif kalau JavaScript jalan, misalnya lewat class di `<html>` yang dipasang script kecil di `<head>` (didaftarkan di CSP). Kalau script animasi gagal dimuat, isi tetap tampil setelah beberapa detik.
+3. Perfmatters bisa menunda JavaScript. Cek animasi dan slider dengan fitur itu aktif, dan kecualikan script animasi kalau isi halaman terlambat muncul.
+4. Elemen yang langsung terlihat saat halaman dibuka, terutama judul dan gambar hero, tidak menunggu lama untuk tampil.
+5. Animasi tanpa henti dijeda saat di luar layar (`IntersectionObserver`).
+6. Semua yang mengikuti scroll memakai satu listener bersama, bukan satu listener per elemen.
+7. Slider menghitung ulang posisi hanya saat lebar layar berubah. Tinggi layar di mobile berubah terus saat address bar muncul dan hilang.
 
 ## Gambar dan video
 
@@ -666,7 +713,7 @@ Semua form memakai Fluent Forms (fluentforms.com), versi gratis dari WordPress.o
 
 ## Fitur dan library
 
-1. Slider pakai Swiper.js.
+1. Semua slider pakai Swiper.js, termasuk yang sederhana. Jangan membuat slider sendiri.
 2. Library lain boleh dipakai asal masih rutin di-update, aman, dan banyak penggunanya.
 3. Minta izin dulu sebelum menambah library.
 4. Library cukup dimuat di halaman yang membutuhkannya.

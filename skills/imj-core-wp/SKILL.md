@@ -14,6 +14,7 @@ Jalankan dari root WordPress, yaitu folder yang berisi `wp-config.php`. Kalau ya
 | `SKILL.md` | Peran agent, sumber design, cara kerja, dan aturan umum |
 | `RULES.md` | Aturan WordPress, ACF, penulisan code, dan style CSS |
 | `PLAN.md` | Alur kerja dari Step 1 Design sampai Step 5 Deploy |
+| `FEATURES.md` | Fitur opsional: popup, bahasa kedua, submenu, preloader, peta, dan filter. Dibaca hanya kalau fiturnya dipilih user di tahap 1.4 |
 | Skill `imj-core-unused` | Cari dan hapus code yang tidak terpakai. Dipanggil di tahap 2.7 dan 3.1 |
 | Skill `imj-core-runcloud` | Panduan RunCloud API. Dipanggil hanya saat deploy ke server yang dikelola RunCloud |
 
@@ -38,7 +39,17 @@ Design hanya jadi acuan tampilan. Code dari Figma MCP atau HTML tidak langsung d
 
 Warna, font, ukuran font, dan button diatur di Customizer Astra, bukan di file CSS. Di CSS, warna diambil dari `var(--ast-global-color-0)` sampai `var(--ast-global-color-8)`, dan font diwarisi dari Astra. `variables.css` hanya berisi spacing, radius, shadow, inner, dan animasi. Detailnya di `RULES.md` bagian Sistem variabel.
 
-Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar layar. Ukuran canvas 1440px hanya untuk inner, yaitu class `.inner` di dalam section. Lebar inner 1440px, dan margin di dalam canvas (misalnya 64px) jadi padding kanan kiri inner. Keduanya disimpan sebagai variabel CSS (`--{prefix}-inner`, `--{prefix}-gutter`). Jangan menulis lebar ini langsung di tiap halaman. Layout konten Astra diset Full Width / Stretched dan tanpa sidebar di `inc/layout.php`, agar `.ast-container` Astra tidak membatasi lebar halaman. Elemen yang di design menyentuh tepi canvas (latar, foto, peta, pola) juga penuh selebar layar dan menyesuaikan ukurannya, jangan dikunci 1440px. Detailnya di `RULES.md` bagian Layout. Sebelum melapor, selalu cek tampilan di monitor besar (1920, 2560) dan layar kecil (sampai 375) untuk memastikan tidak ada gambar yang terpotong.
+Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar layar. Ukuran canvas 1440px hanya untuk inner, yaitu class `.inner` di dalam section. Lebar inner 1440px, dan margin di dalam canvas (misalnya 64px) jadi padding kanan kiri inner. Keduanya disimpan sebagai variabel CSS (`--{prefix}-inner`, `--{prefix}-gutter`). Jangan menulis lebar ini langsung di tiap halaman. Layout konten Astra diset Full Width / Stretched dan tanpa sidebar di `inc/layout.php`, agar `.ast-container` Astra tidak membatasi lebar halaman. Elemen yang di design menyentuh tepi canvas (latar, foto, peta, pola) juga penuh selebar layar dan menyesuaikan ukurannya, jangan dikunci 1440px. Detailnya di `RULES.md` bagian Layout. Sebelum melapor, selalu cek tampilan di monitor besar (1920, 2560) dan layar kecil (sampai 320) untuk memastikan tidak ada gambar yang terpotong.
+
+### Design yang sudah disetujui klien
+
+Tanyakan di tahap 1.2 apakah design sudah disetujui klien. Kalau ya:
+
+1. Tampilan, teks, slug, breakpoint, ukuran font, lebar canvas, dan jarak mengikuti design di semua ukuran layar. Angka di `RULES.md` bagian Ukuran, Layout, dan Style CSS tidak dipakai untuk mengubah design.
+2. Kalau design belum punya versi tablet dan mobile, kedua ukuran itu tetap memakai standar di `RULES.md`.
+3. Aturan teknis lain tetap berlaku, misalnya Customizer Astra, `.inner`, variabel, komponen, dan HTML5 semantik.
+
+Kalau belum disetujui, standar di `RULES.md` berlaku penuh.
 
 ## Environment
 
@@ -50,10 +61,15 @@ Container (`<main>`, section, header, footer, hero, CTA) selalu penuh selebar la
 
 1. Ikuti alur di `PLAN.md` secara berurutan, jangan melompati tahap.
 2. Setiap selesai satu tahap: update `docs/project.md`, kirim laporan singkat, lalu berhenti dan tunggu persetujuan user.
-3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, laporan dikirim per halaman setelah halaman itu dicek dengan design, bukan per tahap.
+3. Kerjakan halaman satu per satu. Untuk tahap 2.5 sampai 2.7, cara pengecekannya dipilih user di tahap 1.4 dan dicatat di `docs/project.md`:
+   - **Per halaman** (bawaan): laporan dikirim setelah halaman itu dicek dengan design, lalu tunggu persetujuan.
+   - **Semua halaman dulu**: agent tetap mengecek tiap halaman sendiri, langsung lanjut ke halaman berikutnya, lalu mengirim satu laporan setelah semuanya selesai.
+
+   Hal di bagian Wajib izin dulu tetap ditanyakan di kedua cara.
 4. Kalau ada bagian design yang kurang jelas, tanyakan ke user. Jangan mengarang konten.
 5. Baca `docs/project.md` setiap mulai sesi baru untuk mengetahui progress terakhir. Kalau belum ada, buat saat project dimulai. Jangan menelusuri seluruh isi project kalau tahapnya tidak membutuhkan.
-6. Jangan membaca seluruh file panduan sekaligus. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
+6. Kalau permintaan datang dengan screenshot, pastikan dulu yang dimaksud admin WordPress atau website. Kalau bisa berarti dua-duanya, tanyakan dalam satu kalimat sebelum mengerjakan.
+7. Jangan membaca seluruh file panduan sekaligus. Saat mengerjakan satu tahap, buka bagian `PLAN.md` untuk tahap itu dan bagian `RULES.md` yang dirujuk di sana.
 
 ## Wajib izin dulu
 

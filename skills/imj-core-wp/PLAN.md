@@ -1,6 +1,6 @@
 # PLAN.md
 
-Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap.
+Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap. Khusus tahap 2.5 sampai 2.7, persetujuan diminta per halaman atau setelah semua halaman selesai, sesuai pilihan user di tahap 1.4.
 
 ## Progress
 
@@ -18,6 +18,7 @@ Kerjakan berurutan, dan tunggu persetujuan user setiap selesai satu tahap.
 | 2 Development | 2.5 Build halaman              | Belum  |
 | 2 Development | 2.6 Isi konten                 | Belum  |
 | 2 Development | 2.7 Cek dengan design          | Belum  |
+| 2 Development | 2.8 Terjemahan (kalau ada bahasa kedua) | Belum |
 | 3 Pengecekan  | 3.1 Cek bug dan fitur          | Belum  |
 | 3 Pengecekan  | 3.2 Optimasi gambar            | Belum  |
 | 3 Pengecekan  | 3.3 SEO                        | Belum  |
@@ -56,24 +57,27 @@ Salin tabel ini ke `docs/project.md` saat project dimulai. Status diubah di sana
 1. Tanyakan ke user: pakai Figma MCP atau HTML.
 2. Kalau Figma, minta link Figma dan pastikan Figma MCP sudah terhubung.
 3. Kalau HTML, minta lokasi file HTML beserta asetnya.
-4. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk prefix dan deskripsi child theme. Nama child theme selalu `Imajiner Core`. Kalau nama project kurang jelas, tanyakan ke user.
-5. Catat nama project, nama child theme, dan prefix di `docs/project.md`.
+4. Tanyakan apakah design sudah disetujui klien, dan catat jawabannya. Kalau ya, ikuti `SKILL.md` bagian Design yang sudah disetujui klien.
+5. Lihat nama project dari nama site di LocalWP (`wp option get blogname`). Nama ini dipakai untuk prefix dan deskripsi child theme. Nama child theme selalu `Imajiner Core`. Kalau nama project kurang jelas, tanyakan ke user.
+6. Catat nama project, nama child theme, dan prefix di `docs/project.md`.
 
 ### 1.3 Baca design
 
 1. Ambil screenshot setiap halaman sebagai acuan.
 2. Catat style global: warna, font, ukuran font, spacing, radius, shadow, dan button.
 3. Catat lebar canvas dan margin konten di dalam canvas. Lebar canvas jadi variabel `--{prefix}-inner` dan margin jadi `--{prefix}-gutter`. Ukuran ini hanya untuk inner, container tetap penuh selebar layar. Catat juga elemen yang menyentuh tepi canvas (latar, foto, peta, pola), karena elemen ini dibuat penuh selebar layar.
-4. Catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
+4. Kalau design sudah disetujui klien, catat breakpoint, ukuran font, dan jaraknya di tiap ukuran layar, lalu pakai angka itu. Kalau belum, catat nilai yang tidak sesuai standar di `RULES.md` bagian Ukuran: padding, margin, gap, dan radius yang bukan kelipatan 8, ukuran heading ganjil, jarak section, dan radius inner yang tidak lebih kecil dari outer. Kalau canvas bukan 1440px, tanyakan ke user.
 
 ### 1.4 Petakan halaman dan konten
 
 1. Cek nama canvas. `archive - {nama}` dan `single - {nama}` jadi custom post, sisanya jadi Pages. Pengecualian: berita atau artikel memakai Posts bawaan WordPress, dan produk memakai WooCommerce. Cocokkan juga dengan tabel konten yang berpotensi jadi custom post di `RULES.md` (Testimonial, Berita, Product, Projects, Portfolio, Gallery, Management, Type, Unit, Cluster), lalu konfirmasi ke user.
 2. Pecah setiap halaman jadi section, lalu tentukan tag HTML5 yang tepat untuk tiap bagian.
 3. Tandai bagian yang muncul dua kali atau lebih, seperti header, footer, call to action, card, button, dan judul section. Semua bagian ini wajib dibuat sebagai komponen. Catat daftarnya di `docs/project.md`.
-4. Tandai slider (Swiper.js), form (Fluent Forms), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
+4. Tandai slider (Swiper.js), termasuk deret yang isinya bisa bertambah, lalu form (Fluent Forms), video (embed), produk (WooCommerce), dan tombol WhatsApp (Joinchat).
 5. Tentukan kode halaman untuk nama field (misalnya `hm`, `kt`, `g`), lalu buat daftar field ACF tiap halaman, custom post, halaman 404, halaman search, dan konten global. Catat juga teks halaman maintenance (judul dan deskripsi) untuk SeedProd.
-6. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
+6. Tanyakan semua fitur opsional dalam satu pesan, memakai tabel Daftar fitur di `FEATURES.md`. User cukup menjawab ya atau tidak. Dengan begitu struktur ACF cukup dibuat sekali.
+7. Tanyakan cara pengecekan: per halaman, atau semua halaman selesai dulu (lihat `SKILL.md` bagian Cara kerja).
+8. Tulis semua hasilnya di `docs/project.md`, termasuk pertanyaan untuk user.
 
 ## Step 2, Development
 
@@ -152,14 +156,15 @@ imajiner-core/
 │   │   ├── main.js           Script umum
 │   │   └── {halaman}.js      Script per halaman
 │   └── img/
-│       ├── global/           Ikon dan ornamen umum
-│       └── {halaman}/        Ikon dan ornamen per halaman
+│       ├── global/           Ikon umum
+│       └── {halaman}/        Gambar yang posisinya dihitung script
 │
 ├── template-parts/
 │   ├── global/
 │   │   ├── header.php        Header
 │   │   ├── footer.php        Footer
-│   │   └── cta.php           Call to action
+│   │   ├── cta.php           Call to action
+│   │   └── info.php          Informasi tambahan
 │   ├── components/
 │   │   ├── button.php        Tombol
 │   │   └── card.php          Card
@@ -183,7 +188,8 @@ imajiner-core/
    4. Global, Container: lebar container, diisi 1440px.
 2. Isi `variables.css` hanya dengan nilai yang tidak ada di Customizer: spacing, radius, shadow, dan durasi animasi. Warna, font, ukuran font, dan button tidak ditulis di sini.
 3. Atur lebar inner dan padding sebagai variabel di `variables.css` (`--{prefix}-inner`, `--{prefix}-gutter`), lalu buat class `.inner` yang memakainya. Container (section, header, footer, hero, CTA) tetap penuh selebar layar, hanya isinya yang dibatasi `.inner`. Lebar inner 1440px, dengan padding kanan kiri sebesar margin design (misalnya 64px). Padding jadi 24px di bawah 1200px dan 16px di mobile. Tambahkan juga variabel jarak section (`--{prefix}-section`, `--{prefix}-section-lg`). Detailnya di `RULES.md` bagian Ukuran dan Layout.
-4. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
+4. Kalau design sudah disetujui klien, angka di langkah 1 sampai 3 diganti dengan angka dari design, termasuk breakpoint Astra (`RULES.md` bagian Style CSS).
+5. Pastikan CSS child theme memakai `var(--ast-global-color-N)` untuk warna dan mewarisi font dari Astra.
 
 ### 2.3 Struktur dan field ACF
 
@@ -194,12 +200,16 @@ imajiner-core/
    ```
    Kalau ada halaman berita atau artikel, atur juga halaman Posts: `wp option update page_for_posts {id halaman berita}`.
 2. Buat custom post type dan taxonomy lewat ACF sesuai hasil tahap 1.4 dan aturan custom post di `RULES.md`. Berita dan artikel memakai Posts bawaan WordPress. Setelah itu jalankan `wp rewrite flush`.
-3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh penulisan: section-name. Kosongkan untuk memakai ID bawaan."
+3. Buat field group per halaman, per custom post, dan untuk halaman 404 dan search, sesuai daftar di tahap 1.4. Field halaman 404 dan search ditaruh di Options Page, karena keduanya bukan post. Setiap section punya toggle True / False berlabel "Show" dengan default aktif di bawah semua field isi section, lalu field Text berlabel "Section ID" dengan default kosong di paling bawah, dengan instruksi "Contoh: section-name". Buat juga satu field group "Informasi tambahan" untuk semua Pages (`RULES.md` bagian Tampil dan sembunyi).
 4. Buat Options Page ACF untuk konten global (logo, link toko, media sosial, footer, call to action), serta untuk field halaman 404 dan search.
 5. Buat form di Fluent Forms sesuai design, atur Email Notifications ke alamat dari user, lalu sediakan field ACF Select untuk memilih form-nya (lihat `RULES.md` bagian Form).
 6. Buat menu navigasi di menu bawaan WordPress dan atur permalink `/%postname%/`. Kalau sudah terisi, izin dulu.
 7. Susun semua field group sesuai `RULES.md` bagian Kerapian field ACF, lalu buka tiap halaman di admin dan pastikan field tampil di dalam kotak metabox (Style Standard, bukan Seamless), serta tab, urutan, lebar, label, dan Instructions sudah rapi.
 8. Semua field yang dibuat di tahap ini nantinya diisi dengan konten dari design Figma atau HTML (teks, gambar, link, dan video) di tahap 2.6. Jangan hardcode konten itu di template, termasuk sebagai teks contoh atau fallback. Template hanya memanggil field.
+9. Cek ini sebelum melapor:
+   - [ ] Instructions maksimal 3 kata, dan kosong kalau labelnya sudah jelas.
+   - [ ] Data yang rutin bertambah sudah jadi custom post, bukan Repeater.
+   - [ ] Urutan tiap custom post sesuai `RULES.md` bagian Urutan daftar.
 
 ### 2.4 Komponen global
 
@@ -223,6 +233,12 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 8. Setiap section memakai `id` dari `np_section_id()` dengan ID bawaan yang ditentukan agent, sesuai aturan ID section di `RULES.md`.
 9. Heading mengikuti hierarki `<h1>` sampai `<h6>` sesuai `RULES.md`: satu `<h1>`, judul section `<h2>`, judul di dalam section `<h3>`, tanpa loncat level.
 10. Form memakai Fluent Forms, tidak ditulis manual dengan HTML.
+11. Panggil `template-parts/global/info` di baris terakhir `<main>` semua Pages.
+12. Animasi mengikuti `RULES.md` bagian Animasi.
+13. Cek ini sebelum lanjut ke tahap 2.6:
+    - [ ] Semua slider memakai Swiper.js.
+    - [ ] Tidak ada teks, gambar, atau link yang ditulis langsung di template.
+    - [ ] Semua teks di design punya field, jadi isinya bisa sama persis.
 
 ### 2.6 Isi konten
 
@@ -235,17 +251,30 @@ Tahap 2.5 sampai 2.7 diulang untuk setiap halaman: build, isi konten, lalu cek d
 Lakukan ini setiap satu halaman selesai dibuat dan diisi kontennya.
 
 1. Bandingkan hasil di desktop dengan screenshot design.
-2. Cek tampilan di monitor besar dan kecil: 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, dan 375.
+2. Cek tampilan di monitor besar dan kecil: 2560, 1920, 1440, 1366, 1200, 1024, 921, 768, 544, 375, 360, dan 320.
 3. Pastikan tidak ada scroll horizontal.
 4. Di setiap lebar, cek tidak ada gambar yang terpotong: foto hero, foto latar, ilustrasi lebar, peta, dan pola. Bagian penting gambar (gedung, orang, titik peta, rute) harus tetap terlihat utuh. Kalau terpotong, perbaiki sebelum lanjut.
-5. Pastikan ukuran font di tablet dan mobile, padding kanan dan kiri di bawah 1200px, jarak section, kelipatan 8, dan radius bertingkat sesuai `RULES.md`.
+5. Kalau design sudah disetujui klien, bandingkan ukuran font, jarak, dan breakpoint dengan design. Kalau belum, pastikan ukuran font di tablet dan mobile, padding kanan dan kiri di bawah 1200px, jarak section, kelipatan 8, dan radius bertingkat sesuai `RULES.md`.
 6. Matikan toggle tiap section dan kosongkan field satu per satu. Section dan elemennya harus hilang, layout tetap rapi, dan console tetap bersih.
 7. Cek ID section: field kosong pakai ID bawaan, field diisi langsung mengganti `id` di frontend, dan tidak ada ID kembar.
 8. Cek urutan heading halaman itu, misalnya dengan `curl -s {url} | grep -oE '<h[1-6]'`. Harus ada satu `<h1>` dan levelnya tidak loncat.
 9. Pastikan bagian yang berulang (button, card, judul section, dan lainnya) memanggil komponen, tidak ada markup yang disalin ulang, dan tidak ada teks, link, atau gambar yang ditulis langsung di komponen.
-10. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
-11. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
-12. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya.
+10. Cek informasi tambahan: kosong berarti tidak ada section tambahan. Coba dua baris dengan layout berbeda dan satu baris tanpa gambar. Semuanya tampil di paling bawah, sebelum footer. Hapus isi percobaan sesudahnya.
+11. Kosongkan gambar di setiap jenis card dan pastikan penggantinya tampil, lalu kembalikan.
+12. Cocokkan teks dengan design, harus sama persis.
+13. Kalau ada yang beda, catat, perbaiki, lalu cek lagi.
+14. Jalankan skill `imj-core-unused` untuk file halaman itu. Laporkan hasilnya dan hapus yang disetujui user. Kalau skill itu belum terpasang, minta user menjalankan `npx github:cendysaputra/deflow` dulu.
+15. Laporkan halaman itu ke user dan tunggu persetujuan sebelum lanjut ke halaman berikutnya. Kalau user memilih semua halaman dulu, lewati langkah 14 (scan dilakukan sekaligus di tahap 3.1), catat hasil halaman ini di `docs/project.md`, lalu langsung lanjut.
+
+### 2.8 Terjemahan
+
+Hanya kalau ada bahasa kedua, dan dikerjakan setelah semua konten bahasa utama selesai.
+
+1. Terjemahkan Pages, custom post, Options Page, menu, taxonomy, form, SEO, alt gambar, dan teks antarmuka theme.
+2. Maknanya sama dengan bahasa utama, kalimatnya natural dan profesional, bukan terjemahan kata per kata.
+3. Nama program dan istilah resmi tidak diterjemahkan. Catat daftarnya di `docs/project.md` supaya konsisten.
+4. Slug memakai bahasa itu. Link di dalam konten mengarah ke halaman dalam bahasa yang sama.
+5. Buka semua halaman dalam bahasa itu. Tidak boleh ada teks bahasa utama yang tertinggal, dan layout tetap rapi kalau kalimatnya lebih panjang.
 
 ## Step 3, Pengecekan
 
@@ -261,7 +290,10 @@ Mulai step ini setelah semua halaman di Step 2 selesai dan disetujui.
 6. Jalankan skill `imj-core-unused` untuk seluruh child theme, lalu hapus code dan file sisa yang disetujui user. Cek juga WPCode, Additional CSS, dan Astra Custom Layout, isinya harus sesuai catatan di `docs/project.md`.
 7. Cek maintenance mode SeedProd (izin dulu sebelum dinyalakan): nyalakan, buka website di browser yang tidak login (harus tampil halaman maintenance), lalu matikan lagi.
 8. Buka URL yang tidak ada (harus tampil halaman 404). Coba search dengan kata kunci yang ada hasilnya dan yang tidak ada hasilnya (harus tampil daftar hasil dan pesan hasil kosong).
-9. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
+9. Coba semua aksi admin di tiap custom post memakai post percobaan: tambah, edit, simpan, terbitkan, buang ke Trash, pulihkan, lalu hapus permanen post percobaan itu. Jangan memakai konten asli.
+10. Kalau ada daftar dengan urutan manual, ubah angka Order, pastikan website ikut berubah, lalu kembalikan.
+11. Coba semua fitur opsional yang dipilih di tahap 1.4, sesuai `FEATURES.md`.
+12. Kalau ditemukan bug, catat, perbaiki, lalu cek lagi.
 
 ### 3.2 Optimasi gambar
 
@@ -370,7 +402,8 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 9. Aktifkan plugin cache seperti LiteSpeed Cache kalau servernya mendukung (izin dulu).
 10. Hapus `project.tar.gz` dan `database.sql` dari server dan dari root project lokal.
 11. Pastikan catatan project tidak bisa dibuka dari domain: `{url domain}/docs/project.md` harus 404.
-12. Buka semua halaman di domain asli untuk memastikan tidak ada yang rusak, lalu laporkan hasilnya ke user beserta daftar plugin yang aktif.
+12. Kalau form masih memakai alamat email sementara, minta alamat akhir ke user, ganti di Fluent Forms, lalu kirim tes.
+13. Buka semua halaman di domain asli untuk memastikan tidak ada yang rusak, lalu laporkan hasilnya ke user beserta daftar plugin yang aktif.
 
 ## Halaman dianggap selesai
 
@@ -378,12 +411,12 @@ Nama database dan user database sama dengan nama project dalam format camelCase 
 2. Layar di bawah 1200px, tablet, dan mobile rapi tanpa scroll horizontal.
 3. Monitor besar (1920 dan 2560) dan layar kecil tidak memotong gambar penting.
 4. Semua konten dari ACF, tidak ada yang hardcode. Bagian yang berulang memakai komponen.
-5. Setiap section punya toggle "Show" dan field "Section ID", dan field kosong tidak menampilkan elemennya.
+5. Setiap section punya toggle "Show" dan field "Section ID", setiap halaman di Pages punya field "Informasi tambahan", dan field kosong tidak menampilkan elemennya.
 6. Sudah pakai HTML5 semantik, dan heading mengikuti hierarki `<h1>` sampai `<h6>` tanpa loncat.
 7. Class dan id pakai format kebab-case.
 8. Tidak ada code, file, atau HTML yang tidak terpakai (sudah di-scan dengan `imj-core-unused`).
 9. Semua nilai pakai variabel CSS. Warna dari `var(--ast-global-color-N)`, font dan button dari Customizer Astra, tidak ada yang di-hardcode.
-10. Ukuran sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
+10. Ukuran mengikuti design yang sudah disetujui klien. Kalau belum disetujui, sesuai standar di `RULES.md` bagian Ukuran: jarak section 120px atau 160px (72px di tablet dan mobile), padding, margin, gap, dan radius kelipatan 8 (4 kalau perlu), heading angka genap, dan radius inner lebih kecil dari outer.
 11. Gambar pakai lazyload dan sudah di-compress. Video memakai embed.
 12. Meta SEO sudah terisi.
 13. Form memakai Fluent Forms, submission tersimpan di Entries, aman, dan CSP tidak menyebabkan error.
